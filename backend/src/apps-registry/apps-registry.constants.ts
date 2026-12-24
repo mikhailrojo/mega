@@ -1,7 +1,7 @@
 import type { AppDefinition } from './domain/app-definition.js';
 
 export const ARKA_APP_ID = 'arka';
-export const GRIDVOOG_APP_ID = 'gridvoog';
+export const VOOGRID_APP_ID = 'voogrid';
 export const VIRMALISED_APP_ID = 'virmalised';
 export const SPEED_ALERT_APP_ID = 'speed-alert';
 
@@ -11,9 +11,9 @@ export const APPS: Record<string, AppDefinition> = {
     iosBundleId: 'com.arka.prototype',
     features: ['tracks'],
   },
-  [GRIDVOOG_APP_ID]: {
-    appId: GRIDVOOG_APP_ID,
-    iosBundleId: 'com.gridvoog.app',
+  [VOOGRID_APP_ID]: {
+    appId: VOOGRID_APP_ID,
+    iosBundleId: 'com.voogrid.app',
     features: ['snapshot'],
   },
   [VIRMALISED_APP_ID]: {

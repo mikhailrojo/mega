@@ -77,4 +77,4 @@
 
 После Gridvoog, Took и Toook выбрано **Voogrid**: voog (эстонское "поток") + grid (сеть). В App Store нет приложения с таким словом в названии, у voogrid.com / .app / .eu / .ee нет DNS-записей (проверить у регистратора перед покупкой). Остальные 19 кандидатов третьей волны - на борде "20 вариантов названия" в макетах.
 
-Внутренние идентификаторы пока старые: appId `gridvoog`, папка `clients/gridvoog`, bundle id `com.gridvoog.app`.
+Внутренние идентификаторы тоже `voogrid`: appId на бэкенде, папка `clients/voogrid`, bundle id `com.voogrid.app`, App Group `group.com.voogrid.app`.

@@ -4,31 +4,31 @@ import { getDigestText } from './digest-format.js';
 import { getDigestWindow } from './digest-window.js';
 
 const EVENTS = [
-  { appId: 'gridvoog', deviceUuid: 'a', type: 'app_open', country: 'EE' },
-  { appId: 'gridvoog', deviceUuid: 'a', type: 'app_open', country: 'EE' },
-  { appId: 'gridvoog', deviceUuid: 'a', type: 'tab_opened', country: 'EE' },
-  { appId: 'gridvoog', deviceUuid: 'b', type: 'app_open', country: 'FI' },
-  { appId: 'gridvoog', deviceUuid: 'b', type: 'country_changed', country: 'FI' },
+  { appId: 'voogrid', deviceUuid: 'a', type: 'app_open', country: 'EE' },
+  { appId: 'voogrid', deviceUuid: 'a', type: 'app_open', country: 'EE' },
+  { appId: 'voogrid', deviceUuid: 'a', type: 'tab_opened', country: 'EE' },
+  { appId: 'voogrid', deviceUuid: 'b', type: 'app_open', country: 'FI' },
+  { appId: 'voogrid', deviceUuid: 'b', type: 'country_changed', country: 'FI' },
   { appId: 'arka', deviceUuid: 'c', type: 'app_open', country: null },
 ];
 
 const NEW_DEVICES = [
-  { appId: 'gridvoog', country: 'FI' },
+  { appId: 'voogrid', country: 'FI' },
   { appId: 'arka', country: null },
 ];
 
 describe('getDigestStats', () => {
-  const [arka, gridvoog] = getDigestStats(EVENTS, NEW_DEVICES);
+  const [arka, voogrid] = getDigestStats(EVENTS, NEW_DEVICES);
 
   it('groups by app in a stable order', () => {
-    expect([arka?.appId, gridvoog?.appId]).toEqual(['arka', 'gridvoog']);
+    expect([arka?.appId, voogrid?.appId]).toEqual(['arka', 'voogrid']);
   });
 
   it('counts new and active devices with their countries', () => {
-    expect(gridvoog?.newDevices).toBe(1);
-    expect(gridvoog?.newDevicesByCountry).toEqual([{ value: 'FI', count: 1 }]);
-    expect(gridvoog?.activeDevices).toBe(2);
-    expect(gridvoog?.activeDevicesByCountry).toEqual([
+    expect(voogrid?.newDevices).toBe(1);
+    expect(voogrid?.newDevicesByCountry).toEqual([{ value: 'FI', count: 1 }]);
+    expect(voogrid?.activeDevices).toBe(2);
+    expect(voogrid?.activeDevicesByCountry).toEqual([
       { value: 'EE', count: 1 },
       { value: 'FI', count: 1 },
     ]);
@@ -36,8 +36,8 @@ describe('getDigestStats', () => {
   });
 
   it('counts opens separately from other events', () => {
-    expect(gridvoog?.opens).toBe(3);
-    expect(gridvoog?.eventTypes).toEqual([
+    expect(voogrid?.opens).toBe(3);
+    expect(voogrid?.eventTypes).toEqual([
       { value: 'country_changed', count: 1 },
       { value: 'tab_opened', count: 1 },
     ]);
@@ -53,7 +53,7 @@ describe('getDigestText', () => {
     const text = getDigestText('Итог дня · 23 дек.', getDigestStats(EVENTS, NEW_DEVICES));
     expect(text).toContain('Итог дня · 23 дек.');
     expect(text).toContain(
-      'gridvoog\n  новые устройства: 1 (FI 1)\n  активные устройства: 2 (EE 1, FI 1)\n  открытия: 3\n  события: country_changed 1, tab_opened 1',
+      'voogrid\n  новые устройства: 1 (FI 1)\n  активные устройства: 2 (EE 1, FI 1)\n  открытия: 3\n  события: country_changed 1, tab_opened 1',
     );
   });
 

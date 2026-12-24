@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { getEventResult } from './event-input.js';
 import { EventsErrorCode } from './constants/error-codes.js';
 
-const CONTEXT = { appId: 'gridvoog', deviceUuid: 'device-1', platform: 'ios', appVersion: '0.1.0', country: 'EE' };
+const CONTEXT = { appId: 'voogrid', deviceUuid: 'device-1', platform: 'ios', appVersion: '0.1.0', country: 'EE' };
 
 describe('getEventResult', () => {
   it('accepts a snake_case event with a payload', () => {
     expect(getEventResult({ type: 'country_changed', payload: { country: 'EE' } }, CONTEXT)).toEqual({
       event: {
-        appId: 'gridvoog',
+        appId: 'voogrid',
         deviceUuid: 'device-1',
         type: 'country_changed',
         payload: { country: 'EE' },

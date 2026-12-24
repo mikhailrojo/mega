@@ -4,7 +4,7 @@ import { getFeedbackTelegramText } from './feedback.telegram.js';
 describe('getFeedbackTelegramText', () => {
   it('puts the app, the message and the context into one readable message', () => {
     const text = getFeedbackTelegramText({
-      appId: 'gridvoog',
+      appId: 'voogrid',
       deviceUuid: 'device-1',
       message: 'Добавьте Латвию',
       locale: 'ru',
@@ -13,7 +13,7 @@ describe('getFeedbackTelegramText', () => {
       receivedAt: '2026-12-24T12:00:00.000Z',
     });
     expect(text.split('\n')).toEqual([
-      'Feedback · gridvoog',
+      'Feedback · voogrid',
       '',
       'Добавьте Латвию',
       '',

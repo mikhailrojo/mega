@@ -3,13 +3,13 @@ import { getFeedbackResult } from './feedback.validation.js';
 import { FeedbackErrorCode } from './constants/error-codes.js';
 import { FEEDBACK_MESSAGE_MAX_LENGTH } from './constants/feedback.constants.js';
 
-const CONTEXT = { appId: 'gridvoog', deviceUuid: 'device-1', receivedAt: new Date('2026-12-24T12:00:00Z') };
+const CONTEXT = { appId: 'voogrid', deviceUuid: 'device-1', receivedAt: new Date('2026-12-24T12:00:00Z') };
 
 describe('getFeedbackResult', () => {
   it('accepts a message and keeps the app and device', () => {
     expect(getFeedbackResult({ message: '  Классное приложение  ', locale: 'ru', country: 'EE' }, CONTEXT)).toEqual({
       entry: {
-        appId: 'gridvoog',
+        appId: 'voogrid',
         deviceUuid: 'device-1',
         message: 'Классное приложение',
         locale: 'ru',
