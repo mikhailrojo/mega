@@ -33,6 +33,9 @@ export type Strings = {
   version: string;
   permissionProblems: Record<PermissionProblem, string>;
   alertTitle: string;
+  keepOpenHint: string;
+  stoppedTitle: string;
+  stoppedBody: string;
   getAlertBody: (speedKmh: number, limitKmh: number) => string;
 };
 
@@ -78,6 +81,9 @@ const RUSSIAN: Strings = {
     'background-location': 'Выбери «Всегда» для геопозиции, иначе в фоне не работает. Открыть Настройки',
   },
   alertTitle: 'Скорость превышена',
+  keepOpenHint: 'Не смахивай приложение из списка - иначе iOS остановит слежение',
+  stoppedTitle: 'Speed Alert остановлен',
+  stoppedBody: 'Приложение закрыли, слежение выключилось. Открой его, чтобы следить дальше.',
   getAlertBody: (speedKmh, limitKmh) => `${speedKmh} км/ч при пределе ${limitKmh}`,
 };
 
@@ -117,6 +123,9 @@ const ESTONIAN: Strings = {
     'background-location': 'Vali asukohale „Alati“, muidu taustal ei tööta. Ava Seaded',
   },
   alertTitle: 'Kiirus ületatud',
+  keepOpenHint: 'Ära pühi rakendust loendist ära - muidu peatab iOS jälgimise',
+  stoppedTitle: 'Speed Alert peatus',
+  stoppedBody: 'Rakendus suleti ja jälgimine lülitus välja. Ava see, et jälgimist jätkata.',
   getAlertBody: (speedKmh, limitKmh) => `${speedKmh} km/h, piirang ${limitKmh}`,
 };
 
@@ -156,6 +165,9 @@ const ENGLISH: Strings = {
     'background-location': 'Choose “Always” for location, otherwise it stops in the background. Open Settings',
   },
   alertTitle: 'Speed limit exceeded',
+  keepOpenHint: "Don't swipe the app away - iOS would stop watching your speed",
+  stoppedTitle: 'Speed Alert stopped',
+  stoppedBody: 'The app was closed, so watching stopped. Open it to keep going.',
   getAlertBody: (speedKmh, limitKmh) => `${speedKmh} km/h, your limit is ${limitKmh}`,
 };
 

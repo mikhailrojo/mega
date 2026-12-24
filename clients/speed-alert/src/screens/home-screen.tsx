@@ -3,6 +3,7 @@ import { Linking, Pressable, Text, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import type { SFSymbol } from 'expo-symbols';
 
+import { TerminationNotice } from '../../modules/termination-notice';
 import { ANALYTICS_EVENTS, track } from '../analytics/track';
 import { ArcGauge } from '../components/arc-gauge';
 import { RoundButton } from '../components/round-button';
@@ -58,6 +59,14 @@ export const HomeScreen = ({ onOpenSettings }: { onOpenSettings: () => void }) =
     void getSpeedLimit().then(setLimitKmh);
     void getIsTracking().then(setIsTracking);
   }, []);
+
+  useEffect(() => {
+    if (isTracking) {
+      TerminationNotice.setNotice(strings.stoppedTitle, strings.stoppedBody);
+      return;
+    }
+    TerminationNotice.clearNotice();
+  }, [isTracking, strings]);
 
   const changeLimit = (nextLimitKmh: number) => {
     setLimitKmh(nextLimitKmh);
@@ -140,6 +149,11 @@ export const HomeScreen = ({ onOpenSettings }: { onOpenSettings: () => void }) =
               {strings.permissionProblems[permissionProblem]}
             </Text>
           </Pressable>
+        ) : null}
+        {isTracking && !permissionProblem ? (
+          <Text style={{ maxWidth: 300, fontFamily: FONTS.semiBold, fontSize: 14, lineHeight: 20, textAlign: 'center', color: palette.muted }}>
+            {strings.keepOpenHint}
+          </Text>
         ) : null}
       </View>
     </ScreenFrame>
