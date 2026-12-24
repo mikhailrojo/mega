@@ -7,6 +7,7 @@ export const envValidationSchema = Joi.object({
   PORT: Joi.number().default(3000),
   ASSETS_DIR: Joi.string().default('assets'),
   DATA_DIR: Joi.string().default('data'),
-  TELEGRAM_BOT_TOKEN: Joi.string().optional(),
-  TELEGRAM_CHAT_ID: Joi.string().optional(),
+  TELEGRAM_BOT_TOKEN: Joi.string().allow('').optional(),
+  TELEGRAM_CHAT_ID: Joi.string().allow('').optional(),
+  MONGODB_URI: Joi.string().allow('').optional(),
 });

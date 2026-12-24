@@ -5,7 +5,7 @@ import { join, resolve } from 'node:path';
 import { FEEDBACK_FILE_NAME } from './constants/feedback.constants.js';
 import type { FeedbackEntry } from './domain/feedback.js';
 import { getFeedbackTelegramText } from './feedback.telegram.js';
-import { TelegramClient } from './telegram.client.js';
+import { TelegramClient } from '../telegram/telegram.client.js';
 
 const FEEDBACK_LOG_EVENT = 'FEEDBACK_RECEIVED';
 
