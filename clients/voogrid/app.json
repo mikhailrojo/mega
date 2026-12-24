@@ -62,6 +62,29 @@
           ]
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "ExpoWidgetsTarget",
+                  "bundleIdentifier": "com.voogrid.app.ExpoWidgetsTarget",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.com.voogrid.app"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "projectId": "8aa9863a-b7fb-4a0f-ac6e-c2b936ccf574"
+      }
+    },
+    "owner": "mikkirojo"
   }
 }
