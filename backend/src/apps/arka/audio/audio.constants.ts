@@ -1,0 +1,14 @@
+export const SAMPLE_RATE = 22050;
+export const BITS_PER_SAMPLE = 16;
+export const CHANNEL_COUNT = 1;
+export const WAV_HEADER_BYTES = 44;
+export const PEAK_LEVEL = 0.8;
+export const START_GAIN = 0.35;
+export const ATTACK_SECONDS = 0.01;
+export const RELEASE_SECONDS = 0.04;
+export const BELL_DECAY_PER_SECOND = 4;
+export const REFERENCE_MIDI_NOTE = 69;
+export const REFERENCE_FREQUENCY = 440;
+export const SECONDS_PER_MINUTE = 60;
+export const SEMITONES_PER_OCTAVE = 12;
+export const MAX_INT16 = 32767;

@@ -1,0 +1,12 @@
+export const LOCATION_TASK_NAME = 'speed-alert-location';
+export const SPEED_LIMIT_STORAGE_KEY = 'speed-limit-kmh';
+export const DEFAULT_SPEED_LIMIT_KMH = 60;
+export const ESCALATION_STEP_KMH = 10;
+export const RESET_MARGIN_KMH = 5;
+export const METERS_PER_SECOND_TO_KMH = 3.6;
+export const NOT_ALERTED = -1;
+export const LOCATION_DISTANCE_INTERVAL_METERS = 5;
+export const ONBOARDING_COMPLETED_STORAGE_KEY = 'onboarding-completed';
+export const SPEED_LIMIT_STEP_KMH = 5;
+export const MIN_SPEED_LIMIT_KMH = 10;
+export const MAX_SPEED_LIMIT_KMH = 200;

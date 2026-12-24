@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#0E1238"/>
+<stop offset="0.5" stop-color="#3B2A6E"/>
+<stop offset="0.66" stop-color="#C2547A"/>
+<stop offset="0.7" stop-color="#FF8A3D"/>
+</linearGradient>
+<radialGradient id="glow" cx="0.5" cy="0.68" r="0.5">
+<stop offset="0" stop-color="#FFD27A" stop-opacity="0.55"/>
+<stop offset="1" stop-color="#FFD27A" stop-opacity="0"/>
+</radialGradient>
+<linearGradient id="ground" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0" stop-color="#2A1B4D"/>
+<stop offset="1" stop-color="#0E1238"/>
+</linearGradient>
+</defs>
+<rect width="1024" height="1024" fill="url(#sky)"/>
+<rect width="1024" height="716" fill="url(#glow)"/>
+<path d="M272 716 A240 240 0 0 1 752 716 Z" fill="#FFD27A"/>
+<rect y="716" width="1024" height="308" fill="url(#ground)"/>
+<rect x="312" y="756" width="400" height="18" rx="9" fill="#FFD27A" opacity="0.55"/>
+<rect x="392" y="804" width="240" height="14" rx="7" fill="#FFD27A" opacity="0.3"/>
+<circle cx="412" cy="340" r="50" fill="#FFF4DA"/>
+<circle cx="612" cy="340" r="50" fill="#FFF4DA"/>
+</svg>
