@@ -1,5 +1,7 @@
 import * as Notifications from 'expo-notifications';
 
+import type { Strings } from './i18n/strings';
+
 export const setForegroundNotificationHandler = (): undefined => {
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
@@ -12,11 +14,11 @@ export const setForegroundNotificationHandler = (): undefined => {
   return undefined;
 };
 
-export const sendSpeedAlert = (speedKmh: number, limitKmh: number): Promise<string> =>
+export const sendSpeedAlert = (speedKmh: number, limitKmh: number, strings: Strings): Promise<string> =>
   Notifications.scheduleNotificationAsync({
     content: {
-      title: 'Скорость превышена',
-      body: `${speedKmh} км/ч при лимите ${limitKmh}`,
+      title: strings.alertTitle,
+      body: strings.getAlertBody(speedKmh, limitKmh),
       sound: 'default',
       interruptionLevel: 'timeSensitive',
     },

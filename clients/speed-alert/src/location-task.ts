@@ -3,7 +3,9 @@ import * as TaskManager from 'expo-task-manager';
 
 import { getAlertDecision } from './alert-decision';
 import { LOCATION_TASK_NAME, METERS_PER_SECOND_TO_KMH, NOT_ALERTED } from './constants';
+import { STRINGS_BY_LANGUAGE } from './i18n/strings';
 import { sendSpeedAlert } from './notifications';
+import { getStoredLanguage } from './settings/settings-storage';
 import { getSpeedLimit } from './speed-limit-storage';
 
 type LocationTaskData = {
@@ -32,6 +34,6 @@ TaskManager.defineTask<LocationTaskData>(LOCATION_TASK_NAME, async ({ data, erro
   const decision = getAlertDecision({ speedKmh, limitKmh, alertedLevel });
   alertedLevel = decision.nextAlertedLevel;
   if (decision.shouldAlert) {
-    await sendSpeedAlert(speedKmh, limitKmh);
+    await sendSpeedAlert(speedKmh, limitKmh, STRINGS_BY_LANGUAGE[await getStoredLanguage()]);
   }
 });

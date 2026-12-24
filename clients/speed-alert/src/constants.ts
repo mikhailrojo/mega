@@ -10,3 +10,6 @@ export const ONBOARDING_COMPLETED_STORAGE_KEY = 'onboarding-completed';
 export const SPEED_LIMIT_STEP_KMH = 5;
 export const MIN_SPEED_LIMIT_KMH = 10;
 export const MAX_SPEED_LIMIT_KMH = 200;
+export const LANGUAGE_STORAGE_KEY = 'speed-alert.language';
+export const THEME_STORAGE_KEY = 'speed-alert.theme';
+export const FEEDBACK_MAX_LENGTH = 2000;
