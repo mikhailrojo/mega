@@ -5,6 +5,9 @@ import {
   getShiftedTime,
   getToggledWeekdays,
 } from './alarm-format';
+import { STRINGS_BY_LANGUAGE } from '../i18n/strings';
+
+const RU_STRINGS = STRINGS_BY_LANGUAGE.ru;
 
 describe('formatAlarmTime', () => {
   it('pads hours and minutes', () => {
@@ -24,11 +27,12 @@ describe('getShiftedTime', () => {
 
 describe('formatWeekdays', () => {
   it('describes one-time, every day and selected days in week order', () => {
-    expect(formatWeekdays([])).toBe('Один раз');
+    expect(formatWeekdays([], RU_STRINGS)).toBe('Один раз');
     expect(
-      formatWeekdays(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday']),
+      formatWeekdays(['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'], RU_STRINGS),
     ).toBe('Каждый день');
-    expect(formatWeekdays(['friday', 'monday'])).toBe('Пн, Пт');
+    expect(formatWeekdays(['friday', 'monday'], STRINGS_BY_LANGUAGE.et)).toBe('E, R');
+    expect(formatWeekdays(['friday', 'monday'], RU_STRINGS)).toBe('Пн, Пт');
   });
 });
 

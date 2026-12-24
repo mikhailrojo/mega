@@ -1,0 +1,45 @@
+import { File, Paths } from 'expo-file-system';
+import { randomUUID } from 'expo-crypto';
+import { ArkaAudioImport } from '../../modules/arka-audio-import';
+import { getSoundsDirectory } from './alarm-sounds';
+import { getOwnSoundTitle } from './alarm-sound';
+import type { AlarmSound } from './alarm-sound';
+
+const OWN_SOUNDS_FILE_NAME = 'own-sounds.json';
+const OWN_SOUND_MAX_SECONDS = 30;
+const OWN_SOUND_PREFIX = 'arka-own-';
+const OWN_SOUND_EXTENSION = '.wav';
+
+export type PickedAudio = { uri: string; name: string };
+
+const getOwnSoundsFile = (): File => new File(Paths.document, OWN_SOUNDS_FILE_NAME);
+
+export const getOwnSounds = async (): Promise<AlarmSound[]> => {
+  const ownSoundsFile = getOwnSoundsFile();
+  return ownSoundsFile.exists ? JSON.parse(await ownSoundsFile.text()) : [];
+};
+
+const setOwnSounds = (ownSounds: AlarmSound[]): AlarmSound[] => {
+  const ownSoundsFile = getOwnSoundsFile();
+  if (!ownSoundsFile.exists) {
+    ownSoundsFile.create();
+  }
+  ownSoundsFile.write(JSON.stringify(ownSounds));
+  return ownSounds;
+};
+
+export const setOwnSoundImported = async (pickedAudio: PickedAudio, fallbackTitle: string): Promise<AlarmSound[]> => {
+  const soundId = `${OWN_SOUND_PREFIX}${randomUUID()}`;
+  const fileName = `${soundId}${OWN_SOUND_EXTENSION}`;
+  const destination = new File(getSoundsDirectory(), fileName);
+  const durationSeconds = await ArkaAudioImport.convertToAlarmSound(pickedAudio.uri, destination.uri, OWN_SOUND_MAX_SECONDS);
+  const ownSound: AlarmSound = {
+    soundId,
+    title: getOwnSoundTitle(pickedAudio.name, fallbackTitle),
+    durationSeconds,
+    fileName,
+    audioPath: null,
+    isOwn: true,
+  };
+  return setOwnSounds([...(await getOwnSounds()), ownSound]);
+};

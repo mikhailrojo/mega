@@ -17,3 +17,19 @@ describe('getTrackOutput', () => {
     });
   });
 });
+
+describe('getTrackOutput for recordings', () => {
+  it('uses the recording duration and keeps all titles', () => {
+    const recording = TRACKS.find((track) => track.trackId === 'mountain-king');
+    expect(recording).toBeDefined();
+    if (!recording) {
+      return;
+    }
+    expect(getTrackOutput(recording)).toMatchObject({
+      durationSeconds: 28,
+      fileName: 'arka-mountain-king.wav',
+      titles: { en: 'In the Hall of the Mountain King' },
+      license: 'Public domain',
+    });
+  });
+});

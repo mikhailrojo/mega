@@ -13,15 +13,7 @@ export const HOURS_PER_DAY = 24;
 export const MINUTES_PER_HOUR = 60;
 export const MINUTE_STEP = 5;
 
-export const WEEKDAY_OPTIONS: { weekday: Weekday; label: string }[] = [
-  { weekday: 'monday', label: 'Пн' },
-  { weekday: 'tuesday', label: 'Вт' },
-  { weekday: 'wednesday', label: 'Ср' },
-  { weekday: 'thursday', label: 'Чт' },
-  { weekday: 'friday', label: 'Пт' },
-  { weekday: 'saturday', label: 'Сб' },
-  { weekday: 'sunday', label: 'Вс' },
-];
+export const WEEKDAYS: Weekday[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 
 export const COLORS = {
   background: '#0B0F2E',

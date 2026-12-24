@@ -3,6 +3,7 @@ import type { Alarm } from 'react-native-ios-alarmkit';
 import { formatAlarmTime, formatWeekdays } from '../alarms/alarm-format';
 import type { AlarmLabels } from '../alarms/alarm-labels';
 import { COLORS, FONTS } from '../constants';
+import { useStrings } from '../settings/SettingsProvider';
 
 type AlarmListProps = {
   alarms: Alarm[];
@@ -10,12 +11,11 @@ type AlarmListProps = {
   onCancel: (alarm: Alarm) => void;
 };
 
-const EMPTY_LABEL = 'Пока ни одного утра. Поставь первое.';
-const UNKNOWN_TRACK_LABEL = 'Мелодия';
-
-export const AlarmList = ({ alarms, alarmLabels, onCancel }: AlarmListProps) => (
+export const AlarmList = ({ alarms, alarmLabels, onCancel }: AlarmListProps) => {
+  const strings = useStrings();
+  return (
   <View style={styles.list}>
-    {alarms.length === 0 && <Text style={styles.empty}>{EMPTY_LABEL}</Text>}
+    {alarms.length === 0 && <Text style={styles.empty}>{strings.noAlarms}</Text>}
     {alarms.map((alarm) => (
       <View key={alarm.id} style={styles.row}>
         <View style={styles.info}>
@@ -23,17 +23,18 @@ export const AlarmList = ({ alarms, alarmLabels, onCancel }: AlarmListProps) => 
             {alarm.schedule?.type === 'relative' ? formatAlarmTime(alarm.schedule) : '--:--'}
           </Text>
           <Text style={styles.meta}>
-            {alarmLabels[alarm.id] ?? UNKNOWN_TRACK_LABEL} ·{' '}
-            {alarm.schedule?.type === 'relative' ? formatWeekdays(alarm.schedule.weekdays ?? []) : ''}
+            {alarmLabels[alarm.id] ?? strings.unknownTrack} ·{' '}
+            {alarm.schedule?.type === 'relative' ? formatWeekdays(alarm.schedule.weekdays ?? [], strings) : ''}
           </Text>
         </View>
-        <Pressable style={styles.cancel} onPress={() => onCancel(alarm)} accessibilityLabel="Удалить будильник">
-          <Text style={styles.cancelLabel}>Удалить</Text>
+        <Pressable style={styles.cancel} onPress={() => onCancel(alarm)} accessibilityLabel={strings.removeAlarm}>
+          <Text style={styles.cancelLabel}>{strings.remove}</Text>
         </Pressable>
       </View>
     ))}
   </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   list: { gap: 10 },

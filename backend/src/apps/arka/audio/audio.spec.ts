@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { getPitchFrequency } from './pitch.js';
 import { parseNotation } from './notation.js';
 import { getMelodyDurationSeconds, renderMelody } from './melody-renderer.js';
+import { getSourceDurationSeconds } from '../tracks.mapper.js';
 import { encodeWav } from './wav-encoder.js';
 import { MAX_INT16, PEAK_LEVEL, SAMPLE_RATE, WAV_HEADER_BYTES } from './audio.constants.js';
 import { TRACKS } from '../constants/tracks.js';
@@ -67,7 +68,7 @@ describe('TRACKS', () => {
     const trackIds = TRACKS.map((track) => track.trackId);
     expect(new Set(trackIds).size).toBe(trackIds.length);
     TRACKS.forEach((track) => {
-      expect(getMelodyDurationSeconds(track.melody)).toBeLessThanOrEqual(MAX_ALARM_SECONDS);
+      expect(getSourceDurationSeconds(track.source)).toBeLessThanOrEqual(MAX_ALARM_SECONDS);
     });
   });
 });

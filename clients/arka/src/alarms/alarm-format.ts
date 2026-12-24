@@ -1,10 +1,9 @@
 import type { Weekday } from 'react-native-ios-alarmkit';
-import { HOURS_PER_DAY, MINUTES_PER_HOUR, WEEKDAY_OPTIONS } from '../constants';
+import { HOURS_PER_DAY, MINUTES_PER_HOUR, WEEKDAYS } from '../constants';
+import type { Strings } from '../i18n/strings';
 
 const TIME_PART_LENGTH = 2;
 const ALL_WEEKDAYS_COUNT = 7;
-const ONCE_LABEL = 'Один раз';
-const EVERY_DAY_LABEL = 'Каждый день';
 
 export type AlarmTime = { hour: number; minute: number };
 
@@ -21,15 +20,15 @@ export const getShiftedTime = ({ hour, minute }: AlarmTime, minuteDelta: number)
   return { hour: Math.floor(totalMinutes / MINUTES_PER_HOUR), minute: totalMinutes % MINUTES_PER_HOUR };
 };
 
-export const formatWeekdays = (weekdays: Weekday[]): string => {
+export const formatWeekdays = (weekdays: Weekday[], strings: Strings): string => {
   if (weekdays.length === 0) {
-    return ONCE_LABEL;
+    return strings.once;
   }
   if (weekdays.length === ALL_WEEKDAYS_COUNT) {
-    return EVERY_DAY_LABEL;
+    return strings.everyDay;
   }
-  return WEEKDAY_OPTIONS.filter((option) => weekdays.includes(option.weekday))
-    .map((option) => option.label)
+  return WEEKDAYS.filter((weekday) => weekdays.includes(weekday))
+    .map((weekday) => strings.weekdays[weekday])
     .join(', ');
 };
 

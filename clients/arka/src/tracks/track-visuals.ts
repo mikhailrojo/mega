@@ -13,6 +13,8 @@ export const TRACK_GRADIENTS: [string, string][] = [
   ['#4F82F7', '#7A3F86'],
 ];
 
+export const OWN_SOUND_GRADIENT: [string, string] = ['#E85D9E', '#5B3A8C'];
+
 export const getStringHash = (value: string): number =>
   [...value].reduce(
     (hash, character) => (hash * HASH_MULTIPLIER + character.charCodeAt(0)) % HASH_MODULO,

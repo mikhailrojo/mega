@@ -3,14 +3,19 @@ import type { TrackDefinition } from '../domain/track.js';
 
 const ARTIST = 'Ärka Originals';
 const LICENSE = 'CC0';
+const MUSOPEN_ARTIST = 'Edvard Grieg · Musopen Symphony';
+const PUBLIC_DOMAIN_LICENSE = 'Public domain';
+const RECORDING_SECONDS = 28;
 
 export const TRACKS: TrackDefinition[] = [
   {
     trackId: 'sunrise',
-    title: 'Рассвет',
+    titles: { ru: 'Рассвет', et: 'Koidik', en: 'Sunrise' },
     artist: ARTIST,
     license: LICENSE,
-    melody: {
+    source: {
+      type: 'melody',
+      melody: {
       bpm: 84,
       repeats: 4,
       voices: [
@@ -27,14 +32,17 @@ export const TRACKS: TrackDefinition[] = [
           notes: parseNotation('C3:2 G2:2 A2:2 F2:2'),
         },
       ],
+      },
     },
   },
   {
     trackId: 'morning-coffee',
-    title: 'Утренний кофе',
+    titles: { ru: 'Утренний кофе', et: 'Hommikukohv', en: 'Morning coffee' },
     artist: ARTIST,
     license: LICENSE,
-    melody: {
+    source: {
+      type: 'melody',
+      melody: {
       bpm: 100,
       repeats: 5,
       voices: [
@@ -51,14 +59,17 @@ export const TRACKS: TrackDefinition[] = [
           notes: parseNotation('C3:1 G3:1 A2:1 E3:1 F2:1 C3:1 G2:2'),
         },
       ],
+      },
     },
   },
   {
     trackId: 'get-up',
-    title: 'Подъём',
+    titles: { ru: 'Подъём', et: 'Üles!', en: 'Rise and shine' },
     artist: ARTIST,
     license: LICENSE,
-    melody: {
+    source: {
+      type: 'melody',
+      melody: {
       bpm: 132,
       repeats: 6,
       voices: [
@@ -75,14 +86,17 @@ export const TRACKS: TrackDefinition[] = [
           notes: parseNotation('C3:1 C3:1 G2:1 G2:1 F2:1 F2:1 G2:1 G2:1'),
         },
       ],
+      },
     },
   },
   {
     trackId: 'birds',
-    title: 'Птицы',
+    titles: { ru: 'Птицы', et: 'Linnud', en: 'Birds' },
     artist: ARTIST,
     license: LICENSE,
-    melody: {
+    source: {
+      type: 'melody',
+      melody: {
       bpm: 120,
       repeats: 6,
       voices: [
@@ -99,14 +113,17 @@ export const TRACKS: TrackDefinition[] = [
           notes: parseNotation('C4:3 G3:3'),
         },
       ],
+      },
     },
   },
   {
     trackId: 'chimes',
-    title: 'Колокольчики',
+    titles: { ru: 'Колокольчики', et: 'Kellukesed', en: 'Chimes' },
     artist: ARTIST,
     license: LICENSE,
-    melody: {
+    source: {
+      type: 'melody',
+      melody: {
       bpm: 72,
       repeats: 4,
       voices: [
@@ -123,6 +140,35 @@ export const TRACKS: TrackDefinition[] = [
           notes: parseNotation('A3:2 E3:2 G3:2 A3:2'),
         },
       ],
+      },
+    },
+  },
+  {
+    trackId: 'morning-mood',
+    titles: { ru: 'Утро (Григ)', et: 'Hommikumeeleolu (Grieg)', en: 'Morning Mood (Grieg)' },
+    artist: MUSOPEN_ARTIST,
+    license: PUBLIC_DOMAIN_LICENSE,
+    source: {
+      type: 'recording',
+      durationSeconds: RECORDING_SECONDS,
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Grieg_-_Peer_Gynt_Suite_No._1,_Op._46_-_I._Morning_Mood_(Musopen_Symphony).flac',
+    },
+  },
+  {
+    trackId: 'mountain-king',
+    titles: {
+      ru: 'В пещере горного короля',
+      et: 'Mäekuninga koopas',
+      en: 'In the Hall of the Mountain King',
+    },
+    artist: MUSOPEN_ARTIST,
+    license: PUBLIC_DOMAIN_LICENSE,
+    source: {
+      type: 'recording',
+      durationSeconds: RECORDING_SECONDS,
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Grieg_-_Peer_Gynt_Suite_No._1,_Op._46_-_IV._In_the_Hall_of_the_Mountain_King_(Musopen_Symphony).flac',
     },
   },
 ];

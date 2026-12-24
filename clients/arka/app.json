@@ -29,7 +29,31 @@
     "plugins": [
       "expo-audio",
       "react-native-ios-alarmkit",
-      "expo-font"
+      "expo-font",
+      "expo-localization",
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "ArkaWidget",
+              "displayName": "Ärka",
+              "description": "Ближайший будильник на фоне неба",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "src/widgets/ArkaWidget.tsx"
+              },
+              "android": null
+            }
+          ]
+        }
+      ]
     ]
   }
 }

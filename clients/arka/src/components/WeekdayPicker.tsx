@@ -2,37 +2,41 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import type { Weekday } from 'react-native-ios-alarmkit';
 import { formatWeekdays, getToggledWeekdays } from '../alarms/alarm-format';
-import { COLORS, WEEKDAY_OPTIONS } from '../constants';
+import { COLORS, WEEKDAYS } from '../constants';
+import { useStrings } from '../settings/SettingsProvider';
 
 type WeekdayPickerProps = {
   weekdays: Weekday[];
   onChange: (weekdays: Weekday[]) => void;
 };
 
-export const WeekdayPicker = ({ weekdays, onChange }: WeekdayPickerProps) => (
+export const WeekdayPicker = ({ weekdays, onChange }: WeekdayPickerProps) => {
+  const strings = useStrings();
+  return (
   <View style={styles.wrapper}>
     <View style={styles.row}>
-      {WEEKDAY_OPTIONS.map((option) => {
-        const isSelected = weekdays.includes(option.weekday);
+      {WEEKDAYS.map((weekday) => {
+        const isSelected = weekdays.includes(weekday);
         return (
           <Pressable
-            key={option.weekday}
+            key={weekday}
             accessibilityRole="checkbox"
             accessibilityState={{ checked: isSelected }}
             style={[styles.day, isSelected && styles.daySelected]}
             onPress={() => {
               void Haptics.selectionAsync();
-              onChange(getToggledWeekdays(weekdays, option.weekday));
+              onChange(getToggledWeekdays(weekdays, weekday));
             }}
           >
-            <Text style={[styles.dayLabel, isSelected && styles.dayLabelSelected]}>{option.label}</Text>
+            <Text style={[styles.dayLabel, isSelected && styles.dayLabelSelected]}>{strings.weekdays[weekday]}</Text>
           </Pressable>
         );
       })}
     </View>
-    <Text style={styles.summary}>{formatWeekdays(weekdays)}</Text>
+    <Text style={styles.summary}>{formatWeekdays(weekdays, strings)}</Text>
   </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   wrapper: { alignItems: 'center', gap: 8 },

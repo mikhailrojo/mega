@@ -1,52 +1,47 @@
 import AlarmKit from 'react-native-ios-alarmkit';
 import type { Weekday } from 'react-native-ios-alarmkit';
 import { randomUUID } from 'expo-crypto';
-import type { Track } from '../api/track';
+import type { AlarmSound } from '../sounds/alarm-sound';
 import { getIsSoundDownloaded, setSoundDownloaded } from '../sounds/alarm-sounds';
 import { setAlarmLabel } from './alarm-labels';
 import type { AlarmTime } from './alarm-format';
 import { COLORS } from '../constants';
 
-export const ALARM_ERROR = {
-  NOT_SUPPORTED: 'Нужен iPhone с iOS 26 или новее',
-  NOT_AUTHORIZED: 'Разреши будильники в Настройках → Ärka',
-  NOT_SCHEDULED: 'Не получилось поставить будильник',
-};
+export enum AlarmErrorCode {
+  NOT_SUPPORTED = 'ALARM_NOT_SUPPORTED',
+  NOT_AUTHORIZED = 'ALARM_NOT_AUTHORIZED',
+  NOT_SCHEDULED = 'ALARM_NOT_SCHEDULED',
+}
 
-type TrackAlarmRequest = {
+type SoundAlarmRequest = {
   time: AlarmTime;
   weekdays: Weekday[];
-  track: Track;
+  sound: AlarmSound;
   deviceUuid: string;
 };
 
-export const setTrackAlarm = async ({
-  time,
-  weekdays,
-  track,
-  deviceUuid,
-}: TrackAlarmRequest): Promise<string> => {
+export const setSoundAlarm = async ({ time, weekdays, sound, deviceUuid }: SoundAlarmRequest): Promise<string> => {
   if (!AlarmKit.isSupported) {
-    throw new Error(ALARM_ERROR.NOT_SUPPORTED);
+    throw new Error(AlarmErrorCode.NOT_SUPPORTED);
   }
   const isAuthorized = await AlarmKit.requestAuthorization();
   if (!isAuthorized) {
-    throw new Error(ALARM_ERROR.NOT_AUTHORIZED);
+    throw new Error(AlarmErrorCode.NOT_AUTHORIZED);
   }
-  if (!getIsSoundDownloaded(track)) {
-    await setSoundDownloaded(track, deviceUuid);
+  if (!getIsSoundDownloaded(sound)) {
+    await setSoundDownloaded(sound, deviceUuid);
   }
   const scheduledAlarm = await AlarmKit.scheduleAlarm(randomUUID(), {
     hour: time.hour,
     minute: time.minute,
-    title: track.title,
-    sound: track.fileName,
+    title: sound.title,
+    sound: sound.fileName,
     tintColor: COLORS.sun,
     ...(weekdays.length > 0 ? { weekdays } : {}),
   });
   if (!scheduledAlarm) {
-    throw new Error(ALARM_ERROR.NOT_SCHEDULED);
+    throw new Error(AlarmErrorCode.NOT_SCHEDULED);
   }
-  await setAlarmLabel(scheduledAlarm.id, track.title);
+  await setAlarmLabel(scheduledAlarm.id, sound.title);
   return scheduledAlarm.id;
 };

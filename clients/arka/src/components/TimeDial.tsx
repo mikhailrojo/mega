@@ -5,6 +5,7 @@ import * as Haptics from 'expo-haptics';
 import { formatAlarmTime, getShiftedTime } from '../alarms/alarm-format';
 import type { AlarmTime } from '../alarms/alarm-format';
 import { COLORS, FONTS, MINUTE_STEP } from '../constants';
+import { useStrings } from '../settings/SettingsProvider';
 
 type TimeDialProps = {
   time: AlarmTime;
@@ -12,7 +13,6 @@ type TimeDialProps = {
 };
 
 const DRAG_STEP_PIXELS = 12;
-const HINT = 'Веди вверх или вниз';
 
 const setChangedTime = (onChange: (time: AlarmTime) => void, nextTime: AlarmTime) => {
   onChange(nextTime);
@@ -22,6 +22,7 @@ const setChangedTime = (onChange: (time: AlarmTime) => void, nextTime: AlarmTime
 type DragState = { startPageY: number; startTime: AlarmTime; steps: number };
 
 export const TimeDial = ({ time, onChange }: TimeDialProps) => {
+  const strings = useStrings();
   const dragStateRef = useRef<DragState | null>(null);
 
   const handleDragStart = (event: GestureResponderEvent) => {
@@ -48,7 +49,7 @@ export const TimeDial = ({ time, onChange }: TimeDialProps) => {
       style={styles.dial}
       accessible
       accessibilityRole="adjustable"
-      accessibilityLabel={`Время будильника ${formatAlarmTime(time)}`}
+      accessibilityLabel={strings.dialLabel(formatAlarmTime(time))}
       accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
       onAccessibilityAction={(event) =>
         setShiftedTime(event.nativeEvent.actionName === 'increment' ? MINUTE_STEP : -MINUTE_STEP)
@@ -58,14 +59,14 @@ export const TimeDial = ({ time, onChange }: TimeDialProps) => {
       onResponderGrant={handleDragStart}
       onResponderMove={handleDragMove}
     >
-      <Pressable style={styles.chevron} onPress={() => setShiftedTime(MINUTE_STEP)} accessibilityLabel={`Плюс ${MINUTE_STEP} минут`}>
+      <Pressable style={styles.chevron} onPress={() => setShiftedTime(MINUTE_STEP)} accessibilityLabel={strings.plusMinutes(MINUTE_STEP)}>
         <Text style={styles.chevronLabel}>︿</Text>
       </Pressable>
       <Text style={styles.time}>{formatAlarmTime(time)}</Text>
-      <Pressable style={styles.chevron} onPress={() => setShiftedTime(-MINUTE_STEP)} accessibilityLabel={`Минус ${MINUTE_STEP} минут`}>
+      <Pressable style={styles.chevron} onPress={() => setShiftedTime(-MINUTE_STEP)} accessibilityLabel={strings.minusMinutes(MINUTE_STEP)}>
         <Text style={styles.chevronLabel}>﹀</Text>
       </Pressable>
-      <Text style={styles.hint}>{HINT}</Text>
+      <Text style={styles.hint}>{strings.dialHint}</Text>
     </View>
   );
 };

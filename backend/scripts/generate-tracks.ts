@@ -11,10 +11,13 @@ const OUTPUT_DIRECTORY = join(__dirname, '..', 'assets', 'apps', 'arka', 'tracks
 mkdirSync(OUTPUT_DIRECTORY, { recursive: true });
 
 TRACKS.forEach((track) => {
+  if (track.source.type !== 'melody') {
+    return;
+  }
   const fileName = getTrackFileName(track.trackId);
   writeFileSync(
     join(OUTPUT_DIRECTORY, fileName),
-    encodeWav(renderMelody(track.melody, SAMPLE_RATE), SAMPLE_RATE),
+    encodeWav(renderMelody(track.source.melody, SAMPLE_RATE), SAMPLE_RATE),
   );
-  console.log(`${fileName}: ${getMelodyDurationSeconds(track.melody).toFixed(1)}s`);
+  console.log(`${fileName}: ${getMelodyDurationSeconds(track.source.melody).toFixed(1)}s`);
 });
