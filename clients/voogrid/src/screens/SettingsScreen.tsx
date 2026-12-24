@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useMutation } from '@tanstack/react-query';
 import { nativeApplicationVersion } from 'expo-application';
@@ -11,6 +11,7 @@ import { LANGUAGE_NAMES } from '../i18n/strings';
 import { LANGUAGE_PREFERENCES, LIVE_COUNTRY_CODES } from '../settings/settings';
 import { useSettings, useStrings } from '../settings/SettingsProvider';
 import { COLORS, FONTS, SPACING } from '../constants/theme';
+import { PRIVACY_POLICY_URL } from '../constants/api';
 import type { RootNavigation } from '../navigation/types';
 import { ANALYTICS_EVENTS, track } from '../analytics/track';
 
@@ -101,6 +102,7 @@ export const SettingsScreen = () => {
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>{strings.aboutData}</Text>
         <Text style={styles.body}>{strings.dataSources}</Text>
+        <SettingsRow label={strings.privacyPolicy} trailing="↗" onPress={() => void Linking.openURL(PRIVACY_POLICY_URL)} />
         <Text style={styles.body}>{`${strings.version} ${nativeApplicationVersion ?? ''}`}</Text>
       </View>
     </ScrollView>

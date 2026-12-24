@@ -5,6 +5,38 @@
 <header><a href="/"><svg width="36" height="25" viewBox="160 272 704 480" aria-hidden="true"><circle cx="400" cy="512" r="180" fill="none" stroke="#2563EB" stroke-width="72"/><circle cx="624" cy="512" r="180" fill="none" stroke="#E8590C" stroke-width="72"/><path d="M478.9,350.2 A180,180 0 0 1 541.8,401.2" fill="none" stroke="#FFFFFF" stroke-width="104"/><path d="M431.3,334.7 A180,180 0 0 1 566.9,444.6" fill="none" stroke="#2563EB" stroke-width="72"/></svg><span class="wordmark">voogrid</span></a></header>
 <h1>Estonian electricity, <span class="accent">at a glance</span></h1>
 <p class="lead">How expensive is power in Estonia today compared with Finland, where it flows across the borders, and what is in your socket right now.</p>
+<section class="live" id="live" hidden>
+<div class="live-head"><span><i class="dot"></i>Live from Elering</span><span id="live-date"></span></div>
+<div class="hero-card">
+<div class="hero-row"><div class="hero-number" id="hero-number"></div><div class="hero-caption" id="hero-caption"></div></div>
+<div class="bar-row"><b>EE</b><div><div class="bar" id="bar-ee" style="background:#E8590C"></div></div><span id="value-ee"></span></div>
+<div class="bar-row"><b>FI</b><div><div class="bar" id="bar-fi" style="background:#2563EB"></div></div><span id="value-fi"></span></div>
+<div class="caption">¢ per kWh, day-ahead average</div>
+</div>
+<div class="kpis">
+<div class="kpi"><strong id="kpi-import"></strong><small>of demand is imported now</small></div>
+<div class="kpi"><strong id="kpi-production"></strong><small>MW produced in Estonia</small></div>
+<div class="kpi"><strong id="kpi-demand"></strong><small>MW consumed</small></div>
+<div class="kpi"><strong id="kpi-finland"></strong><small>MW across Estlink, Finland</small></div>
+</div>
+<div class="panel">
+<div class="panel-title">By hour<span id="hourly-readout"></span></div>
+<div class="chart"><svg id="hourly" role="img" aria-label="Hourly day-ahead price, Estonia vs Finland"></svg></div>
+<div class="axis" id="hourly-axis"></div>
+<div class="legend"><span><i style="background:#E8590C"></i>Estonia</span><span><i style="background:#2563EB"></i>Finland</span></div>
+</div>
+<div class="panel">
+<div class="panel-title">Neighbours<span>¢ per kWh</span></div>
+<div class="columns" id="columns"></div>
+<div class="column-labels" id="column-labels"></div>
+</div>
+<div class="panel">
+<div class="panel-title">Balance now<span>MW</span></div>
+<div class="balance-row">In<div class="stack" id="balance-in"></div></div>
+<div class="balance-row">Out<div class="stack" id="balance-out"></div></div>
+</div>
+</section>
+<p class="unavailable" id="unavailable" hidden>Live data is temporarily unavailable. Please try again in a few minutes.</p>
 <div class="cards">
 <div class="card"><b>Today vs neighbours</b><span>Day-ahead spot price for Estonia, Finland, Latvia and Lithuania, by hour.</span></div>
 <div class="card"><b>Flows</b><span>How much Estonia produces, imports from Finland and passes on to Latvia.</span></div>
@@ -15,5 +47,5 @@
 <h2>По-русски</h2>
 <p>Электричество Эстонии одним взглядом: сегодняшняя спотовая цена против Финляндии, потоки через границы и что сейчас в розетке.</p>
 <nav class="links"><a href="/">Voogrid</a><a href="/support">Support</a><a href="/privacy">Privacy Policy</a></nav><footer>Data: Elering. © 2026 Voogrid</footer>
-</main></body>
+</main><script src="/app.js" defer></script></body>
 </html>

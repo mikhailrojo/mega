@@ -51,6 +51,7 @@ export type Strings = {
   aboutData: string;
   dataSources: string;
   version: string;
+  privacyPolicy: string;
   close: string;
   countries: Record<CountryCode, string>;
 };
@@ -121,6 +122,7 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     aboutData: 'Данные',
     dataSources: 'Цены на сутки вперед и потоки: Elering, Nord Pool. Обновляется каждые 5 минут.',
     version: 'Версия',
+    privacyPolicy: 'Политика конфиденциальности',
     close: 'Закрыть',
     countries: { EE: 'Эстония', LV: 'Латвия', LT: 'Литва', FI: 'Финляндия' },
   },
@@ -183,6 +185,7 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     aboutData: 'Andmed',
     dataSources: 'Järgmise päeva hinnad ja vood: Elering, Nord Pool. Uueneb iga 5 minuti järel.',
     version: 'Versioon',
+    privacyPolicy: 'Privaatsuspoliitika',
     close: 'Sulge',
     countries: { EE: 'Eesti', LV: 'Läti', LT: 'Leedu', FI: 'Soome' },
   },
@@ -245,6 +248,7 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     aboutData: 'Data',
     dataSources: 'Day-ahead prices and flows: Elering, Nord Pool. Updated every 5 minutes.',
     version: 'Version',
+    privacyPolicy: 'Privacy Policy',
     close: 'Close',
     countries: { EE: 'Estonia', LV: 'Latvia', LT: 'Lithuania', FI: 'Finland' },
   },
