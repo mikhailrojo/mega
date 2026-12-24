@@ -3,6 +3,8 @@ import { StatusBar } from 'expo-status-bar';
 import { Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black, useFonts } from '@expo-google-fonts/nunito';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AppOpenTracker } from './src/analytics/app-open-tracker';
+import { ANALYTICS_EVENTS, track } from './src/analytics/track';
 import { getIsOnboardingCompleted, setOnboardingCompleted } from './src/onboarding-storage';
 import { HomeScreen } from './src/screens/home-screen';
 import { PermissionsScreen } from './src/screens/permissions-screen';
@@ -23,14 +25,16 @@ const Root = () => {
   }, []);
 
   const finishOnboarding = async () => {
-    await getMissingPermission();
+    const missingPermission = await getMissingPermission();
     await setOnboardingCompleted();
+    track(ANALYTICS_EVENTS.onboardingCompleted, { missingPermission: missingPermission ?? 'none' });
     setStep('home');
   };
 
   return (
     <>
       <StatusBar style={palette.statusBar} />
+      <AppOpenTracker />
       {step === 'welcome' ? <WelcomeScreen onNext={() => setStep('permissions')} /> : null}
       {step === 'permissions' ? <PermissionsScreen onAllow={() => void finishOnboarding()} /> : null}
       {step === 'home' ? <HomeScreen onOpenSettings={() => setIsSettingsVisible(true)} /> : null}

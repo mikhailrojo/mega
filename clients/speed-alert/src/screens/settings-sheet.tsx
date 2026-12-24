@@ -1,8 +1,9 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import { nativeApplicationVersion } from 'expo-application';
 
+import { ANALYTICS_EVENTS, track } from '../analytics/track';
 import { setFeedback } from '../api/feedback';
 import { FEEDBACK_MAX_LENGTH } from '../constants';
 import { getDeviceUuid } from '../device/device-uuid';
@@ -32,6 +33,12 @@ export const SettingsSheet = ({ isVisible, onClose }: { isVisible: boolean; onCl
   };
   const isSendDisabled = message.trim() === '' || feedbackStatus === 'sending';
 
+  useEffect(() => {
+    if (isVisible) {
+      track(ANALYTICS_EVENTS.settingsOpened);
+    }
+  }, [isVisible]);
+
   const sendFeedback = async () => {
     setFeedbackStatus('sending');
     try {
@@ -43,6 +50,7 @@ export const SettingsSheet = ({ isVisible, onClose }: { isVisible: boolean; onCl
       });
       setMessage('');
       setFeedbackStatus('sent');
+      track(ANALYTICS_EVENTS.feedbackSent);
     } catch {
       setFeedbackStatus('failed');
     }

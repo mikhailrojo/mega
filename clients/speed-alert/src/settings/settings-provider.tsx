@@ -2,6 +2,7 @@ import { createContext, use, useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 
+import { ANALYTICS_EVENTS, track } from '../analytics/track';
 import { STRINGS_BY_LANGUAGE } from '../i18n/strings';
 import type { Strings } from '../i18n/strings';
 import { PALETTES } from '../theme/palettes';
@@ -47,11 +48,13 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   const setLanguagePreference = (preference: LanguagePreference) => {
     setLanguagePreferenceState(preference);
     void setStoredLanguagePreference(preference);
+    track(ANALYTICS_EVENTS.languageChanged, { language: preference });
   };
 
   const setThemePreference = (preference: ThemePreference) => {
     setThemePreferenceState(preference);
     void setStoredThemePreference(preference);
+    track(ANALYTICS_EVENTS.themeChanged, { theme: preference });
   };
 
   const language = getResolvedLanguage(languagePreference, getDeviceLanguageCode());

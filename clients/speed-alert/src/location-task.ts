@@ -2,6 +2,7 @@ import * as Location from 'expo-location';
 import * as TaskManager from 'expo-task-manager';
 
 import { getAlertDecision } from './alert-decision';
+import { ANALYTICS_EVENTS, track } from './analytics/track';
 import { LOCATION_TASK_NAME, METERS_PER_SECOND_TO_KMH, NOT_ALERTED } from './constants';
 import { STRINGS_BY_LANGUAGE } from './i18n/strings';
 import { sendSpeedAlert } from './notifications';
@@ -35,5 +36,6 @@ TaskManager.defineTask<LocationTaskData>(LOCATION_TASK_NAME, async ({ data, erro
   alertedLevel = decision.nextAlertedLevel;
   if (decision.shouldAlert) {
     await sendSpeedAlert(speedKmh, limitKmh, STRINGS_BY_LANGUAGE[await getStoredLanguage()]);
+    track(ANALYTICS_EVENTS.speedAlert, { limitKmh, overKmh: speedKmh - limitKmh });
   }
 });

@@ -3,6 +3,7 @@ import { Linking, Pressable, Text, View } from 'react-native';
 import { SymbolView } from 'expo-symbols';
 import type { SFSymbol } from 'expo-symbols';
 
+import { ANALYTICS_EVENTS, track } from '../analytics/track';
 import { ArcGauge } from '../components/arc-gauge';
 import { RoundButton } from '../components/round-button';
 import { ScreenFrame } from '../components/screen-frame';
@@ -67,16 +68,19 @@ export const HomeScreen = ({ onOpenSettings }: { onOpenSettings: () => void }) =
     if (isTracking) {
       await stopTracking();
       setIsTracking(false);
+      track(ANALYTICS_EVENTS.trackingStopped, { limitKmh });
       return;
     }
     const missingPermission = await getMissingPermission();
     setPermissionProblem(missingPermission);
     if (missingPermission) {
+      track(ANALYTICS_EVENTS.permissionMissing, { permission: missingPermission });
       return;
     }
     await setSpeedLimit(limitKmh);
     await startTracking();
     setIsTracking(true);
+    track(ANALYTICS_EVENTS.trackingStarted, { limitKmh });
   };
 
   return (
