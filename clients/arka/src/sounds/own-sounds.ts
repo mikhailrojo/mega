@@ -4,9 +4,9 @@ import { ArkaAudioImport } from '../../modules/arka-audio-import';
 import { getSoundsDirectory } from './alarm-sounds';
 import { getOwnSoundTitle } from './alarm-sound';
 import type { AlarmSound } from './alarm-sound';
+import { OWN_SOUND_MAX_SECONDS } from './recording';
 
 const OWN_SOUNDS_FILE_NAME = 'own-sounds.json';
-const OWN_SOUND_MAX_SECONDS = 30;
 const OWN_SOUND_PREFIX = 'arka-own-';
 const OWN_SOUND_EXTENSION = '.wav';
 

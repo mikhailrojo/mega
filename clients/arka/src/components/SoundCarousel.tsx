@@ -10,10 +10,12 @@ type SoundCarouselProps = {
   sounds: AlarmSound[];
   selectedSoundId: string | null;
   playingSoundId: string | null;
+  loadingSoundId: string | null;
   isImporting: boolean;
   onSelect: (sound: AlarmSound) => void;
   onTogglePreview: (sound: AlarmSound) => void;
-  onAddOwn: () => void;
+  onRecord: () => void;
+  onPickFile: () => void;
 };
 
 const BAR_COUNT = 18;
@@ -25,10 +27,12 @@ export const SoundCarousel = ({
   sounds,
   selectedSoundId,
   playingSoundId,
+  loadingSoundId,
   isImporting,
   onSelect,
   onTogglePreview,
-  onAddOwn,
+  onRecord,
+  onPickFile,
 }: SoundCarouselProps) => {
   const strings = useStrings();
   return (
@@ -36,6 +40,7 @@ export const SoundCarousel = ({
       {sounds.map((sound, soundIndex) => {
         const isSelected = sound.soundId === selectedSoundId;
         const isPlaying = sound.soundId === playingSoundId;
+        const isLoading = sound.soundId === loadingSoundId;
         const durationSeconds = Math.round(sound.durationSeconds);
         return (
           <Pressable
@@ -78,20 +83,18 @@ export const SoundCarousel = ({
                   style={styles.play}
                   onPress={() => onTogglePreview(sound)}
                 >
-                  <Text style={styles.playIcon}>{isPlaying ? '❚❚' : '▶'}</Text>
+                  {isLoading ? (
+                    <ActivityIndicator color={COLORS.ink} accessibilityLabel={strings.loadingSound} />
+                  ) : (
+                    <Text style={styles.playIcon}>{isPlaying ? '❚❚' : '▶'}</Text>
+                  )}
                 </Pressable>
               </View>
             </LinearGradient>
           </Pressable>
         );
       })}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={strings.addOwnSound}
-        disabled={isImporting}
-        onPress={onAddOwn}
-        style={({ pressed }) => [styles.addCard, pressed && styles.cardPressed]}
-      >
+      <View style={styles.addCard}>
         {isImporting ? (
           <>
             <ActivityIndicator color={COLORS.warm} />
@@ -99,12 +102,26 @@ export const SoundCarousel = ({
           </>
         ) : (
           <>
-            <Text style={styles.addPlus}>+</Text>
             <Text style={styles.addTitle}>{strings.addOwnSound}</Text>
             <Text style={styles.addHint}>{strings.addOwnSoundHint}</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={onRecord}
+              style={({ pressed }) => [styles.addButton, styles.addButtonPrimary, pressed && styles.cardPressed]}
+            >
+              <View style={styles.recordDot} />
+              <Text style={styles.addButtonPrimaryLabel}>{strings.recordSound}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={onPickFile}
+              style={({ pressed }) => [styles.addButton, pressed && styles.cardPressed]}
+            >
+              <Text style={styles.addButtonLabel}>{strings.fromFiles}</Text>
+            </Pressable>
           </>
         )}
-      </Pressable>
+      </View>
     </ScrollView>
   );
 };
@@ -135,7 +152,6 @@ const styles = StyleSheet.create({
     height: CARD_HEIGHT + 6,
     borderRadius: 26,
     borderWidth: 2,
-    borderStyle: 'dashed',
     borderColor: COLORS.glassBorder,
     backgroundColor: COLORS.glass,
     alignItems: 'center',
@@ -143,7 +159,21 @@ const styles = StyleSheet.create({
     padding: 14,
     gap: 6,
   },
-  addPlus: { color: COLORS.warm, fontFamily: FONTS.display, fontSize: 40, lineHeight: 44 },
   addTitle: { color: COLORS.ink, fontFamily: FONTS.heading, fontSize: 16, textAlign: 'center' },
-  addHint: { color: COLORS.muted, fontSize: 13, textAlign: 'center' },
+  addHint: { color: COLORS.muted, fontSize: 13, textAlign: 'center', marginBottom: 4 },
+  addButton: {
+    alignSelf: 'stretch',
+    minHeight: 44,
+    borderRadius: 22,
+    borderWidth: 1,
+    borderColor: COLORS.glassBorder,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+  },
+  addButtonPrimary: { backgroundColor: COLORS.warm, borderColor: COLORS.warm },
+  recordDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: COLORS.sun },
+  addButtonPrimaryLabel: { color: COLORS.background, fontSize: 15, fontWeight: '700' },
+  addButtonLabel: { color: COLORS.ink, fontSize: 15, fontWeight: '600' },
 });

@@ -27,7 +27,12 @@
       "predictiveBackGestureEnabled": false
     },
     "plugins": [
-      "expo-audio",
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Ärka записывает твой собственный звук для будильника."
+        }
+      ],
       "react-native-ios-alarmkit",
       "expo-font",
       "expo-localization",

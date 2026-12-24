@@ -13,6 +13,7 @@ import { SoundCarousel } from '../components/SoundCarousel';
 import { AlarmList } from '../components/AlarmList';
 import { SettingsButton } from '../components/SettingsButton';
 import { SettingsSheet } from '../components/SettingsSheet';
+import { RecordSheet } from '../components/RecordSheet';
 import { WidgetSync } from '../widgets/WidgetSync';
 import { useTracks } from '../use-tracks';
 import { setSoundAlarm } from '../alarms/alarm-scheduler';
@@ -21,20 +22,18 @@ import { formatAlarmTime } from '../alarms/alarm-format';
 import type { AlarmTime } from '../alarms/alarm-format';
 import { getAlarmLabels } from '../alarms/alarm-labels';
 import type { AlarmLabels } from '../alarms/alarm-labels';
-import { getApiUrl, getPlatformHeaders } from '../api/platform-api';
 import { getCatalogSounds } from '../sounds/alarm-sound';
 import type { AlarmSound } from '../sounds/alarm-sound';
-import { getIsSoundDownloaded, getSoundFile } from '../sounds/alarm-sounds';
+import { getIsSoundDownloaded, getSoundFile, setSoundDownloaded } from '../sounds/alarm-sounds';
 import { getOwnSounds, setOwnSoundImported } from '../sounds/own-sounds';
 import { useSettings, useStrings } from '../settings/SettingsProvider';
 import { COLORS, DEFAULT_HOUR, DEFAULT_MINUTE, FONTS } from '../constants';
+import type { Strings } from '../i18n/strings';
 
 const AUDIO_MIME_TYPE = 'audio/*';
 
-const getPreviewSource = (sound: AlarmSound, deviceUuid: string) =>
-  getIsSoundDownloaded(sound) || !sound.audioPath
-    ? { uri: getSoundFile(sound).uri }
-    : { uri: getApiUrl(sound.audioPath), headers: getPlatformHeaders(deviceUuid) };
+const getRecordingName = (strings: Strings, now: Date): string =>
+  strings.recordingName(formatAlarmTime({ hour: now.getHours(), minute: now.getMinutes() }));
 
 export const AlarmScreen = () => {
   const strings = useStrings();
@@ -53,6 +52,8 @@ export const AlarmScreen = () => {
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [isScheduling, setIsScheduling] = useState(false);
   const [isSettingsVisible, setIsSettingsVisible] = useState(false);
+  const [isRecordVisible, setIsRecordVisible] = useState(false);
+  const [loadingSoundId, setLoadingSoundId] = useState<string | null>(null);
 
   const sounds = [...getCatalogSounds(tracks, language), ...ownSounds];
   const selectedSound = sounds.find((sound) => sound.soundId === selectedSoundId) ?? sounds.at(0);
@@ -67,8 +68,8 @@ export const AlarmScreen = () => {
     void getAlarmLabels().then(setAlarmLabels);
   }, [alarms]);
 
-  const handleTogglePreview = (sound: AlarmSound) => {
-    if (!deviceUuid) {
+  const handleTogglePreview = async (sound: AlarmSound) => {
+    if (!deviceUuid || loadingSoundId) {
       return;
     }
     if (sound.soundId === playingSoundId) {
@@ -76,31 +77,54 @@ export const AlarmScreen = () => {
       return;
     }
     if (sound.soundId !== previewSoundId) {
-      player.replace(getPreviewSource(sound, deviceUuid));
+      if (!getIsSoundDownloaded(sound)) {
+        setLoadingSoundId(sound.soundId);
+        try {
+          await setSoundDownloaded(sound, deviceUuid);
+        } catch {
+          setStatusMessage(strings.backendUnavailable);
+          return;
+        } finally {
+          setLoadingSoundId(null);
+        }
+      }
+      player.replace({ uri: getSoundFile(sound).uri });
       setPreviewSoundId(sound.soundId);
     }
     void player.seekTo(0);
     player.play();
   };
 
-  const handleAddOwn = async () => {
-    const pickerResult = await getDocumentAsync({ type: AUDIO_MIME_TYPE, copyToCacheDirectory: true });
-    const pickedAsset = pickerResult.canceled ? undefined : pickerResult.assets.at(0);
-    if (!pickedAsset) {
-      return;
-    }
+  const setImportedSound = async (pickedAudio: { uri: string; name: string }) => {
     setIsImporting(true);
     setStatusMessage(null);
     try {
-      const importedSounds = await setOwnSoundImported({ uri: pickedAsset.uri, name: pickedAsset.name }, strings.ownSound);
+      const importedSounds = await setOwnSoundImported(pickedAudio, strings.ownSound);
       setOwnSounds(importedSounds);
       setSelectedSoundId(importedSounds.at(-1)?.soundId ?? null);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      return true;
     } catch {
       setStatusMessage(strings.importFailed);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+      return false;
     } finally {
       setIsImporting(false);
+    }
+  };
+
+  const handlePickFile = async () => {
+    const pickerResult = await getDocumentAsync({ type: AUDIO_MIME_TYPE, copyToCacheDirectory: true });
+    const pickedAsset = pickerResult.canceled ? undefined : pickerResult.assets.at(0);
+    if (pickedAsset) {
+      await setImportedSound({ uri: pickedAsset.uri, name: pickedAsset.name });
+    }
+  };
+
+  const handleSaveRecording = async (recordingUri: string) => {
+    const isSaved = await setImportedSound({ uri: recordingUri, name: getRecordingName(strings, new Date()) });
+    if (isSaved) {
+      setIsRecordVisible(false);
     }
   };
 
@@ -153,10 +177,15 @@ export const AlarmScreen = () => {
           sounds={sounds}
           selectedSoundId={selectedSound?.soundId ?? null}
           playingSoundId={playingSoundId}
+          loadingSoundId={loadingSoundId}
           isImporting={isImporting}
           onSelect={(sound) => setSelectedSoundId(sound.soundId)}
-          onTogglePreview={handleTogglePreview}
-          onAddOwn={() => void handleAddOwn()}
+          onTogglePreview={(sound) => void handleTogglePreview(sound)}
+          onRecord={() => {
+            player.pause();
+            setIsRecordVisible(true);
+          }}
+          onPickFile={() => void handlePickFile()}
         />
 
         <View style={styles.section}>
@@ -180,6 +209,12 @@ export const AlarmScreen = () => {
         </View>
       </ScrollView>
       <WidgetSync alarms={alarms} alarmLabels={alarmLabels} />
+      <RecordSheet
+        isVisible={isRecordVisible}
+        isSaving={isImporting}
+        onSave={(recordingUri) => void handleSaveRecording(recordingUri)}
+        onClose={() => setIsRecordVisible(false)}
+      />
       <SettingsSheet isVisible={isSettingsVisible} deviceUuid={deviceUuid} onClose={() => setIsSettingsVisible(false)} />
     </View>
   );

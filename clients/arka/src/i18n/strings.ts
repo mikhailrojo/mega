@@ -26,6 +26,17 @@ export type Strings = {
   trackLabel: (trackTitle: string, seconds: number) => string;
   addOwnSound: string;
   addOwnSoundHint: string;
+  recordSound: string;
+  fromFiles: string;
+  recordTitle: string;
+  recordHint: string;
+  startRecording: string;
+  stopRecording: string;
+  saveRecording: string;
+  recordAgain: string;
+  recordingName: (time: string) => string;
+  microphoneDenied: string;
+  loadingSound: string;
   ownSound: string;
   importing: string;
   importFailed: string;
@@ -76,8 +87,19 @@ const RU: Strings = {
   listen: (trackTitle) => `Послушать ${trackTitle}`,
   pause: (trackTitle) => `Пауза ${trackTitle}`,
   trackLabel: (trackTitle, seconds) => `${trackTitle}, ${seconds} секунд`,
-  addOwnSound: 'Свой трек',
-  addOwnSoundHint: 'Из «Файлов», первые 30 секунд',
+  addOwnSound: 'Свой звук',
+  addOwnSoundHint: 'До 30 секунд',
+  recordSound: 'Записать',
+  fromFiles: 'Из файлов',
+  recordTitle: 'Свой звук',
+  recordHint: 'До 30 секунд. Спой, скажи что-нибудь бодрое или запиши кота.',
+  startRecording: 'Начать запись',
+  stopRecording: 'Стоп',
+  saveRecording: 'Сохранить',
+  recordAgain: 'Заново',
+  recordingName: (time) => `Запись ${time}`,
+  microphoneDenied: 'Нет доступа к микрофону: Настройки → Приложения → Ärka',
+  loadingSound: 'Загружаю…',
   ownSound: 'Свой',
   importing: 'Готовлю трек…',
   importFailed: 'Не получилось открыть этот файл. Попробуй другой.',
@@ -123,8 +145,19 @@ const ET: Strings = {
   listen: (trackTitle) => `Kuula ${trackTitle}`,
   pause: (trackTitle) => `Paus ${trackTitle}`,
   trackLabel: (trackTitle, seconds) => `${trackTitle}, ${seconds} sekundit`,
-  addOwnSound: 'Oma lugu',
-  addOwnSoundHint: 'Failidest, esimesed 30 sekundit',
+  addOwnSound: 'Oma heli',
+  addOwnSoundHint: 'Kuni 30 sekundit',
+  recordSound: 'Salvesta',
+  fromFiles: 'Failidest',
+  recordTitle: 'Oma heli',
+  recordHint: 'Kuni 30 sekundit. Laula, ütle midagi rõõmsat või salvesta kass.',
+  startRecording: 'Alusta salvestamist',
+  stopRecording: 'Stopp',
+  saveRecording: 'Salvesta',
+  recordAgain: 'Uuesti',
+  recordingName: (time) => `Salvestus ${time}`,
+  microphoneDenied: 'Mikrofonile pole ligipääsu: Seaded → Rakendused → Ärka',
+  loadingSound: 'Laadin…',
   ownSound: 'Oma',
   importing: 'Valmistan lugu ette…',
   importFailed: 'Seda faili ei õnnestunud avada. Proovi teist.',
@@ -170,8 +203,19 @@ const EN: Strings = {
   listen: (trackTitle) => `Play ${trackTitle}`,
   pause: (trackTitle) => `Pause ${trackTitle}`,
   trackLabel: (trackTitle, seconds) => `${trackTitle}, ${seconds} seconds`,
-  addOwnSound: 'Your own',
-  addOwnSoundHint: 'From Files, first 30 seconds',
+  addOwnSound: 'Your own sound',
+  addOwnSoundHint: 'Up to 30 seconds',
+  recordSound: 'Record',
+  fromFiles: 'From Files',
+  recordTitle: 'Your own sound',
+  recordHint: 'Up to 30 seconds. Sing, say something cheerful or record your cat.',
+  startRecording: 'Start recording',
+  stopRecording: 'Stop',
+  saveRecording: 'Save',
+  recordAgain: 'Again',
+  recordingName: (time) => `Recording ${time}`,
+  microphoneDenied: 'No microphone access: Settings → Apps → Ärka',
+  loadingSound: 'Loading…',
   ownSound: 'Yours',
   importing: 'Preparing the track…',
   importFailed: 'Couldn’t open this file. Try another one.',
