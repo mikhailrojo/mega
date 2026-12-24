@@ -3,11 +3,11 @@
 NestJS-бэкенд, один на все клиенты из `../clients`.
 
 ```bash
-npm install
+yarn install
 cp .env.example .env
-npm run generate:tracks
-npm run build && npm run start:prod
-npm test
+yarn generate:tracks
+yarn build && yarn start:prod
+yarn test
 ```
 
 ## Маршруты

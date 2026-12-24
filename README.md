@@ -14,7 +14,7 @@ megabackend/
 └── docs/                 планы, исследования, бренд
 ```
 
-У каждой папки свой `package.json`, workspaces нет: команды запускаются из нужной папки.
+У каждой папки свой `package.json`, workspaces нет: команды запускаются из нужной папки. Бэкенд на Yarn 4 (`nodeLinker: node-modules`), клиенты на npm.
 
 ## Как клиент говорит с бэкендом
 
@@ -39,6 +39,6 @@ megabackend/
 ## Перед коммитом
 
 ```bash
-cd backend && npm test && npm run build
+cd backend && yarn test && yarn build
 cd clients/<app> && npm run typecheck && npm run lint && npm test
 ```
