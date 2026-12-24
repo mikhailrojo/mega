@@ -50,7 +50,7 @@ export const PermissionsScreen = ({ onAllow }: { onAllow: () => void }) => {
       }
     >
       <View style={{ alignItems: 'center', gap: 44 }}>
-        <View style={{ flexDirection: 'row', gap: 24, height: 240, alignItems: 'center' }}>
+        <View style={{ flexDirection: 'row', gap: 24, height: 234, alignItems: 'center' }}>
           <PermissionIcon symbol="location.fill" label={strings.location} isAccent />
           <PermissionIcon symbol="bell.fill" label={strings.notifications} isAccent={false} />
         </View>
