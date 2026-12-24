@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500&family=Onest:wght@500&display=swap">
+<style>
+  * { margin: 0; box-sizing: border-box; }
+  html, body { width: 1024px; height: 500px; overflow: hidden; }
+  body {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 48px;
+    padding: 0 96px;
+    background: linear-gradient(160deg, #2a72c2 0%, #173f7a 100%);
+    color: #fff;
+  }
+  .ring { position: absolute; border-radius: 50%; border: 14px solid #fecc02; }
+  .ring-large { width: 520px; height: 520px; right: -250px; top: -160px; opacity: 0.9; }
+  .ring-small { width: 90px; height: 90px; right: 300px; bottom: 50px; border-width: 8px; opacity: 0.5; }
+  img { position: relative; width: 190px; height: 190px; border-radius: 44px; box-shadow: 0 24px 60px rgba(6, 14, 30, 0.45); }
+  .copy { position: relative; }
+  h1 { font-family: 'Newsreader', serif; font-weight: 500; font-size: 112px; line-height: 1; letter-spacing: -0.03em; }
+  p { margin-top: 14px; font-family: 'Onest', sans-serif; font-size: 34px; color: #fecc02; }
+</style>
+</head>
+<body>
+  <div class="ring ring-large"></div>
+  <div class="ring ring-small"></div>
+  <img src="logo.svg" alt="">
+  <div class="copy">
+    <h1>Ordbok</h1>
+    <p>Swedish in 22 languages</p>
+  </div>
+</body>
+</html>

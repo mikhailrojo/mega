@@ -1,0 +1,53 @@
+{
+  "cli": {
+    "appVersionSource": "local"
+  },
+  "build": {
+    "development": {
+      "developmentClient": false,
+      "distribution": "internal",
+      "ios": {
+        "simulator": true
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://mega.up.railway.app"
+      },
+      "channel": "development"
+    },
+    "preview": {
+      "distribution": "internal",
+      "channel": "preview",
+      "corepack": true,
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://mega.up.railway.app"
+      }
+    },
+    "production": {
+      "distribution": "store",
+      "channel": "production",
+      "autoIncrement": true,
+      "corepack": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://mega.up.railway.app"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "ascAppId": "6846725926",
+        "ascApiKeyPath": "/Users/misha/.appstoreconnect/private_keys/AuthKey_XSJ965C4L5.p8",
+        "ascApiKeyIssuerId": "05442d0e-0a2f-4ab2-bb94-66ce6dcbc9aa",
+        "ascApiKeyId": "XSJ965C4L5"
+      },
+      "android": {
+        "serviceAccountKeyPath": "/Users/misha/.config/google-play/facebubble-play.json",
+        "track": "internal",
+        "releaseStatus": "draft"
+      }
+    }
+  }
+}

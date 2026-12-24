@@ -3,6 +3,7 @@ export type FeedbackInput = {
   locale?: unknown;
   country?: unknown;
   appVersion?: unknown;
+  contact?: unknown;
 };
 
 export type FeedbackContext = {
@@ -18,6 +19,7 @@ export type FeedbackEntry = {
   locale: string | null;
   country: string | null;
   appVersion: string | null;
+  contact: string | null;
   receivedAt: string;
 };
 

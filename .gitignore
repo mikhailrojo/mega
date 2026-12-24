@@ -24,3 +24,5 @@ expo-env.d.ts
 !**/.yarn/releases
 .pnp.*
 backend/geo-data/
+clients/ordbok/data/sources/
+clients/ordbok/data/out/

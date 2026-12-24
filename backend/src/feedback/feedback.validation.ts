@@ -26,6 +26,7 @@ export const getFeedbackResult = (input: FeedbackInput, context: FeedbackContext
       locale: getOptionalText(input.locale),
       country: getOptionalText(input.country),
       appVersion: getOptionalText(input.appVersion),
+      contact: getOptionalText(input.contact),
       receivedAt: context.receivedAt.toISOString(),
     },
   };

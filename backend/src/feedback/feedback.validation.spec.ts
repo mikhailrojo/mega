@@ -15,9 +15,15 @@ describe('getFeedbackResult', () => {
         locale: 'ru',
         country: 'EE',
         appVersion: null,
+        contact: null,
         receivedAt: '2026-12-24T12:00:00.000Z',
       },
     });
+  });
+
+  it('keeps a contact so the author can be answered', () => {
+    const feedbackResult = getFeedbackResult({ message: 'hi', contact: '  anna@example.com ' }, CONTEXT);
+    expect('entry' in feedbackResult && feedbackResult.entry.contact).toBe('anna@example.com');
   });
 
   it('rejects an empty or missing message', () => {

@@ -1,0 +1,188 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Vazirmatn:wght@400;500;700&display=swap">
+<style>
+  :root {
+    --blue-top: #2a72c2;
+    --blue-bottom: #173f7a;
+    --ring: #fecc02;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: var(--width);
+    height: var(--height);
+    overflow: hidden;
+  }
+
+  body {
+    position: relative;
+    background: linear-gradient(175deg, var(--blue-top) 0%, var(--blue-bottom) 100%);
+    font-family: 'Onest', sans-serif;
+    color: #ffffff;
+  }
+
+  body[dir='rtl'] {
+    font-family: 'Vazirmatn', sans-serif;
+  }
+
+  .grain {
+    position: absolute;
+    inset: 0;
+    opacity: 0.06;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .ring {
+    position: absolute;
+    border-radius: 50%;
+    border: calc(var(--unit) * 1.1) solid var(--ring);
+  }
+
+  .ring-large {
+    width: calc(var(--unit) * 48);
+    height: calc(var(--unit) * 48);
+    top: calc(var(--unit) * -30);
+    inset-inline-end: calc(var(--unit) * -30);
+    opacity: 0.9;
+  }
+
+  .ring-small {
+    width: calc(var(--unit) * 12);
+    height: calc(var(--unit) * 12);
+    top: calc(var(--unit) * 30);
+    inset-inline-start: calc(var(--unit) * 6);
+    border-width: calc(var(--unit) * 0.7);
+    opacity: 0.55;
+  }
+
+  .glow {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--device-top) + var(--unit) * 10);
+    width: calc(var(--device-width) * 1.15);
+    height: calc(var(--device-width) * 1.15);
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(127, 176, 234, 0.55), transparent);
+    filter: blur(calc(var(--unit) * 4));
+  }
+
+  .copy {
+    position: absolute;
+    top: calc(var(--unit) * 13);
+    left: calc(var(--unit) * 8);
+    right: calc(var(--unit) * 8);
+    text-align: center;
+  }
+
+  h1 {
+    font-size: calc(var(--unit) * 9.2);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  body[dir='rtl'] h1 {
+    letter-spacing: 0;
+    line-height: 1.3;
+  }
+
+  h1 span {
+    display: block;
+    color: var(--ring);
+  }
+
+  p {
+    margin-top: calc(var(--unit) * 3.2);
+    font-size: calc(var(--unit) * 3.9);
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.78);
+  }
+
+  .device {
+    position: absolute;
+    left: 50%;
+    top: var(--device-top);
+    width: var(--device-width);
+    transform: translateX(-50%);
+    padding: calc(var(--unit) * 1.4);
+    border-radius: calc(var(--unit) * 10);
+    background: #0b1424;
+    box-shadow: 0 calc(var(--unit) * 6) calc(var(--unit) * 14) rgba(6, 14, 30, 0.55);
+  }
+
+  .device img {
+    display: block;
+    width: 100%;
+    border-radius: calc(var(--unit) * 8.7);
+  }
+</style>
+</head>
+<body>
+  <div class="grain"></div>
+  <div class="ring ring-large"></div>
+  <div class="ring ring-small"></div>
+  <div class="glow"></div>
+  <div class="copy">
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+  </div>
+  <div class="device"><img id="screen" alt=""></div>
+<script>
+  const CAPTIONS = {
+    en: {
+      '1-search': ['Any form.', 'Any word.', 'Type gick - Ordbok finds går.'],
+      '2-word': ['Every meaning,', 'in your language.', 'Definitions, forms and examples.'],
+      '3-meanings': ['Real Swedish,', 'real examples.', 'Phrases and idioms, translated.'],
+      '4-languages': ['22 languages.', 'Works offline.', 'Download once, use anywhere.'],
+    },
+    ru: {
+      '1-search': ['Любая форма.', 'Любое слово.', 'Введите gick - Ordbok найдёт går.'],
+      '2-word': ['Каждое значение', 'на вашем языке.', 'Толкования, формы и примеры.'],
+      '3-meanings': ['Живой шведский', 'в примерах.', 'Выражения и фразы с переводом.'],
+      '4-languages': ['22 языка.', 'Без интернета.', 'Скачайте один раз - и пользуйтесь везде.'],
+    },
+    ar: {
+      '1-search': ['أي صيغة.', 'أي كلمة.', 'اكتب أي صيغة للكلمة وستجدها فورًا.'],
+      '2-word': ['كل معنى', 'بلغتك.', 'شروح وصيغ وأمثلة.'],
+      '3-meanings': ['سويدية حقيقية', 'بأمثلة حقيقية.', 'تعابير وعبارات مترجمة.'],
+      '4-languages': ['22 لغة.', 'دون إنترنت.', 'حمّله مرة واحدة واستخدمه في كل مكان.'],
+    },
+  };
+  const LAYOUTS = {
+    iphone: { width: 1320, height: 2868, deviceTop: 800, deviceWidth: 1020 },
+    ipad: { width: 2064, height: 2752, deviceTop: 720, deviceWidth: 1500 },
+    android: { width: 1080, height: 1920, deviceTop: 500, deviceWidth: 760 },
+  };
+  const RTL_LANGUAGES = ['ar'];
+  const params = new URLSearchParams(location.search);
+  const language = params.get('lang');
+  const scene = params.get('scene');
+  const device = params.get('device');
+  const layout = LAYOUTS[device];
+  const [titleStart, titleEnd, subtitle] = CAPTIONS[language][scene];
+  const rootStyle = document.documentElement.style;
+  rootStyle.setProperty('--width', `${layout.width}px`);
+  rootStyle.setProperty('--height', `${layout.height}px`);
+  rootStyle.setProperty('--unit', `${layout.width / 100}px`);
+  rootStyle.setProperty('--device-top', `${layout.deviceTop}px`);
+  rootStyle.setProperty('--device-width', `${layout.deviceWidth}px`);
+  document.documentElement.lang = language;
+  document.body.dir = RTL_LANGUAGES.includes(language) ? 'rtl' : 'ltr';
+  document.getElementById('title').append(titleStart, Object.assign(document.createElement('span'), { textContent: titleEnd }));
+  document.getElementById('subtitle').textContent = subtitle;
+  document.getElementById('screen').src = `raw/${params.get('source') ?? device}/${language}/${scene}.png`;
+</script>
+</body>
+</html>

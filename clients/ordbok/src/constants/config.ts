@@ -1,0 +1,16 @@
+export const DICTIONARY_DB_NAME = 'ordbok-dictionary.db';
+export const USER_DB_NAME = 'ordbok-user.db';
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? '';
+export const APP_ID = 'ordbok';
+export const PACKS_BASE_URL = 'https://audio.sonastik.app/ordbok';
+export const MANIFEST_PATH = '/manifest.json';
+export const PACKS_PATH = '/packs/';
+export const EVENTS_PATH = '/v1/events';
+export const FEEDBACK_PATH = '/v1/feedback';
+export const AUDIO_BASE_URL = process.env.EXPO_PUBLIC_AUDIO_BASE_URL ?? '';
+export const AUDIO_EXTENSION = '.mp3';
+export const SEARCH_LIMIT = 40;
+export const SEARCH_DEBOUNCE_MS = 150;
+export const SEARCH_TRACK_DEBOUNCE_MS = 1500;
+export const HISTORY_LIMIT = 200;
+export const SWEDISH_LANG = 'sv';
