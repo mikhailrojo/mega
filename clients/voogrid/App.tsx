@@ -3,6 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { Platform } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { Unbounded_600SemiBold, Unbounded_700Bold } from '@expo-google-fonts/unbounded';
@@ -33,6 +34,7 @@ const trackTabOpened = () => {
 };
 const queryClient = new QueryClient();
 const TAB_ICON_SIZE = 22;
+const WIDGETS_PLATFORM = 'ios';
 
 const NAVIGATION_THEME = {
   ...DefaultTheme,
@@ -77,7 +79,9 @@ const MainTabs = () => {
     >
       <Tab.Screen name="Today" component={TodayScreen} options={{ title: strings.tabToday, tabBarIcon: TodayIcon }} />
       <Tab.Screen name="Flows" component={FlowsScreen} options={{ title: strings.tabFlows, tabBarIcon: FlowsIcon }} />
-      <Tab.Screen name="Widgets" component={WidgetsScreen} options={{ title: strings.tabWidgets, tabBarIcon: WidgetsIcon }} />
+      {Platform.OS === WIDGETS_PLATFORM && (
+        <Tab.Screen name="Widgets" component={WidgetsScreen} options={{ title: strings.tabWidgets, tabBarIcon: WidgetsIcon }} />
+      )}
     </Tab.Navigator>
   );
 };
