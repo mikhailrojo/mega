@@ -3,17 +3,18 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSnapshot } from '../hooks/use-snapshot';
 import { Card } from '../components/Card';
 import { HourlyChart } from '../components/HourlyChart';
-import { LogoRings } from '../components/Logo';
 import { NeighbourColumns } from '../components/NeighbourColumns';
 import { ScreenState } from '../components/ScreenState';
 import { SectionTitle } from '../components/SectionTitle';
-import { STRINGS } from '../constants/strings';
+import { useStrings } from '../settings/SettingsProvider';
+import { HeaderControls } from '../components/HeaderControls';
 import { COLORS, FONTS, SPACING } from '../constants/theme';
 import { formatCents, formatSignedPercent, getWidthPercent } from '../format/format';
 
 const MAX_GAP_FALLBACK_INDEX = 0;
 
 export const TodayScreen = () => {
+  const strings = useStrings();
   const { data: snapshot, isError, refetch } = useSnapshot();
   if (!snapshot) {
     return <ScreenState isError={isError} onRetry={() => void refetch()} />;
@@ -27,13 +28,7 @@ export const TodayScreen = () => {
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.header}>
-          <View style={styles.brand}>
-            <LogoRings size={30} background={COLORS.ground} />
-            <Text style={styles.brandName}>{STRINGS.appName}</Text>
-          </View>
-          <Text style={styles.headerMeta}>{`${prices.date.slice(8, 10)}.${prices.date.slice(5, 7)} · ${STRINGS.spot}`}</Text>
-        </View>
+        <HeaderControls />
 
         <Card>
           <View style={styles.heroRow}>
@@ -41,7 +36,7 @@ export const TodayScreen = () => {
               {formatSignedPercent(comparisonPercent)}
             </Text>
             <Text style={styles.heroCaption}>
-              {`${comparisonPercent >= 0 ? STRINGS.moreExpensive : STRINGS.cheaper}\n${STRINGS.thanFinland}`}
+              {comparisonPercent >= 0 ? strings.comparisonMore : strings.comparisonLess}
             </Text>
           </View>
           {[
@@ -56,11 +51,11 @@ export const TodayScreen = () => {
               <Text style={styles.compareValue}>{formatCents(row.value)}</Text>
             </View>
           ))}
-          <Text style={styles.caption}>{STRINGS.centsPerKwhDaily}</Text>
+          <Text style={styles.caption}>{`${strings.centsPerKwhDaily} · ${prices.date.slice(8, 10)}.${prices.date.slice(5, 7)}`}</Text>
         </Card>
 
         <Card>
-          <SectionTitle>{STRINGS.neighbours}</SectionTitle>
+          <SectionTitle>{strings.neighbours}</SectionTitle>
           <NeighbourColumns averages={prices.averages} />
         </Card>
 
@@ -80,10 +75,6 @@ export const TodayScreen = () => {
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: COLORS.ground },
   content: { padding: SPACING.screen, gap: SPACING.gap },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 4 },
-  brand: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  brandName: { fontFamily: FONTS.displayBold, fontSize: 18, color: COLORS.ink, letterSpacing: -0.5 },
-  headerMeta: { fontFamily: FONTS.body, fontSize: 13, color: COLORS.muted },
   heroRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
   heroNumber: { fontFamily: FONTS.display, fontSize: 60, letterSpacing: -2, color: COLORS.home, lineHeight: 64 },
   heroCaption: { fontFamily: FONTS.body, fontSize: 14, lineHeight: 18, color: COLORS.muted, textAlign: 'right' },

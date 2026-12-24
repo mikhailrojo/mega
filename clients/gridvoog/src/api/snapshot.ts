@@ -1,4 +1,4 @@
-import { API_URL, APP_ID, APP_ID_HEADER, DEVICE_UUID_HEADER, HOME_COUNTRY } from '../constants/api';
+import { API_URL, APP_ID, APP_ID_HEADER, DEVICE_UUID_HEADER } from '../constants/api';
 
 export type PriceZone = 'EE' | 'FI' | 'LV' | 'LT' | 'PL' | 'SE3' | 'SE4';
 
@@ -41,8 +41,8 @@ export type GridvoogSnapshot = {
   sources: string[];
 };
 
-export const getSnapshot = async (deviceUuid: string): Promise<GridvoogSnapshot> => {
-  const response = await fetch(`${API_URL}/v1/apps/${APP_ID}/snapshot?country=${HOME_COUNTRY}`, {
+export const getSnapshot = async (deviceUuid: string, country: string): Promise<GridvoogSnapshot> => {
+  const response = await fetch(`${API_URL}/v1/apps/${APP_ID}/snapshot?country=${country}`, {
     headers: { [APP_ID_HEADER]: APP_ID, [DEVICE_UUID_HEADER]: deviceUuid },
   });
   if (!response.ok) {

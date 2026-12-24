@@ -1,5 +1,5 @@
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
-import { STRINGS } from '../constants/strings';
+import { useStrings } from '../settings/SettingsProvider';
 import { COLORS, FONTS } from '../constants/theme';
 
 type ScreenStateProps = {
@@ -7,23 +7,26 @@ type ScreenStateProps = {
   onRetry: () => void;
 };
 
-export const ScreenState = ({ isError, onRetry }: ScreenStateProps) => (
+export const ScreenState = ({ isError, onRetry }: ScreenStateProps) => {
+  const strings = useStrings();
+  return (
   <View style={styles.container}>
     {isError ? (
       <>
-        <Text style={styles.text}>{STRINGS.loadFailed}</Text>
+        <Text style={styles.text}>{strings.loadFailed}</Text>
         <Pressable accessibilityRole="button" onPress={onRetry} style={styles.button}>
-          <Text style={styles.buttonText}>{STRINGS.retry}</Text>
+          <Text style={styles.buttonText}>{strings.retry}</Text>
         </Pressable>
       </>
     ) : (
       <>
         <ActivityIndicator color={COLORS.home} />
-        <Text style={styles.text}>{STRINGS.loading}</Text>
+        <Text style={styles.text}>{strings.loading}</Text>
       </>
     )}
   </View>
-);
+  );
+};
 
 const styles = StyleSheet.create({
   container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: COLORS.ground },

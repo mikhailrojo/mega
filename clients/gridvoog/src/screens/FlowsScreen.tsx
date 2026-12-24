@@ -5,11 +5,12 @@ import { BalanceSankey } from '../components/BalanceSankey';
 import { Card } from '../components/Card';
 import { ScreenState } from '../components/ScreenState';
 import { SocketChart } from '../components/SocketChart';
-import { STRINGS } from '../constants/strings';
+import { useStrings } from '../settings/SettingsProvider';
 import { COLORS, FONTS, SPACING } from '../constants/theme';
 import { formatClock } from '../format/format';
 
 export const FlowsScreen = () => {
+  const strings = useStrings();
   const { data: snapshot, isError, refetch } = useSnapshot();
   if (!snapshot) {
     return <ScreenState isError={isError} onRetry={() => void refetch()} />;
@@ -23,11 +24,11 @@ export const FlowsScreen = () => {
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <Text style={styles.title} accessibilityRole="header">
-            {STRINGS.flowsTitle}
+            {strings.flowsTitle}
           </Text>
           <View style={styles.live}>
             <View style={styles.liveDot} />
-            <Text style={styles.liveText}>{`${STRINGS.now} · ${formatClock(snapshot.flows.timestamp)}`}</Text>
+            <Text style={styles.liveText}>{`${strings.now} · ${formatClock(snapshot.flows.timestamp)}`}</Text>
           </View>
         </View>
         <Card>

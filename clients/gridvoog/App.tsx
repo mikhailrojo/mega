@@ -1,5 +1,6 @@
 import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
@@ -10,10 +11,14 @@ import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { TodayScreen } from './src/screens/TodayScreen';
 import { FlowsScreen } from './src/screens/FlowsScreen';
 import { WidgetsScreen } from './src/screens/WidgetsScreen';
-import { STRINGS } from './src/constants/strings';
+import { SettingsScreen } from './src/screens/SettingsScreen';
+import { CountryScreen } from './src/screens/CountryScreen';
+import { SettingsProvider, useStrings } from './src/settings/SettingsProvider';
+import type { RootStackParamList } from './src/navigation/types';
 import { COLORS, FONTS } from './src/constants/theme';
 
 const Tab = createBottomTabNavigator();
+const RootStack = createNativeStackNavigator<RootStackParamList>();
 const queryClient = new QueryClient();
 const TAB_ICON_SIZE = 22;
 
@@ -46,6 +51,25 @@ const WidgetsIcon = ({ color }: TabIconProps) => (
   </Svg>
 );
 
+const MainTabs = () => {
+  const strings = useStrings();
+  return (
+    <Tab.Navigator
+      screenOptions={{
+        headerShown: false,
+        tabBarActiveTintColor: COLORS.ink,
+        tabBarInactiveTintColor: COLORS.muted,
+        tabBarStyle: { backgroundColor: COLORS.ground, borderTopColor: COLORS.hairline },
+        tabBarLabelStyle: { fontFamily: FONTS.bodyMedium, fontSize: 11 },
+      }}
+    >
+      <Tab.Screen name="Today" component={TodayScreen} options={{ title: strings.tabToday, tabBarIcon: TodayIcon }} />
+      <Tab.Screen name="Flows" component={FlowsScreen} options={{ title: strings.tabFlows, tabBarIcon: FlowsIcon }} />
+      <Tab.Screen name="Widgets" component={WidgetsScreen} options={{ title: strings.tabWidgets, tabBarIcon: WidgetsIcon }} />
+    </Tab.Navigator>
+  );
+};
+
 export default function App() {
   const [fontsLoaded] = useFonts({
     Unbounded_600SemiBold,
@@ -59,24 +83,18 @@ export default function App() {
   }
   return (
     <QueryClientProvider client={queryClient}>
-      <SafeAreaProvider>
-        <NavigationContainer theme={NAVIGATION_THEME}>
-          <Tab.Navigator
-            screenOptions={{
-              headerShown: false,
-              tabBarActiveTintColor: COLORS.ink,
-              tabBarInactiveTintColor: COLORS.muted,
-              tabBarStyle: { backgroundColor: COLORS.ground, borderTopColor: COLORS.hairline },
-              tabBarLabelStyle: { fontFamily: FONTS.bodyMedium, fontSize: 11 },
-            }}
-          >
-            <Tab.Screen name="Today" component={TodayScreen} options={{ title: STRINGS.tabToday, tabBarIcon: TodayIcon }} />
-            <Tab.Screen name="Flows" component={FlowsScreen} options={{ title: STRINGS.tabFlows, tabBarIcon: FlowsIcon }} />
-            <Tab.Screen name="Widgets" component={WidgetsScreen} options={{ title: STRINGS.tabWidgets, tabBarIcon: WidgetsIcon }} />
-          </Tab.Navigator>
-        </NavigationContainer>
-        <StatusBar style="dark" />
-      </SafeAreaProvider>
+      <SettingsProvider>
+        <SafeAreaProvider>
+          <NavigationContainer theme={NAVIGATION_THEME}>
+            <RootStack.Navigator screenOptions={{ headerShown: false }}>
+              <RootStack.Screen name="Tabs" component={MainTabs} />
+              <RootStack.Screen name="Settings" component={SettingsScreen} options={{ presentation: 'modal' }} />
+              <RootStack.Screen name="Country" component={CountryScreen} options={{ presentation: 'modal' }} />
+            </RootStack.Navigator>
+          </NavigationContainer>
+          <StatusBar style="dark" />
+        </SafeAreaProvider>
+      </SettingsProvider>
     </QueryClientProvider>
   );
 }

@@ -2,7 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, G, Rect } from 'react-native-svg';
 import { getRingSegments } from '../charts/ring';
 import { COLORS, FONTS } from '../constants/theme';
-import { STRINGS } from '../constants/strings';
+import { useStrings } from '../settings/SettingsProvider';
 import { Flag } from './Flag';
 
 const RING_RADIUS = 50;
@@ -17,6 +17,7 @@ type SocketChartProps = {
 };
 
 export const SocketChart = ({ ownPercent, ownRenewablePercent, importPercent, importCountry }: SocketChartProps) => {
+  const strings = useStrings();
   const segments = getRingSegments(
     [
       { key: 'own', color: COLORS.ownOther, percent: ownPercent },
@@ -27,9 +28,9 @@ export const SocketChart = ({ ownPercent, ownRenewablePercent, importPercent, im
     RING_GAP,
   );
   const rows = [
-    { key: 'own', color: COLORS.ownOther, country: 'EE', label: STRINGS.own, percent: ownPercent },
-    { key: 'renewable', color: COLORS.renewable, country: 'EE', label: STRINGS.renewable, percent: ownRenewablePercent },
-    { key: 'import', color: COLORS.neighbour, country: importCountry, label: STRINGS.importLabel, percent: importPercent },
+    { key: 'own', color: COLORS.ownOther, country: 'EE', label: strings.own, percent: ownPercent },
+    { key: 'renewable', color: COLORS.renewable, country: 'EE', label: strings.renewable, percent: ownRenewablePercent },
+    { key: 'import', color: COLORS.neighbour, country: importCountry, label: strings.importLabel, percent: importPercent },
   ];
   return (
     <View style={styles.container}>
@@ -38,7 +39,7 @@ export const SocketChart = ({ ownPercent, ownRenewablePercent, importPercent, im
           width={SOCKET_SIZE}
           height={SOCKET_SIZE}
           viewBox="0 0 120 120"
-          accessibilityLabel={`${STRINGS.own} ${ownPercent}%, ${STRINGS.renewable} ${ownRenewablePercent}%, ${STRINGS.importLabel} ${importPercent}%`}
+          accessibilityLabel={`${strings.own} ${ownPercent}%, ${strings.renewable} ${ownRenewablePercent}%, ${strings.importLabel} ${importPercent}%`}
         >
           <G rotation={-90} origin="60, 60">
             {segments.map((segment) => (
@@ -63,7 +64,7 @@ export const SocketChart = ({ ownPercent, ownRenewablePercent, importPercent, im
         </Svg>
       </View>
       <View style={styles.legend}>
-        <Text style={styles.title}>{STRINGS.socketTitle}</Text>
+        <Text style={styles.title}>{strings.socketTitle}</Text>
         {rows.map((row) => (
           <View key={row.key} style={styles.row}>
             <View style={[styles.swatch, { backgroundColor: row.color }]} />

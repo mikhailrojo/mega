@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Line, Polygon, Polyline } from 'react-native-svg';
 import { COLORS, FONTS } from '../constants/theme';
-import { STRINGS } from '../constants/strings';
+import { useStrings } from '../settings/SettingsProvider';
 import { getChartX, getChartY, getGapAreaPoints, getNiceMax, getPolylinePoints } from '../charts/line-chart';
 import { formatCents } from '../format/format';
 import { useContentWidth } from '../hooks/use-content-width';
@@ -21,6 +21,7 @@ type HourlyChartProps = {
 };
 
 export const HourlyChart = ({ home, neighbour, hours, initialHourIndex }: HourlyChartProps) => {
+  const strings = useStrings();
   const width = useContentWidth();
   const [selectedHourIndex, setSelectedHourIndex] = useState(initialHourIndex);
   const box = {
@@ -36,7 +37,7 @@ export const HourlyChart = ({ home, neighbour, hours, initialHourIndex }: Hourly
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.title}>{STRINGS.byHour}</Text>
+        <Text style={styles.title}>{strings.byHour}</Text>
         <Text style={styles.readout}>
           {`${hours.at(selectedHourIndex) ?? ''}   EE ${formatCents(homeValue)}  ·  FI ${formatCents(neighbourValue)}`}
         </Text>
@@ -74,11 +75,11 @@ export const HourlyChart = ({ home, neighbour, hours, initialHourIndex }: Hourly
       <View style={styles.legend}>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: COLORS.home }]} />
-          <Text style={styles.legendText}>{STRINGS.estonia}</Text>
+          <Text style={styles.legendText}>{strings.countries.EE}</Text>
         </View>
         <View style={styles.legendItem}>
           <View style={[styles.legendDot, { backgroundColor: COLORS.neighbour }]} />
-          <Text style={styles.legendText}>{STRINGS.finland}</Text>
+          <Text style={styles.legendText}>{strings.countries.FI}</Text>
         </View>
       </View>
     </View>

@@ -2,23 +2,24 @@ import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSnapshot } from '../hooks/use-snapshot';
-import { HOME_STEPS, LOCK_STEPS, STRINGS } from '../constants/strings';
+import { useStrings } from '../settings/SettingsProvider';
 import { COLORS, FONTS, SPACING } from '../constants/theme';
 import { formatCents, formatSignedPercent, getWidthPercent } from '../format/format';
 
 type WidgetSize = 'small' | 'medium' | 'large' | 'lock';
 
-const SIZE_OPTIONS: { size: WidgetSize; label: string }[] = [
-  { size: 'small', label: STRINGS.sizeSmall },
-  { size: 'medium', label: STRINGS.sizeMedium },
-  { size: 'large', label: STRINGS.sizeLarge },
-  { size: 'lock', label: STRINGS.sizeLock },
-];
 
 const LOCK_BACKGROUND = '#23262D';
 const PREVIEW_BACKGROUND = '#DCD9D1';
 
 export const WidgetsScreen = () => {
+  const strings = useStrings();
+  const sizeOptions: { size: WidgetSize; label: string }[] = [
+    { size: 'small', label: strings.sizeSmall },
+    { size: 'medium', label: strings.sizeMedium },
+    { size: 'large', label: strings.sizeLarge },
+    { size: 'lock', label: strings.sizeLock },
+  ];
   const { data: snapshot } = useSnapshot();
   const [selectedSize, setSelectedSize] = useState<WidgetSize>('small');
   const comparisonPercent = snapshot?.prices.comparison?.percent ?? 0;
@@ -26,15 +27,15 @@ export const WidgetsScreen = () => {
   const neighbourAverage = snapshot?.prices.averages.FI ?? 0;
   const importPercent = snapshot?.socket.importPercent ?? 0;
   const isLock = selectedSize === 'lock';
-  const steps = isLock ? LOCK_STEPS : HOME_STEPS;
+  const steps = isLock ? strings.lockSteps : strings.homeSteps;
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
         <Text style={styles.title} accessibilityRole="header">
-          {STRINGS.widgetsTitle}
+          {strings.widgetsTitle}
         </Text>
         <View style={styles.segments} accessibilityRole="tablist">
-          {SIZE_OPTIONS.map((option) => {
+          {sizeOptions.map((option) => {
             const isSelected = option.size === selectedSize;
             return (
               <Pressable
@@ -54,16 +55,16 @@ export const WidgetsScreen = () => {
             <View style={styles.lockRow}>
               <View style={styles.lockCircle}>
                 <Text style={styles.lockValue}>{importPercent}</Text>
-                <Text style={styles.lockCaption}>имп</Text>
+                <Text style={styles.lockCaption}>{strings.importShort}</Text>
               </View>
               <View style={styles.lockCircle}>
                 <Text style={styles.lockValue}>{formatSignedPercent(comparisonPercent).replace('%', '')}</Text>
-                <Text style={styles.lockCaption}>к FI</Text>
+                <Text style={styles.lockCaption}>FI</Text>
               </View>
             </View>
           ) : (
             <View style={[styles.widget, selectedSize === 'medium' && styles.widgetMedium, selectedSize === 'large' && styles.widgetLarge]}>
-              <Text style={styles.widgetCaption}>EE к FI</Text>
+              <Text style={styles.widgetCaption}>EE vs FI</Text>
               <Text style={styles.widgetNumber}>{formatSignedPercent(comparisonPercent)}</Text>
               <View style={styles.widgetBars}>
                 <View style={[styles.widgetBar, { width: getWidthPercent(homeAverage, Math.max(homeAverage, neighbourAverage, 1)), backgroundColor: COLORS.home }]} />
@@ -75,8 +76,8 @@ export const WidgetsScreen = () => {
             </View>
           )}
         </View>
-        <Text style={styles.comingSoon}>{STRINGS.widgetsComingSoon}</Text>
-        <Text style={styles.sectionTitle}>{STRINGS.howToAdd}</Text>
+        <Text style={styles.comingSoon}>{strings.widgetsComingSoon}</Text>
+        <Text style={styles.sectionTitle}>{strings.howToAdd}</Text>
         <View style={styles.steps}>
           {steps.map((step, index) => (
             <View key={step} style={styles.step}>

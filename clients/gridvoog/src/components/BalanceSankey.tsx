@@ -3,8 +3,9 @@ import Svg, { Path, Rect } from 'react-native-svg';
 import type { BalanceEntry } from '../api/snapshot';
 import { getSankeyLayout } from '../charts/sankey';
 import type { SankeyNode } from '../charts/sankey';
+import type { Strings } from '../i18n/strings';
 import { COLORS, FONTS } from '../constants/theme';
-import { STRINGS } from '../constants/strings';
+import { useStrings } from '../settings/SettingsProvider';
 import { Flag } from './Flag';
 import { useContentWidth } from '../hooks/use-content-width';
 
@@ -30,29 +31,31 @@ type FlowStyle = {
   textColor: string;
 };
 
-const getFlowStyle = (entry: BalanceEntry): FlowStyle => {
+const getFlowStyle = (entry: BalanceEntry, strings: Strings): FlowStyle => {
   if (entry.key === KEY_OWN_PRODUCTION) {
-    return { label: STRINGS.own, color: COLORS.ownOther, textColor: COLORS.ink };
+    return { label: strings.own, color: COLORS.ownOther, textColor: COLORS.ink };
   }
   if (entry.key === KEY_DEMAND) {
-    return { label: STRINGS.demand, color: COLORS.home, textColor: COLORS.home };
+    return { label: strings.demand, color: COLORS.home, textColor: COLORS.home };
   }
   if (entry.key === KEY_IMPORT) {
-    return { label: STRINGS.importLabel, color: COLORS.neighbour, textColor: COLORS.neighbour };
+    return { label: strings.importLabel, color: COLORS.neighbour, textColor: COLORS.neighbour };
   }
-  return { label: STRINGS.exportLabel, color: COLORS.exportFlow, textColor: COLORS.ink };
+  return { label: strings.exportLabel, color: COLORS.exportFlow, textColor: COLORS.ink };
 };
 
 const getFlowKey = (entry: BalanceEntry): string => `${entry.key}-${entry.country}`;
 
-const NodeLabels = ({ nodes, entries, align }: { nodes: SankeyNode[]; entries: BalanceEntry[]; align: 'left' | 'right' }) => (
+const NodeLabels = ({ nodes, entries, align }: { nodes: SankeyNode[]; entries: BalanceEntry[]; align: 'left' | 'right' }) => {
+  const strings = useStrings();
+  return (
   <View style={styles.labelColumn}>
     {nodes.map((node, index) => {
       const entry = entries.at(index);
       if (!entry) {
         return null;
       }
-      const flowStyle = getFlowStyle(entry);
+      const flowStyle = getFlowStyle(entry, strings);
       return (
         <View
           key={node.key}
@@ -71,11 +74,13 @@ const NodeLabels = ({ nodes, entries, align }: { nodes: SankeyNode[]; entries: B
       );
     })}
   </View>
-);
+  );
+};
 
 export const BalanceSankey = ({ inflows, outflows }: BalanceSankeyProps) => {
+  const strings = useStrings();
   const plotWidth = useContentWidth() - 2 * LABEL_COLUMN_WIDTH;
-  const toFlow = (entry: BalanceEntry) => ({ key: getFlowKey(entry), mw: entry.mw, color: getFlowStyle(entry).color });
+  const toFlow = (entry: BalanceEntry) => ({ key: getFlowKey(entry), mw: entry.mw, color: getFlowStyle(entry, strings).color });
   const layout = getSankeyLayout(inflows.map(toFlow), outflows.map(toFlow), COLORS.ink, {
     width: plotWidth,
     height: PLOT_HEIGHT,
@@ -87,9 +92,9 @@ export const BalanceSankey = ({ inflows, outflows }: BalanceSankeyProps) => {
   return (
     <View style={styles.container}>
       <View style={styles.headerRow}>
-        <Text style={styles.headerText}>{STRINGS.cameIn}</Text>
-        <Text style={styles.headerCenter}>{STRINGS.estonia}</Text>
-        <Text style={[styles.headerText, styles.headerRight]}>{STRINGS.wentOut}</Text>
+        <Text style={styles.headerText}>{strings.cameIn}</Text>
+        <Text style={styles.headerCenter}>{strings.countries.EE}</Text>
+        <Text style={[styles.headerText, styles.headerRight]}>{strings.wentOut}</Text>
       </View>
       <View style={styles.body}>
         <NodeLabels nodes={layout.inflowNodes} entries={inflows} align="left" />
@@ -110,8 +115,8 @@ export const BalanceSankey = ({ inflows, outflows }: BalanceSankeyProps) => {
       {importedMw > 0 && exportedMw > 0 && (
         <View style={styles.formula}>
           <Text style={styles.formulaText}>
-            <Text style={styles.formulaImport}>{importedMw}</Text> {STRINGS.imported}  −  <Text style={styles.formulaBold}>{exportedMw}</Text>{' '}
-            {STRINGS.further}  =  <Text style={styles.formulaImport}>{Math.max(0, importedMw - exportedMw)}</Text> {STRINGS.remains}
+            <Text style={styles.formulaImport}>{importedMw}</Text> {strings.imported}  −  <Text style={styles.formulaBold}>{exportedMw}</Text>{' '}
+            {strings.further}  =  <Text style={styles.formulaImport}>{Math.max(0, importedMw - exportedMw)}</Text> {strings.remains}
           </Text>
         </View>
       )}
