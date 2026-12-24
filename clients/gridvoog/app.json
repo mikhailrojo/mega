@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Took",
+    "name": "Voogrid",
     "slug": "gridvoog",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -34,7 +34,32 @@
       "image": "./assets/splash-icon.png"
     },
     "plugins": [
-      "expo-localization"
+      "expo-localization",
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.com.gridvoog.app",
+          "widgets": [
+            {
+              "name": "VoogridWidget",
+              "displayName": "Voogrid",
+              "description": "Electricity in Estonia compared with neighbours",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "systemLarge",
+                  "accessoryCircular",
+                  "accessoryRectangular",
+                  "accessoryInline"
+                ],
+                "initialLayout": "src/widgets/VoogridWidget.tsx"
+              },
+              "android": null
+            }
+          ]
+        }
+      ]
     ]
   }
 }

@@ -7,8 +7,8 @@ import type { CountryCode, Language, Strings } from '../i18n/strings';
 import { getCountry, getResolvedLanguage, getStoredCountry, getStoredLanguagePreference } from './settings';
 import type { LanguagePreference } from './settings';
 
-const COUNTRY_STORAGE_KEY = 'took.country';
-const LANGUAGE_STORAGE_KEY = 'took.language';
+const COUNTRY_STORAGE_KEY = 'voogrid.country';
+const LANGUAGE_STORAGE_KEY = 'voogrid.language';
 
 type SettingsValue = {
   country: CountryCode;

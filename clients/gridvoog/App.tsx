@@ -15,6 +15,7 @@ import { SettingsScreen } from './src/screens/SettingsScreen';
 import { CountryScreen } from './src/screens/CountryScreen';
 import { SettingsProvider, useStrings } from './src/settings/SettingsProvider';
 import type { RootStackParamList } from './src/navigation/types';
+import { WidgetSync } from './src/widgets/WidgetSync';
 import { COLORS, FONTS } from './src/constants/theme';
 
 const Tab = createBottomTabNavigator();
@@ -92,6 +93,7 @@ export default function App() {
               <RootStack.Screen name="Country" component={CountryScreen} options={{ presentation: 'modal' }} />
             </RootStack.Navigator>
           </NavigationContainer>
+          <WidgetSync />
           <StatusBar style="dark" />
         </SafeAreaProvider>
       </SettingsProvider>
