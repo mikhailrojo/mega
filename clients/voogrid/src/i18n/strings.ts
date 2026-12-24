@@ -35,7 +35,6 @@ export type Strings = {
   sizeLarge: string;
   sizeLock: string;
   importShort: string;
-  widgetsComingSoon: string;
   homeSteps: string[];
   lockSteps: string[];
   settings: string;
@@ -96,7 +95,6 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     sizeLarge: 'Большой',
     sizeLock: 'Блокир.',
     importShort: 'имп',
-    widgetsComingSoon: 'Виджеты появятся в следующей версии',
     homeSteps: [
       'Удерживайте палец на пустом месте экрана',
       'Нажмите «Изменить» или «+» вверху',
@@ -120,7 +118,7 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     feedbackSent: 'Спасибо! Мы читаем каждое сообщение.',
     feedbackFailed: 'Не отправилось, попробуйте еще раз',
     aboutData: 'Данные',
-    dataSources: 'Цены на сутки вперед и потоки: Elering, Nord Pool. Обновляется каждые 5 минут.',
+    dataSources: 'Цены на сутки вперед и потоки: Elering. Обновляется каждые 5 минут.',
     version: 'Версия',
     privacyPolicy: 'Политика конфиденциальности',
     close: 'Закрыть',
@@ -159,7 +157,6 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     sizeLarge: 'Suur',
     sizeLock: 'Lukk',
     importShort: 'imp',
-    widgetsComingSoon: 'Vidinad tulevad järgmises versioonis',
     homeSteps: [
       'Hoia sõrme avakuva tühjal kohal',
       'Vajuta üleval „Muuda" või „+"',
@@ -183,7 +180,7 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     feedbackSent: 'Aitäh! Loeme iga sõnumit.',
     feedbackFailed: 'Saatmine ebaõnnestus, proovi uuesti',
     aboutData: 'Andmed',
-    dataSources: 'Järgmise päeva hinnad ja vood: Elering, Nord Pool. Uueneb iga 5 minuti järel.',
+    dataSources: 'Järgmise päeva hinnad ja vood: Elering. Uueneb iga 5 minuti järel.',
     version: 'Versioon',
     privacyPolicy: 'Privaatsuspoliitika',
     close: 'Sulge',
@@ -222,7 +219,6 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     sizeLarge: 'Large',
     sizeLock: 'Lock',
     importShort: 'imp',
-    widgetsComingSoon: 'Widgets are coming in the next version',
     homeSteps: [
       'Touch and hold an empty area of the Home Screen',
       'Tap Edit or + at the top',
@@ -246,7 +242,7 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     feedbackSent: 'Thanks! We read every message.',
     feedbackFailed: 'Could not send, please try again',
     aboutData: 'Data',
-    dataSources: 'Day-ahead prices and flows: Elering, Nord Pool. Updated every 5 minutes.',
+    dataSources: 'Day-ahead prices and flows: Elering. Updated every 5 minutes.',
     version: 'Version',
     privacyPolicy: 'Privacy Policy',
     close: 'Close',

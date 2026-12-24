@@ -16,7 +16,11 @@
     "production": {
       "ios": {
         "appleId": "misha.stepanov@icloud.com",
-        "appleTeamId": "29E4G28393"
+        "appleTeamId": "29E4G28393",
+        "ascAppId": "6851742999",
+        "ascApiKeyPath": "/Users/misha/.appstoreconnect/private_keys/AuthKey_XSJ965C4L5.p8",
+        "ascApiKeyIssuerId": "05442d0e-0a2f-4ab2-bb94-66ce6dcbc9aa",
+        "ascApiKeyId": "XSJ965C4L5"
       }
     }
   }

@@ -76,7 +76,6 @@ export const WidgetsScreen = () => {
             </View>
           )}
         </View>
-        <Text style={styles.comingSoon}>{strings.widgetsComingSoon}</Text>
         <Text style={styles.sectionTitle}>{strings.howToAdd}</Text>
         <View style={styles.steps}>
           {steps.map((step, index) => (
@@ -112,7 +111,6 @@ const styles = StyleSheet.create({
   lockCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
   lockValue: { fontFamily: FONTS.bodySemiBold, fontSize: 18, color: COLORS.white },
   lockCaption: { fontFamily: FONTS.body, fontSize: 10, color: 'rgba(255,255,255,0.8)' },
-  comingSoon: { textAlign: 'center', fontFamily: FONTS.body, fontSize: 12, color: COLORS.muted },
   sectionTitle: { paddingHorizontal: 4, fontFamily: FONTS.bodySemiBold, fontSize: 13, color: COLORS.ink },
   steps: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   step: { width: '48%', minHeight: 92, padding: 14, borderRadius: 20, backgroundColor: COLORS.surface, gap: 8 },
