@@ -7,5 +7,6 @@ import { OpenMeteoClient } from './sources/open-meteo.client.js';
 @Module({
   controllers: [ForecastController],
   providers: [ForecastService, NoaaClient, OpenMeteoClient],
+  exports: [ForecastService],
 })
 export class VirmalisedModule {}

@@ -1,17 +1,25 @@
 import type { ForecastNight } from '../api/forecast';
 import { LIKELY_CHANCE, MAYBE_CHANCE } from '../constants/forecast';
-import { STRINGS, getAfterTimeText, getBetterChanceText, getWorthALookText } from '../constants/strings';
+import type { Strings } from '../i18n/strings';
 import { formatTime, formatWeekday } from './format';
 
-export type VerdictKind = 'yes' | 'maybe' | 'later' | 'quiet' | 'bright';
+export type VerdictKind = 'yes' | 'maybe' | 'later' | 'quiet';
 
 export type Verdict = {
   kind: VerdictKind;
   title: string;
   subtitle: string;
+  peakIndex: number | null;
 };
 
 export type ChanceLevel = 'likely' | 'maybe' | 'quiet';
+
+export type VerdictOptions = {
+  strings: Strings;
+  locale: string;
+  isSouthern: boolean;
+  timeZone?: string;
+};
 
 export const getChanceLevel = (chance: number): ChanceLevel => {
   if (chance >= LIKELY_CHANCE) {
@@ -20,30 +28,48 @@ export const getChanceLevel = (chance: number): ChanceLevel => {
   return chance >= MAYBE_CHANCE ? 'maybe' : 'quiet';
 };
 
-const getTonightVerdict = (tonight: ForecastNight, timeZone: string | undefined): Verdict | undefined => {
+export const getPeakIndex = (nights: ForecastNight[]): number | null => {
+  const peakIndex = nights.reduce(
+    (bestIndex, night, index) => (night.chance > (nights.at(bestIndex)?.chance ?? 0) ? index : bestIndex),
+    0,
+  );
+  const peakNight = nights.at(peakIndex);
+  return peakNight && getChanceLevel(peakNight.chance) !== 'quiet' ? peakIndex : null;
+};
+
+const getWindowTime = (night: ForecastNight, { locale, timeZone }: VerdictOptions): string | null =>
+  night.windowStart ? formatTime(night.windowStart, locale, timeZone) : null;
+
+const getTonightVerdict = (tonight: ForecastNight, peakIndex: number | null, options: VerdictOptions): Verdict | undefined => {
+  const { strings, isSouthern } = options;
   const level = getChanceLevel(tonight.chance);
-  const windowTime = tonight.windowStart ? formatTime(tonight.windowStart, timeZone) : undefined;
+  const lookText = isSouthern ? strings.lookSouth : strings.lookNorth;
+  const windowTime = getWindowTime(tonight, options);
   if (level === 'likely') {
-    return { kind: 'yes', title: STRINGS.yesTonight, subtitle: windowTime ? getAfterTimeText(windowTime) : STRINGS.lookNorth };
+    return { kind: 'yes', title: strings.yesTonight, subtitle: windowTime ? `${strings.afterTime(windowTime)} ${lookText}` : lookText, peakIndex: 0 };
   }
-  if (level === 'maybe') {
-    return { kind: 'maybe', title: STRINGS.maybeTonight, subtitle: windowTime ? getWorthALookText(windowTime) : STRINGS.lookNorth };
+  if (level === 'maybe' && peakIndex === 0) {
+    return { kind: 'maybe', title: strings.maybeTonight, subtitle: windowTime ? strings.worthALook(windowTime) : lookText, peakIndex: 0 };
   }
   return undefined;
 };
 
-export const getVerdict = (nights: ForecastNight[], timeZone?: string): Verdict => {
+export const getVerdict = (nights: ForecastNight[], options: VerdictOptions): Verdict => {
+  const { strings, locale } = options;
+  const peakIndex = getPeakIndex(nights);
   const tonight = nights.at(0);
-  if (!tonight || !tonight.isDark) {
-    return { kind: 'bright', title: STRINGS.tooBright, subtitle: STRINGS.tooBrightBody };
-  }
-  const tonightVerdict = getTonightVerdict(tonight, timeZone);
+  const tonightVerdict = tonight ? getTonightVerdict(tonight, peakIndex, options) : undefined;
   if (tonightVerdict) {
     return tonightVerdict;
   }
-  const betterNight = nights.slice(1).find((night) => getChanceLevel(night.chance) !== 'quiet');
-  if (betterNight) {
-    return { kind: 'later', title: STRINGS.notTonight, subtitle: getBetterChanceText(formatWeekday(betterNight.date, 'long')) };
+  const peakNight = peakIndex === null ? undefined : nights.at(peakIndex);
+  if (peakIndex !== null && peakNight) {
+    return {
+      kind: 'later',
+      title: strings.inNights(peakIndex),
+      subtitle: strings.dayAt(formatWeekday(peakNight.date, 'long', locale), getWindowTime(peakNight, options), peakNight.chance),
+      peakIndex,
+    };
   }
-  return { kind: 'quiet', title: STRINGS.notThisWeek, subtitle: STRINGS.quietBody };
+  return { kind: 'quiet', title: strings.notThisWeek, subtitle: strings.quietBody, peakIndex: null };
 };

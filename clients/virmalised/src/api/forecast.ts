@@ -9,6 +9,8 @@ export type ForecastNight = {
   isDark: boolean;
   windowStart: string | null;
   windowEnd: string | null;
+  moonPhase: number;
+  moonIllumination: number;
 };
 
 export type VirmalisedForecast = {

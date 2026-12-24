@@ -1,9 +1,10 @@
 import { StyleSheet, Text, View } from 'react-native';
 import type { ForecastNight } from '../api/forecast';
 import { COLORS, FONTS } from '../constants/theme';
-import { PERCENT } from '../constants/forecast';
 import { formatChance, formatWeekday } from '../forecast/format';
-import { getChanceLevel, type ChanceLevel } from '../forecast/verdict';
+import { getChanceLevel, getPeakIndex } from '../forecast/verdict';
+import { getDotColor, getDotSize } from '../forecast/dots';
+import { useI18n } from '../i18n/i18n-context';
 
 type WeekRowProps = {
   nights: ForecastNight[];
@@ -11,45 +12,46 @@ type WeekRowProps = {
   dotArea?: number;
 };
 
-const MIN_DOT_SIZE = 6;
-const DOT_GROWTH = 16;
-const DEFAULT_DOT_AREA = 22;
+const DEFAULT_DOT_AREA = 26;
+const RING_GAP = 4;
+const RING_WIDTH = 1;
 
-const DOT_COLORS: Record<ChanceLevel, string> = {
-  likely: COLORS.likelyDot,
-  maybe: COLORS.maybeDot,
-  quiet: COLORS.quietDot,
-};
-
-const getDotSize = (chance: number): number => Math.round(MIN_DOT_SIZE + (chance / PERCENT) * DOT_GROWTH);
-
-export const WeekRow = ({ nights, showWeekdays = true, dotArea = DEFAULT_DOT_AREA }: WeekRowProps) => (
-  <View style={styles.row}>
-    {nights.map((night, index) => {
-      const level = getChanceLevel(night.chance);
-      const dotSize = getDotSize(night.chance);
-      const weekday = formatWeekday(night.date, 'short');
-      return (
-        <View key={night.date} style={styles.column} accessible accessibilityLabel={`${weekday} ${night.chance}%`}>
-          <View style={[styles.dotArea, { height: dotArea }]}>
-            <View style={{ width: dotSize, height: dotSize, borderRadius: dotSize / 2, backgroundColor: DOT_COLORS[level] }} />
+export const WeekRow = ({ nights, showWeekdays = true, dotArea = DEFAULT_DOT_AREA }: WeekRowProps) => {
+  const { locale } = useI18n();
+  const peakIndex = getPeakIndex(nights);
+  return (
+    <View style={styles.row}>
+      {nights.map((night, index) => {
+        const level = getChanceLevel(night.chance);
+        const dotSize = getDotSize(night.chance);
+        const weekday = formatWeekday(night.date, 'short', locale);
+        const isRinged = peakIndex !== null && peakIndex !== 0 && index === peakIndex;
+        const ringSize = dotSize + 2 * (RING_GAP + RING_WIDTH);
+        return (
+          <View key={night.date} style={styles.column} accessible accessibilityLabel={`${weekday} ${night.chance}%`}>
+            <View style={[styles.dotArea, { height: dotArea }]}>
+              {isRinged && <View style={[styles.ring, { width: ringSize, height: ringSize, borderRadius: ringSize / 2 }]} />}
+              <View style={{ width: dotSize, height: dotSize, borderRadius: dotSize / 2, backgroundColor: getDotColor(night.chance) }} />
+            </View>
+            <Text style={[styles.percent, level !== 'quiet' && styles.percentStrong, isRinged && styles.emphasis]}>
+              {formatChance(night.chance, night.confidence === 'outlook')}
+            </Text>
+            {showWeekdays && <Text style={[styles.weekday, (index === 0 || isRinged) && styles.weekdayStrong, isRinged && styles.emphasis]}>{weekday}</Text>}
           </View>
-          <Text style={[styles.percent, level !== 'quiet' && styles.percentStrong]}>
-            {formatChance(night.chance, night.confidence === 'outlook')}
-          </Text>
-          {showWeekdays && <Text style={[styles.weekday, index === 0 && styles.weekdayToday]}>{weekday}</Text>}
-        </View>
-      );
-    })}
-  </View>
-);
+        );
+      })}
+    </View>
+  );
+};
 
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between' },
   column: { width: 44, alignItems: 'center', gap: 8 },
   dotArea: { justifyContent: 'center', alignItems: 'center' },
-  percent: { fontFamily: FONTS.body, fontSize: 13, color: COLORS.faint },
-  percentStrong: { fontFamily: FONTS.bodyMedium, color: COLORS.ink },
+  ring: { position: 'absolute', borderWidth: RING_WIDTH, borderColor: COLORS.likelyDot },
+  percent: { fontFamily: FONTS.body, fontSize: 13, color: COLORS.faint, fontVariant: ['tabular-nums'] },
+  percentStrong: { color: COLORS.ink },
   weekday: { fontFamily: FONTS.body, fontSize: 12, color: COLORS.faint },
-  weekdayToday: { color: COLORS.ink },
+  weekdayStrong: { color: COLORS.ink },
+  emphasis: { fontFamily: FONTS.bodySemiBold },
 });

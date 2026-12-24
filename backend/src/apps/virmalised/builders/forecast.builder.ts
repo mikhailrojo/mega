@@ -1,7 +1,7 @@
 import {
   CLIMATE_CLOUD_COVER,
   CLOUD_EXPONENT,
-  DARK_SUN_ELEVATION_DEGREES,
+  FULL_DARK_SUN_ELEVATION_DEGREES,
   KP_BLOCK_HOURS,
   MILLISECONDS_IN_HOUR,
   NIGHT_HOURS,
@@ -12,6 +12,7 @@ import {
   PERCENT,
   SOURCE_NOAA,
   SOURCE_OPEN_METEO,
+  TWILIGHT_SUN_ELEVATION_DEGREES,
   WINDOW_MIN_CHANCE,
   WINDOW_SHARE_OF_BEST,
 } from '../constants/virmalised.constants.js';
@@ -19,6 +20,7 @@ import type { ForecastNight, NightConfidence, VirmalisedForecast } from '../doma
 import type { CloudHour, Coordinates, KpBlock, OutlookDay, SourceData } from '../domain/source-data.js';
 import { getActivityChance, getGeomagneticLatitude, getKpNeeded } from '../model/geomagnetic.js';
 import { getSunElevation } from '../model/sun.js';
+import { getMoon } from '../model/moon.js';
 
 const HOURS_IN_DAY = 24;
 const DATE_LENGTH = 10;
@@ -39,6 +41,11 @@ type HourChance = {
   chance: number;
 };
 
+type DarkHour = {
+  timeMs: number;
+  darknessShare: number;
+};
+
 const toUtcDate = (timeMs: number): string => new Date(timeMs).toISOString().slice(0, DATE_LENGTH);
 
 const roundTo = (value: number, decimals: number): number => Number(value.toFixed(decimals));
@@ -57,13 +64,16 @@ const getHourKp = (timeMs: number, context: NightContext): number | undefined =>
 
 const getClearSkyShare = (cloudCover: number): number => Math.pow(1 - cloudCover / PERCENT, CLOUD_EXPONENT);
 
-const getHourChance = (timeMs: number, context: NightContext): number => {
+export const getDarknessShare = (sunElevation: number): number =>
+  Math.min(1, Math.max(0, (TWILIGHT_SUN_ELEVATION_DEGREES - sunElevation) / (TWILIGHT_SUN_ELEVATION_DEGREES - FULL_DARK_SUN_ELEVATION_DEGREES)));
+
+const getHourChance = ({ timeMs, darknessShare }: DarkHour, context: NightContext): number => {
   const kp = getHourKp(timeMs, context);
   if (kp === undefined) {
     return 0;
   }
   const cloudCover = context.cloudCoverByTime.get(timeMs) ?? CLIMATE_CLOUD_COVER;
-  return getActivityChance(kp, context.kpNeeded) * getClearSkyShare(cloudCover);
+  return getActivityChance(kp, context.kpNeeded) * getClearSkyShare(cloudCover) * darknessShare;
 };
 
 const getConfidence = (hoursMs: number[], kpBlocks: KpBlock[]): NightConfidence =>
@@ -89,8 +99,11 @@ const getWindow = (hourChances: HourChance[], bestChance: number): Pick<Forecast
 const buildNight = (date: string, context: NightContext): ForecastNight => {
   const nightStartMs = Date.parse(`${date}T${String(NIGHT_START_HOUR_UTC).padStart(2, '0')}:00:00Z`);
   const nightHoursMs = Array.from({ length: NIGHT_HOURS }, (_, index) => nightStartMs + index * MILLISECONDS_IN_HOUR);
-  const darkHoursMs = nightHoursMs.filter((timeMs) => getSunElevation(timeMs, context.coordinates) < DARK_SUN_ELEVATION_DEGREES);
-  const hourChances = darkHoursMs.map((timeMs) => ({ timeMs, chance: getHourChance(timeMs, context) }));
+  const darkHours = nightHoursMs
+    .map((timeMs) => ({ timeMs, darknessShare: getDarknessShare(getSunElevation(timeMs, context.coordinates)) }))
+    .filter((darkHour) => darkHour.darknessShare > 0);
+  const darkHoursMs = darkHours.map((darkHour) => darkHour.timeMs);
+  const hourChances = darkHours.map((darkHour) => ({ timeMs: darkHour.timeMs, chance: getHourChance(darkHour, context) }));
   const bestChance = hourChances.reduce((best, hourChance) => Math.max(best, hourChance.chance), 0);
   return {
     date,
@@ -98,6 +111,7 @@ const buildNight = (date: string, context: NightContext): ForecastNight => {
     confidence: getConfidence(darkHoursMs.length > 0 ? darkHoursMs : nightHoursMs, context.kpBlocks),
     isDark: darkHoursMs.length > 0,
     ...getWindow(hourChances, bestChance),
+    ...getMoon(nightStartMs),
   };
 };
 

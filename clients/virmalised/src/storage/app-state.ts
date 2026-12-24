@@ -4,12 +4,12 @@ const APP_STATE_FILE_NAME = 'app-state.json';
 
 export type AppState = {
   onboardingCompleted: boolean;
-  notifiedNightDates: string[];
+  languageCode: string | null;
 };
 
 const DEFAULT_APP_STATE: AppState = {
   onboardingCompleted: false,
-  notifiedNightDates: [],
+  languageCode: null,
 };
 
 const getAppStateFile = (): File => new File(Paths.document, APP_STATE_FILE_NAME);

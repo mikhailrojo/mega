@@ -9,8 +9,10 @@ import { VirmalisedModule } from './apps/virmalised/virmalised.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { EventsModule } from './events/events.module.js';
 import { DigestModule } from './digest/digest.module.js';
+import { PushModule } from './push/push.module.js';
+import { VirmalisedAlertsModule } from './apps/virmalised/alerts/virmalised-alerts.module.js';
 
-const MONGO_MODULES = process.env.MONGODB_URI ? [DatabaseModule, EventsModule, DigestModule] : [];
+const MONGO_MODULES = process.env.MONGODB_URI ? [DatabaseModule, EventsModule, DigestModule, PushModule, VirmalisedAlertsModule] : [];
 
 @Module({
   imports: [AppConfigModule, HealthModule, AppsRegistryModule, FeedbackModule, ArkaModule, VoogridModule, VirmalisedModule, ...MONGO_MODULES],

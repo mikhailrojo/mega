@@ -1,15 +1,16 @@
 import { useState, type ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { Orb } from '../components/Orb';
+import { ArchWindow } from '../components/ArchWindow';
 import { PrimaryButton, TextButton } from '../components/Buttons';
 import { NotificationPreview, WidgetPreview } from '../components/Previews';
 import { StepDots } from '../components/StepDots';
-import { STRINGS, getAfterTimeText } from '../constants/strings';
+import { WidgetSteps } from '../components/WidgetSteps';
 import { COLORS, FONTS, SPACING } from '../constants/theme';
-import { ONBOARDING_STEPS_COUNT, SAMPLE_NIGHTS, SAMPLE_PLACE_NAME, SAMPLE_PUSH_TIME } from '../constants/onboarding';
+import { APP_NAME, ONBOARDING_STEPS_COUNT, SAMPLE_NIGHTS, SAMPLE_PLACE_NAME, SAMPLE_PUSH_TIME } from '../constants/onboarding';
 import { requestLocationPermission } from '../location/user-location';
 import { requestNotificationPermission } from '../notifications/notifications';
+import { useI18n } from '../i18n/i18n-context';
 
 type OnboardingScreenProps = {
   onDone: () => void;
@@ -26,7 +27,7 @@ type StepLayoutProps = {
   onSecondary?: () => void;
 };
 
-const WELCOME_ORB_SIZE = 260;
+const WELCOME_ARCH_WIDTH = 230;
 
 const StepLayout = ({ stepIndex, visual, title, body, primaryLabel, onPrimary, secondaryLabel, onSecondary }: StepLayoutProps) => (
   <SafeAreaView style={styles.safeArea}>
@@ -48,6 +49,7 @@ const StepLayout = ({ stepIndex, visual, title, body, primaryLabel, onPrimary, s
 );
 
 export const OnboardingScreen = ({ onDone }: OnboardingScreenProps) => {
+  const { strings } = useI18n();
   const [stepIndex, setStepIndex] = useState(0);
   const [isWidgetHelpShown, setIsWidgetHelpShown] = useState(false);
   const goToNextStep = () => setStepIndex((currentIndex) => currentIndex + 1);
@@ -56,10 +58,10 @@ export const OnboardingScreen = ({ onDone }: OnboardingScreenProps) => {
     return (
       <StepLayout
         stepIndex={0}
-        visual={<Orb size={WELCOME_ORB_SIZE} isBreathing />}
-        title={STRINGS.welcomeTitle}
-        body={STRINGS.welcomeBody}
-        primaryLabel={STRINGS.continue}
+        visual={<ArchWindow nights={SAMPLE_NIGHTS} width={WELCOME_ARCH_WIDTH} />}
+        title={strings.welcomeTitle}
+        body={strings.welcomeBody}
+        primaryLabel={strings.continue}
         onPrimary={async () => {
           await requestLocationPermission();
           goToNextStep();
@@ -73,18 +75,18 @@ export const OnboardingScreen = ({ onDone }: OnboardingScreenProps) => {
         stepIndex={1}
         visual={
           <View style={styles.previewStack}>
-            <NotificationPreview title={STRINGS.pushTonightTitle} body={getAfterTimeText(SAMPLE_PUSH_TIME)} />
-            <NotificationPreview title={STRINGS.pushNowTitle} body={STRINGS.pushNowBody} isFaded />
+            <NotificationPreview title={strings.pushTonightTitle} body={`${strings.afterTime(SAMPLE_PUSH_TIME)} ${strings.lookNorth}`} />
+            <NotificationPreview title={strings.pushNowTitle} body={`${strings.goOutside} ${strings.lookNorth}`} isFaded />
           </View>
         }
-        title={STRINGS.notifyTitle}
-        body={STRINGS.notifyBody}
-        primaryLabel={STRINGS.notifyMe}
+        title={strings.notifyTitle}
+        body={strings.notifyBody}
+        primaryLabel={strings.notifyMe}
         onPrimary={async () => {
           await requestNotificationPermission();
           goToNextStep();
         }}
-        secondaryLabel={STRINGS.notNow}
+        secondaryLabel={strings.notNow}
         onSecondary={goToNextStep}
       />
     );
@@ -94,14 +96,18 @@ export const OnboardingScreen = ({ onDone }: OnboardingScreenProps) => {
       stepIndex={2}
       visual={
         <View style={styles.previewStack}>
-          <WidgetPreview title={STRINGS.likelyTonight} placeName={SAMPLE_PLACE_NAME} nights={SAMPLE_NIGHTS} />
+          {isWidgetHelpShown ? (
+            <WidgetSteps holdLabel={strings.stepHold} editLabel={strings.stepEdit} pickLabel={strings.stepPick(APP_NAME)} />
+          ) : (
+            <WidgetPreview title={strings.likelyTonight} placeName={SAMPLE_PLACE_NAME} nights={SAMPLE_NIGHTS} />
+          )}
         </View>
       }
-      title={STRINGS.widgetTitle}
-      body={isWidgetHelpShown ? STRINGS.widgetSteps : STRINGS.widgetBody}
-      primaryLabel={isWidgetHelpShown ? STRINGS.gotIt : STRINGS.showMeHow}
+      title={strings.widgetTitle}
+      body={strings.widgetBody}
+      primaryLabel={isWidgetHelpShown ? strings.gotIt : strings.showMeHow}
       onPrimary={isWidgetHelpShown ? onDone : () => setIsWidgetHelpShown(true)}
-      secondaryLabel={STRINGS.later}
+      secondaryLabel={strings.later}
       onSecondary={onDone}
     />
   );
@@ -109,12 +115,12 @@ export const OnboardingScreen = ({ onDone }: OnboardingScreenProps) => {
 
 const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: COLORS.ground, paddingHorizontal: SPACING.screenHorizontal },
-  visual: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 48 },
+  visual: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', paddingBottom: 44 },
   previewStack: { alignSelf: 'stretch', gap: 10 },
   copy: { alignItems: 'center', gap: 14 },
   title: { fontFamily: FONTS.display, fontSize: 46, lineHeight: 48, color: COLORS.ink, textAlign: 'center' },
   body: { fontFamily: FONTS.body, fontSize: 17, lineHeight: 25, color: COLORS.muted, textAlign: 'center', maxWidth: 300 },
-  footer: { flex: 0.8, justifyContent: 'flex-end', gap: 22, paddingBottom: SPACING.screenBottom },
+  footer: { flex: 0.7, justifyContent: 'flex-end', gap: 22, paddingBottom: SPACING.screenBottom },
   buttons: { gap: 6 },
   secondarySpacer: { minHeight: 48 },
 });

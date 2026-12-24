@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Virmalised",
+    "name": "Aurora Tonight",
     "slug": "virmalised",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -14,22 +14,27 @@
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         }
-      }
+      },
+      "appleTeamId": "29E4G28393"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#F7F6F2",
+        "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.virmalised.app"
+      "package": "com.virmalised.app",
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
     },
     "splash": {
-      "backgroundColor": "#F7F6F2",
+      "backgroundColor": "#FFFFFF",
       "resizeMode": "contain",
       "image": "./assets/splash-icon.png"
     },
@@ -38,15 +43,41 @@
       [
         "expo-location",
         {
-          "locationWhenInUsePermission": "Virmalised uses your location to tell you when the northern lights are visible where you are."
+          "locationWhenInUsePermission": "Aurora Tonight uses your location to tell you when the aurora is visible where you are."
         }
       ],
       [
         "expo-notifications",
         {
-          "enableRemoteNotifications": false
+          "enableRemoteNotifications": true
+        }
+      ],
+      "expo-localization",
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "AuroraWidget",
+              "displayName": "Aurora Tonight",
+              "description": "Your chance to see the aurora this week.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "./src/widgets/AuroraWidget.tsx"
+              }
+            }
+          ]
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "e9b3a71d-460f-4631-9798-a253ebf54172"
+      }
+    },
+    "owner": "mikkirojo"
   }
 }

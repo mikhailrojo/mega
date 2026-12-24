@@ -10,7 +10,12 @@ export const NIGHT_START_HOUR_UTC = 12;
 export const NIGHT_HOURS = 24;
 export const NIGHT_ROLLOVER_HOURS = 6;
 
-export const DARK_SUN_ELEVATION_DEGREES = -12;
+export const TWILIGHT_SUN_ELEVATION_DEGREES = -6;
+export const FULL_DARK_SUN_ELEVATION_DEGREES = -12;
+export const SYNODIC_MONTH_DAYS = 29.530588853;
+export const KNOWN_NEW_MOON_MS = Date.UTC(2000, 0, 6, 18, 14);
+export const MOON_REFERENCE_HOUR_UTC = 22;
+export const MOON_DECIMALS = 2;
 
 export const GEOMAGNETIC_POLE_LATITUDE = 80.8;
 export const GEOMAGNETIC_POLE_LONGITUDE = -72.7;

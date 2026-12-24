@@ -27,3 +27,14 @@ yarn test
 Мелодии Ärka синтезируются из нот скриптом `scripts/generate-tracks.ts`, это наша собственная музыка (CC0). Ноты и названия лежат в `src/apps/arka/constants/tracks.ts`.
 
 Знак перетоков у Elering: минус - поток в Эстонию (импорт), плюс - экспорт. Тесты Voogrid работают на реальных ответах Elering и Nord Pool от 24.12.2026 в `src/apps/voogrid/__fixtures__/`.
+
+## Пуши (общие для всех приложений)
+
+Модуль `src/push` работает для любого `appId` из реестра, нужен `MONGODB_URI`.
+
+- `PUT /v1/push/subscription` - телефон присылает Expo push token, платформу, язык, часовой пояс и (по желанию) координаты. Одна запись на пару `appId + device-uuid` в коллекции `push_subscriptions`.
+- `DELETE /v1/push/subscription` - отписка.
+- `PushService` (экспортируется из `PushModule`): `getActiveSubscriptions(appId)` отдаёт подписчиков, `setPushesOnce(appId, messages)` отправляет через Expo Push и не шлёт один и тот же `dedupeKey` одному устройству дважды (`push_deliveries`, уникальный индекс, хранится 30 дней). Токены, которые Expo вернул как `DeviceNotRegistered`, выключаются сами.
+- `EXPO_ACCESS_TOKEN` - необязательный, если в аккаунте Expo включена защита пушей токеном.
+
+Чтобы новое приложение слало пуши: клиент вызывает `PUT /v1/push/subscription`, а на бэкенде модуль приложения импортирует `PushModule` и по своему расписанию решает, кому и что отправить. Пример - `src/apps/virmalised/alerts`: раз в 15 минут считает прогноз по точкам подписчиков и шлёт "Aurora tonight" за 3 часа до окна или "It's happening" во время окна, одно сообщение на ночь, на языке подписчика.

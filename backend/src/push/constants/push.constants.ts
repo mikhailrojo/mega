@@ -1,0 +1,13 @@
+export const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
+export const EXPO_PUSH_CHUNK_SIZE = 100;
+export const EXPO_PUSH_TIMEOUT_MS = 15_000;
+export const EXPO_TOKEN_PREFIXES = ['ExponentPushToken[', 'ExpoPushToken['];
+export const EXPO_DEVICE_NOT_REGISTERED = 'DeviceNotRegistered';
+export const PUSH_TEXT_MAX_LENGTH = 64;
+export const PUSH_PLATFORMS = ['ios', 'android'];
+export const PUSH_DELIVERY_TTL_SECONDS = 60 * 60 * 24 * 30;
+export const MONGO_DUPLICATE_KEY_CODE = 11000;
+export const MIN_LATITUDE = -90;
+export const MAX_LATITUDE = 90;
+export const MIN_LONGITUDE = -180;
+export const MAX_LONGITUDE = 180;
