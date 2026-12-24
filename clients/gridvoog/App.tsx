@@ -1,4 +1,4 @@
-import { NavigationContainer, DefaultTheme } from '@react-navigation/native';
+import { NavigationContainer, DefaultTheme, createNavigationContainerRef } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -16,10 +16,21 @@ import { CountryScreen } from './src/screens/CountryScreen';
 import { SettingsProvider, useStrings } from './src/settings/SettingsProvider';
 import type { RootStackParamList } from './src/navigation/types';
 import { WidgetSync } from './src/widgets/WidgetSync';
+import { AppOpenTracker } from './src/analytics/AppOpenTracker';
+import { ANALYTICS_EVENTS, track } from './src/analytics/track';
 import { COLORS, FONTS } from './src/constants/theme';
 
 const Tab = createBottomTabNavigator();
 const RootStack = createNativeStackNavigator<RootStackParamList>();
+const navigationRef = createNavigationContainerRef<RootStackParamList>();
+const TAB_ROUTE_NAMES = ['Today', 'Flows', 'Widgets'];
+
+const trackTabOpened = () => {
+  const routeName = navigationRef.getCurrentRoute()?.name;
+  if (routeName && TAB_ROUTE_NAMES.includes(routeName)) {
+    track(ANALYTICS_EVENTS.tabOpened, { tab: routeName });
+  }
+};
 const queryClient = new QueryClient();
 const TAB_ICON_SIZE = 22;
 
@@ -86,7 +97,7 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <SettingsProvider>
         <SafeAreaProvider>
-          <NavigationContainer theme={NAVIGATION_THEME}>
+          <NavigationContainer ref={navigationRef} theme={NAVIGATION_THEME} onStateChange={trackTabOpened}>
             <RootStack.Navigator screenOptions={{ headerShown: false }}>
               <RootStack.Screen name="Tabs" component={MainTabs} />
               <RootStack.Screen name="Settings" component={SettingsScreen} options={{ presentation: 'modal' }} />
@@ -94,6 +105,7 @@ export default function App() {
             </RootStack.Navigator>
           </NavigationContainer>
           <WidgetSync />
+          <AppOpenTracker />
           <StatusBar style="dark" />
         </SafeAreaProvider>
       </SettingsProvider>

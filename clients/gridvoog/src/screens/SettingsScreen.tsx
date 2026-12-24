@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useMutation } from '@tanstack/react-query';
@@ -12,6 +12,7 @@ import { LANGUAGE_PREFERENCES, LIVE_COUNTRY_CODES } from '../settings/settings';
 import { useSettings, useStrings } from '../settings/SettingsProvider';
 import { COLORS, FONTS, SPACING } from '../constants/theme';
 import type { RootNavigation } from '../navigation/types';
+import { ANALYTICS_EVENTS, track } from '../analytics/track';
 
 const FEEDBACK_MAX_LENGTH = 2000;
 
@@ -28,8 +29,14 @@ export const SettingsScreen = () => {
         country,
         appVersion: nativeApplicationVersion,
       }),
-    onSuccess: () => setMessage(''),
+    onSuccess: () => {
+      setMessage('');
+      track(ANALYTICS_EVENTS.feedbackSent);
+    },
   });
+  useEffect(() => {
+    track(ANALYTICS_EVENTS.settingsOpened);
+  }, []);
   const isSendDisabled = message.trim() === '' || feedbackMutation.isPending;
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">

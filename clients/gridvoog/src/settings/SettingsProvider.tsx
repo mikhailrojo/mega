@@ -5,6 +5,7 @@ import { getLocales } from 'expo-localization';
 import { STRINGS_BY_LANGUAGE } from '../i18n/strings';
 import type { CountryCode, Language, Strings } from '../i18n/strings';
 import { getCountry, getResolvedLanguage, getStoredCountry, getStoredLanguagePreference } from './settings';
+import { ANALYTICS_EVENTS, track } from '../analytics/track';
 import type { LanguagePreference } from './settings';
 
 const COUNTRY_STORAGE_KEY = 'voogrid.country';
@@ -42,11 +43,13 @@ export const SettingsProvider = ({ children }: { children: ReactNode }) => {
   const setCountry = (nextCountry: CountryCode) => {
     setCountryState(nextCountry);
     void AsyncStorage.setItem(COUNTRY_STORAGE_KEY, nextCountry);
+    track(ANALYTICS_EVENTS.countryChanged, { country: nextCountry });
   };
 
   const setLanguagePreference = (preference: LanguagePreference) => {
     setLanguagePreferenceState(preference);
     void AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, preference);
+    track(ANALYTICS_EVENTS.languageChanged, { language: preference });
   };
 
   return (
