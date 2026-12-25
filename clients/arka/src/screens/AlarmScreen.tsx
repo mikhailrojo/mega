@@ -19,7 +19,7 @@ import { WidgetSync } from '../widgets/WidgetSync';
 import { useTracks } from '../use-tracks';
 import { setSoundAlarm } from '../alarms/alarm-scheduler';
 import { getAlarmErrorMessage } from '../alarms/alarm-errors';
-import { formatAlarmTime } from '../alarms/alarm-format';
+import { formatAlarmTime, getRoundedTime } from '../alarms/alarm-format';
 import type { AlarmTime } from '../alarms/alarm-format';
 import { getAlarmLabels } from '../alarms/alarm-labels';
 import type { AlarmLabels } from '../alarms/alarm-labels';
@@ -29,7 +29,7 @@ import { getIsSoundDownloaded, getSoundFile, setSoundDownloaded } from '../sound
 import { getOwnSounds, setOwnSoundImported, setOwnSoundRemoved, setOwnSoundRenamed } from '../sounds/own-sounds';
 import { getHiddenSoundIds, setSoundHidden } from '../sounds/hidden-sounds';
 import { useSettings, useStrings } from '../settings/SettingsProvider';
-import { COLORS, DEFAULT_HOUR, DEFAULT_MINUTE, FONTS } from '../constants';
+import { COLORS, FONTS, MINUTE_STEP } from '../constants';
 import type { Strings } from '../i18n/strings';
 
 const AUDIO_MIME_TYPE = 'audio/*';
@@ -44,7 +44,7 @@ export const AlarmScreen = () => {
   const { alarms } = useAlarms();
   const player = useAudioPlayer(null);
   const playerStatus = useAudioPlayerStatus(player);
-  const [time, setTime] = useState<AlarmTime>({ hour: DEFAULT_HOUR, minute: DEFAULT_MINUTE });
+  const [time, setTime] = useState<AlarmTime>(() => getRoundedTime(new Date(), MINUTE_STEP));
   const [weekdays, setWeekdays] = useState<Weekday[]>([]);
   const [selectedSoundId, setSelectedSoundId] = useState<string | null>(null);
   const [previewSoundId, setPreviewSoundId] = useState<string | null>(null);

@@ -3,6 +3,7 @@ import {
   formatAlarmTime,
   formatWeekdays,
   getAlarmTimeDate,
+  getRoundedTime,
   getShiftedTime,
   getStepMinuteDelta,
   getToggledWeekdays,
@@ -24,6 +25,14 @@ describe('getShiftedTime', () => {
 
   it('wraps backward past midnight', () => {
     expect(getShiftedTime({ hour: 0, minute: 0 }, -60)).toEqual({ hour: 23, minute: 0 });
+  });
+});
+
+describe('getRoundedTime', () => {
+  it('rounds the current time to the nearest step and wraps past midnight', () => {
+    expect(getRoundedTime(new Date(2026, 11, 25, 14, 22), 5)).toEqual({ hour: 14, minute: 20 });
+    expect(getRoundedTime(new Date(2026, 11, 25, 14, 23), 5)).toEqual({ hour: 14, minute: 25 });
+    expect(getRoundedTime(new Date(2026, 11, 25, 23, 58), 5)).toEqual({ hour: 0, minute: 0 });
   });
 });
 

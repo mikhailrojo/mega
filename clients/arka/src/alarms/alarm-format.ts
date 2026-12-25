@@ -22,6 +22,12 @@ export const getShiftedTime = ({ hour, minute }: AlarmTime, minuteDelta: number)
   return { hour: Math.floor(totalMinutes / MINUTES_PER_HOUR), minute: totalMinutes % MINUTES_PER_HOUR };
 };
 
+export const getRoundedTime = (date: Date, minuteStep: number): AlarmTime =>
+  getShiftedTime(
+    { hour: 0, minute: 0 },
+    Math.round((date.getHours() * MINUTES_PER_HOUR + date.getMinutes()) / minuteStep) * minuteStep,
+  );
+
 export const getAlarmTimeDate = ({ hour, minute }: AlarmTime, day: Date): Date =>
   new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, minute);
 

@@ -1,7 +1,7 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatAlarmTime, getShiftedTime, getStepMinuteDelta } from '../alarms/alarm-format';
 import type { AlarmTime } from '../alarms/alarm-format';
-import { COLORS, FONTS, MINUTE_STEP } from '../constants';
+import { COLORS, DEFAULT_HOUR, DEFAULT_MINUTE, FONTS, MINUTE_STEP } from '../constants';
 import { useStrings } from '../settings/SettingsProvider';
 
 type TimeDialProps = {
@@ -9,6 +9,8 @@ type TimeDialProps = {
   onChange: (time: AlarmTime) => void;
   onOpenWheel: () => void;
 };
+
+const DEFAULT_TIME: AlarmTime = { hour: DEFAULT_HOUR, minute: DEFAULT_MINUTE };
 
 export const TimeDial = ({ time, onChange, onOpenWheel }: TimeDialProps) => {
   const strings = useStrings();
@@ -26,6 +28,13 @@ export const TimeDial = ({ time, onChange, onOpenWheel }: TimeDialProps) => {
         <Text style={styles.time}>{formatAlarmTime(time)}</Text>
       </Pressable>
       <Text style={styles.hint}>{strings.dialHint}</Text>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => onChange(DEFAULT_TIME)}
+        style={({ pressed }) => [styles.preset, pressed && styles.presetPressed]}
+      >
+        <Text style={styles.presetLabel}>{formatAlarmTime(DEFAULT_TIME)}</Text>
+      </Pressable>
     </View>
   );
 };
@@ -44,4 +53,16 @@ const styles = StyleSheet.create({
     textShadowRadius: 16,
   },
   hint: { color: COLORS.muted, fontSize: 13, marginTop: 2 },
+  preset: {
+    marginTop: 10,
+    minHeight: 36,
+    paddingHorizontal: 16,
+    borderRadius: 18,
+    borderWidth: 1,
+    borderColor: COLORS.glassBorder,
+    backgroundColor: COLORS.glass,
+    justifyContent: 'center',
+  },
+  presetPressed: { transform: [{ scale: 0.96 }] },
+  presetLabel: { color: COLORS.ink, fontFamily: FONTS.heading, fontSize: 14, fontVariant: ['tabular-nums'] },
 });
