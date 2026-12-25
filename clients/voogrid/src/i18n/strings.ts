@@ -32,7 +32,6 @@ export type Strings = {
   retry: string;
   sizeSmall: string;
   sizeMedium: string;
-  sizeLarge: string;
   sizeLock: string;
   importShort: string;
   homeSteps: string[];
@@ -51,6 +50,8 @@ export type Strings = {
   dataSources: string;
   version: string;
   privacyPolicy: string;
+  ratioMore: string;
+  ratioLess: string;
   close: string;
   countries: Record<CountryCode, string>;
 };
@@ -92,20 +93,19 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     retry: 'Повторить',
     sizeSmall: 'Малый',
     sizeMedium: 'Средний',
-    sizeLarge: 'Большой',
     sizeLock: 'Блокир.',
     importShort: 'имп',
     homeSteps: [
       'Удерживайте палец на пустом месте экрана',
       'Нажмите «Изменить» или «+» вверху',
-      'Найдите Voogrid в списке',
+      'Найдите Voogu в списке',
       'Выберите размер и «Добавить»',
     ],
     lockSteps: [
       'Удерживайте палец на экране блокировки',
       'Нажмите «Настроить» и выберите его',
       'Нажмите на поле под часами',
-      'Выберите виджет Voogrid',
+      'Выберите виджет Voogu',
     ],
     settings: 'Настройки',
     country: 'Страна',
@@ -121,6 +121,8 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     dataSources: 'Цены на сутки вперед и потоки: Elering. Обновляется каждые 5 минут.',
     version: 'Версия',
     privacyPolicy: 'Политика конфиденциальности',
+    ratioMore: 'дороже',
+    ratioLess: 'дешевле',
     close: 'Закрыть',
     countries: { EE: 'Эстония', LV: 'Латвия', LT: 'Литва', FI: 'Финляндия' },
   },
@@ -154,20 +156,19 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     retry: 'Proovi uuesti',
     sizeSmall: 'Väike',
     sizeMedium: 'Keskmine',
-    sizeLarge: 'Suur',
     sizeLock: 'Lukk',
     importShort: 'imp',
     homeSteps: [
       'Hoia sõrme avakuva tühjal kohal',
       'Vajuta üleval „Muuda" või „+"',
-      'Leia nimekirjast Voogrid',
+      'Leia nimekirjast Voogu',
       'Vali suurus ja vajuta „Lisa"',
     ],
     lockSteps: [
       'Hoia sõrme lukustuskuval',
       'Vajuta „Kohanda" ja vali lukustuskuva',
       'Vajuta kella all olevale alale',
-      'Vali Voogrid vidin',
+      'Vali Voogu vidin',
     ],
     settings: 'Seaded',
     country: 'Riik',
@@ -183,6 +184,8 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     dataSources: 'Järgmise päeva hinnad ja vood: Elering. Uueneb iga 5 minuti järel.',
     version: 'Versioon',
     privacyPolicy: 'Privaatsuspoliitika',
+    ratioMore: 'kallim',
+    ratioLess: 'odavam',
     close: 'Sulge',
     countries: { EE: 'Eesti', LV: 'Läti', LT: 'Leedu', FI: 'Soome' },
   },
@@ -216,20 +219,19 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     retry: 'Retry',
     sizeSmall: 'Small',
     sizeMedium: 'Medium',
-    sizeLarge: 'Large',
     sizeLock: 'Lock',
     importShort: 'imp',
     homeSteps: [
       'Touch and hold an empty area of the Home Screen',
       'Tap Edit or + at the top',
-      'Find Voogrid in the list',
+      'Find Voogu in the list',
       'Choose a size and tap Add Widget',
     ],
     lockSteps: [
       'Touch and hold the Lock Screen',
       'Tap Customize, then Lock Screen',
       'Tap the area below the time',
-      'Choose the Voogrid widget',
+      'Choose the Voogu widget',
     ],
     settings: 'Settings',
     country: 'Country',
@@ -245,6 +247,8 @@ export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {
     dataSources: 'Day-ahead prices and flows: Elering. Updated every 5 minutes.',
     version: 'Version',
     privacyPolicy: 'Privacy Policy',
+    ratioMore: 'pricier',
+    ratioLess: 'cheaper',
     close: 'Close',
     countries: { EE: 'Estonia', LV: 'Latvia', LT: 'Lithuania', FI: 'Finland' },
   },

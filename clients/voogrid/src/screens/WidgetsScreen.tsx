@@ -4,28 +4,25 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useSnapshot } from '../hooks/use-snapshot';
 import { useStrings } from '../settings/SettingsProvider';
 import { COLORS, FONTS, SPACING } from '../constants/theme';
-import { formatCents, formatSignedPercent, getWidthPercent } from '../format/format';
+import { FightCard } from '../components/FightCard';
+import { EMPTY_WIDGET_PROPS, getCurrentHourProps } from '../widgets/widget-props';
 
-type WidgetSize = 'small' | 'medium' | 'large' | 'lock';
+type WidgetSize = 'small' | 'medium' | 'lock';
 
 
 const LOCK_BACKGROUND = '#23262D';
-const PREVIEW_BACKGROUND = '#DCD9D1';
+const PREVIEW_BACKGROUND = '#E9E7E1';
 
 export const WidgetsScreen = () => {
   const strings = useStrings();
   const sizeOptions: { size: WidgetSize; label: string }[] = [
     { size: 'small', label: strings.sizeSmall },
     { size: 'medium', label: strings.sizeMedium },
-    { size: 'large', label: strings.sizeLarge },
     { size: 'lock', label: strings.sizeLock },
   ];
   const { data: snapshot } = useSnapshot();
   const [selectedSize, setSelectedSize] = useState<WidgetSize>('small');
-  const comparisonPercent = snapshot?.prices.comparison?.percent ?? 0;
-  const homeAverage = snapshot?.prices.averages.EE ?? 0;
-  const neighbourAverage = snapshot?.prices.averages.FI ?? 0;
-  const importPercent = snapshot?.socket.importPercent ?? 0;
+  const widget = snapshot ? getCurrentHourProps(snapshot, strings, new Date()) : EMPTY_WIDGET_PROPS;
   const isLock = selectedSize === 'lock';
   const steps = isLock ? strings.lockSteps : strings.homeSteps;
   return (
@@ -54,26 +51,24 @@ export const WidgetsScreen = () => {
           {isLock ? (
             <View style={styles.lockRow}>
               <View style={styles.lockCircle}>
-                <Text style={styles.lockValue}>{importPercent}</Text>
-                <Text style={styles.lockCaption}>{strings.importShort}</Text>
+                <Text style={styles.lockCaption}>EE·FI</Text>
+                <Text style={styles.lockValue}>{widget.ratioLabel}</Text>
+                <Text style={styles.lockCaption}>{widget.ratioCaption}</Text>
               </View>
-              <View style={styles.lockCircle}>
-                <Text style={styles.lockValue}>{formatSignedPercent(comparisonPercent).replace('%', '')}</Text>
-                <Text style={styles.lockCaption}>FI</Text>
+              <View style={styles.lockRectangle}>
+                <View>
+                  <Text style={styles.lockCaption}>EE</Text>
+                  <Text style={styles.lockBigNumber}>{widget.homeCents}</Text>
+                </View>
+                <Text style={styles.lockRectangleTitle}>VS</Text>
+                <View style={styles.lockRight}>
+                  <Text style={styles.lockCaption}>FI</Text>
+                  <Text style={styles.lockBigNumber}>{widget.neighbourCents}</Text>
+                </View>
               </View>
             </View>
           ) : (
-            <View style={[styles.widget, selectedSize === 'medium' && styles.widgetMedium, selectedSize === 'large' && styles.widgetLarge]}>
-              <Text style={styles.widgetCaption}>EE vs FI</Text>
-              <Text style={styles.widgetNumber}>{formatSignedPercent(comparisonPercent)}</Text>
-              <View style={styles.widgetBars}>
-                <View style={[styles.widgetBar, { width: getWidthPercent(homeAverage, Math.max(homeAverage, neighbourAverage, 1)), backgroundColor: COLORS.home }]} />
-                <View style={[styles.widgetBar, { width: getWidthPercent(neighbourAverage, Math.max(homeAverage, neighbourAverage, 1)), backgroundColor: COLORS.neighbour }]} />
-              </View>
-              {selectedSize !== 'small' && (
-                <Text style={styles.widgetCaption}>{`${formatCents(homeAverage)} · ${formatCents(neighbourAverage)} ¢`}</Text>
-              )}
-            </View>
+<FightCard size={selectedSize === 'medium' ? 'medium' : 'small'} widget={widget} />
           )}
         </View>
         <Text style={styles.sectionTitle}>{strings.howToAdd}</Text>
@@ -100,15 +95,12 @@ const styles = StyleSheet.create({
   segmentText: { fontFamily: FONTS.bodySemiBold, fontSize: 13, color: COLORS.muted },
   segmentTextSelected: { color: COLORS.ink },
   stage: { height: 300, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
-  widget: { width: 158, height: 158, borderRadius: 22, backgroundColor: COLORS.white, padding: 16, justifyContent: 'space-between' },
-  widgetMedium: { width: 320 },
-  widgetLarge: { width: 320, height: 260 },
-  widgetCaption: { fontFamily: FONTS.body, fontSize: 12, color: COLORS.muted },
-  widgetNumber: { fontFamily: FONTS.display, fontSize: 34, letterSpacing: -1, color: COLORS.home },
-  widgetBars: { gap: 5 },
-  widgetBar: { height: 8, borderRadius: 3 },
   lockRow: { flexDirection: 'row', gap: 14 },
-  lockCircle: { width: 72, height: 72, borderRadius: 36, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
+  lockRectangleTitle: { fontFamily: FONTS.bodySemiBold, fontSize: 14, color: COLORS.white },
+  lockRectangle: { width: 172, height: 76, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.16)', paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  lockBigNumber: { fontFamily: FONTS.displayBold, fontSize: 22, color: COLORS.white },
+  lockRight: { alignItems: 'flex-end' },
+  lockCircle: { width: 76, height: 76, borderRadius: 38, backgroundColor: 'rgba(255,255,255,0.16)', alignItems: 'center', justifyContent: 'center' },
   lockValue: { fontFamily: FONTS.bodySemiBold, fontSize: 18, color: COLORS.white },
   lockCaption: { fontFamily: FONTS.body, fontSize: 10, color: 'rgba(255,255,255,0.8)' },
   sectionTitle: { paddingHorizontal: 4, fontFamily: FONTS.bodySemiBold, fontSize: 13, color: COLORS.ink },

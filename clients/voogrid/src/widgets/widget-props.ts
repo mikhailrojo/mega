@@ -1,6 +1,6 @@
-import type { VoogridSnapshot } from '../api/snapshot';
+import type { PriceZone, VoogridSnapshot } from '../api/snapshot';
 import type { Strings } from '../i18n/strings';
-import { formatCents, formatSignedPercent } from '../format/format';
+import { formatCents } from '../format/format';
 
 export type WidgetZoneRole = 'home' | 'neighbour' | 'other';
 
@@ -14,21 +14,12 @@ export type WidgetZone = {
 export type VoogridWidgetProps = {
   isEmpty: boolean;
   emptyText: string;
-  percentLabel: string;
-  caption: string;
-  compareLabel: string;
   homeCents: string;
   neighbourCents: string;
-  homeShare: number;
-  neighbourShare: number;
-  hourLabel: string;
-  hourHomeCents: string;
-  hourNeighbourCents: string;
-  hourly: number[];
-  currentHourIndex: number;
+  ratioLabel: string;
+  ratioCaption: string;
+  listTitle: string;
   zones: WidgetZone[];
-  importPercent: number;
-  importLabel: string;
 };
 
 export type VoogridWidgetEntry = {
@@ -36,30 +27,28 @@ export type VoogridWidgetEntry = {
   props: VoogridWidgetProps;
 };
 
-const HOME_ZONE = 'EE';
-const NEIGHBOUR_ZONE = 'FI';
-const LINE_BREAK = '\n';
-const SPACE = ' ';
+type ZonePrice = {
+  code: string;
+  price: number;
+};
+
+const HOME_ZONE: PriceZone = 'EE';
+const NEIGHBOUR_ZONE: PriceZone = 'FI';
 const HOUR_LABEL_LENGTH = 2;
+const RATIO_DECIMALS = 1;
+const DECIMAL_SEPARATOR = ',';
+const RATIO_ROUNDING_LIMIT = 10;
+const CENTS_UNIT = '¢/kWh';
 
 export const EMPTY_WIDGET_PROPS: VoogridWidgetProps = {
   isEmpty: true,
-  emptyText: 'Voogrid',
-  percentLabel: '',
-  caption: '',
-  compareLabel: 'EE vs FI',
+  emptyText: 'Voogu',
   homeCents: '',
   neighbourCents: '',
-  homeShare: 0,
-  neighbourShare: 0,
-  hourLabel: '',
-  hourHomeCents: '',
-  hourNeighbourCents: '',
-  hourly: [],
-  currentHourIndex: 0,
+  ratioLabel: '',
+  ratioCaption: '',
+  listTitle: '',
   zones: [],
-  importPercent: 0,
-  importLabel: '',
 };
 
 const getLocalDate = (moment: Date): string =>
@@ -67,6 +56,8 @@ const getLocalDate = (moment: Date): string =>
 
 const getHourStart = (moment: Date, hour: number): Date =>
   new Date(moment.getFullYear(), moment.getMonth(), moment.getDate(), hour, 0, 0, 0);
+
+const getHourNumber = (hourLabel: string): number => Number(hourLabel.slice(0, HOUR_LABEL_LENGTH));
 
 const getZoneRole = (code: string): WidgetZoneRole => {
   if (code === HOME_ZONE) {
@@ -78,58 +69,52 @@ const getZoneRole = (code: string): WidgetZoneRole => {
   return 'other';
 };
 
-const getBaseProps = (snapshot: VoogridSnapshot, strings: Strings): VoogridWidgetProps => {
-  const { prices } = snapshot;
-  const homeAverage = prices.averages.EE ?? 0;
-  const neighbourAverage = prices.averages.FI ?? 0;
-  const maxAverage = Math.max(homeAverage, neighbourAverage, 1);
-  const comparisonPercent = prices.comparison?.percent ?? 0;
-  const homeHourly = prices.hourly.EE ?? [];
-  const maxHourly = Math.max(1, ...homeHourly);
-  const zoneEntries = Object.entries(prices.averages)
-    .flatMap(([code, average]) => (average === undefined ? [] : [{ code, average }]))
-    .sort((first, second) => second.average - first.average);
-  const maxZoneAverage = Math.max(1, ...zoneEntries.map((zone) => zone.average));
+export const getRatioLabel = (home: number, neighbour: number): string => {
+  const high = Math.max(home, neighbour);
+  const low = Math.min(home, neighbour);
+  if (low <= 0) {
+    return '-';
+  }
+  const ratio = high / low;
+  return ratio >= RATIO_ROUNDING_LIMIT
+    ? `×${Math.round(ratio)}`
+    : `×${ratio.toFixed(RATIO_DECIMALS).replace('.', DECIMAL_SEPARATOR)}`;
+};
+
+const getProps = (zonePrices: ZonePrice[], strings: Strings): VoogridWidgetProps => {
+  const home = zonePrices.find((zone) => zone.code === HOME_ZONE)?.price ?? 0;
+  const neighbour = zonePrices.find((zone) => zone.code === NEIGHBOUR_ZONE)?.price ?? 0;
+  const sortedZones = [...zonePrices].sort((first, second) => second.price - first.price);
+  const maxPrice = Math.max(1, ...sortedZones.map((zone) => zone.price));
   return {
     isEmpty: false,
     emptyText: '',
-    percentLabel: formatSignedPercent(comparisonPercent),
-    caption: (comparisonPercent >= 0 ? strings.comparisonMore : strings.comparisonLess).replace(LINE_BREAK, SPACE),
-    compareLabel: `${HOME_ZONE} vs ${NEIGHBOUR_ZONE}`,
-    homeCents: formatCents(homeAverage),
-    neighbourCents: formatCents(neighbourAverage),
-    homeShare: homeAverage / maxAverage,
-    neighbourShare: neighbourAverage / maxAverage,
-    hourLabel: '',
-    hourHomeCents: '',
-    hourNeighbourCents: '',
-    hourly: homeHourly.map((price) => Math.max(0, price) / maxHourly),
-    currentHourIndex: -1,
-    zones: zoneEntries.map((zone) => ({
+    homeCents: formatCents(home),
+    neighbourCents: formatCents(neighbour),
+    ratioLabel: getRatioLabel(home, neighbour),
+    ratioCaption: home >= neighbour ? strings.ratioMore : strings.ratioLess,
+    listTitle: `${strings.now} · ${CENTS_UNIT}`,
+    zones: sortedZones.map((zone) => ({
       code: zone.code,
-      cents: formatCents(zone.average),
-      share: zone.average / maxZoneAverage,
+      cents: formatCents(zone.price),
+      share: Math.max(0, zone.price) / maxPrice,
       role: getZoneRole(zone.code),
     })),
-    importPercent: Math.round(snapshot.socket.importPercent),
-    importLabel: strings.importLabel,
   };
 };
 
-const getHourProps = (baseProps: VoogridWidgetProps, snapshot: VoogridSnapshot, hourIndex: number): VoogridWidgetProps => ({
-  ...baseProps,
-  currentHourIndex: hourIndex,
-  hourLabel: snapshot.prices.hours.at(hourIndex) ?? '',
-  hourHomeCents: formatCents(snapshot.prices.hourly.EE?.at(hourIndex) ?? 0),
-  hourNeighbourCents: formatCents(snapshot.prices.hourly.FI?.at(hourIndex) ?? 0),
-});
+const getHourZonePrices = (snapshot: VoogridSnapshot, hourIndex: number): ZonePrice[] =>
+  Object.entries(snapshot.prices.hourly).flatMap(([code, prices]) => {
+    const price = prices?.at(hourIndex);
+    return price === undefined ? [] : [{ code, price }];
+  });
 
-const getHourNumber = (hourLabel: string): number => Number(hourLabel.slice(0, HOUR_LABEL_LENGTH));
+const getAverageZonePrices = (snapshot: VoogridSnapshot): ZonePrice[] =>
+  Object.entries(snapshot.prices.averages).flatMap(([code, price]) => (price === undefined ? [] : [{ code, price }]));
 
 export const getWidgetTimeline = (snapshot: VoogridSnapshot, strings: Strings, now: Date): VoogridWidgetEntry[] => {
-  const baseProps = getBaseProps(snapshot, strings);
   if (snapshot.prices.date !== getLocalDate(now)) {
-    return [{ date: now, props: baseProps }];
+    return [{ date: now, props: getProps(getAverageZonePrices(snapshot), strings) }];
   }
   const currentHour = now.getHours();
   return snapshot.prices.hours.flatMap((hourLabel, hourIndex) => {
@@ -137,7 +122,14 @@ export const getWidgetTimeline = (snapshot: VoogridSnapshot, strings: Strings, n
     if (hour < currentHour) {
       return [];
     }
-    const date = hour === currentHour ? now : getHourStart(now, hour);
-    return [{ date, props: getHourProps(baseProps, snapshot, hourIndex) }];
+    return [
+      {
+        date: hour === currentHour ? now : getHourStart(now, hour),
+        props: getProps(getHourZonePrices(snapshot, hourIndex), strings),
+      },
+    ];
   });
 };
+
+export const getCurrentHourProps = (snapshot: VoogridSnapshot, strings: Strings, now: Date): VoogridWidgetProps =>
+  getWidgetTimeline(snapshot, strings, now).at(0)?.props ?? EMPTY_WIDGET_PROPS;

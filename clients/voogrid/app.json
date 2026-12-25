@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Voogrid",
+    "name": "Voogu",
     "slug": "voogrid",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -44,18 +44,18 @@
           "widgets": [
             {
               "name": "VoogridWidget",
-              "displayName": "Voogrid",
+              "displayName": "Voogu",
               "description": "Electricity in Estonia compared with neighbours",
               "ios": {
                 "supportedFamilies": [
                   "systemSmall",
                   "systemMedium",
-                  "systemLarge",
                   "accessoryCircular",
                   "accessoryRectangular",
                   "accessoryInline"
                 ],
-                "initialLayout": "src/widgets/VoogridWidget.tsx"
+                "initialLayout": "src/widgets/VoogridWidget.tsx",
+                "contentMarginsDisabled": true
               },
               "android": null
             }
@@ -85,6 +85,12 @@
         "projectId": "8aa9863a-b7fb-4a0f-ac6e-c2b936ccf574"
       }
     },
-    "owner": "mikkirojo"
+    "owner": "mikkirojo",
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/8aa9863a-b7fb-4a0f-ac6e-c2b936ccf574"
+    }
   }
 }
