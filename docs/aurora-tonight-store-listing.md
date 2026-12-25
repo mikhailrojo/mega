@@ -1,10 +1,10 @@
 # Aurora Tonight - карточка в App Store
 
-Ссылки (после деплоя web/aurora-tonight на Netlify, домен уточнить):
-- Политика конфиденциальности: https://<domain>/privacy
-- Поддержка (Support URL): https://<domain>/support
-- Сайт (Marketing URL): https://<domain>
-- Условия (EULA): в App Information оставить Apple Standard EULA, наши условия - https://<domain>/terms (ссылку добавить в конец описания)
+Ссылки:
+- Политика конфиденциальности: https://auroratonight.netlify.app/privacy
+- Поддержка (Support URL): https://auroratonight.netlify.app/support
+- Сайт (Marketing URL): https://auroratonight.netlify.app
+- Условия (EULA): в App Information оставить Apple Standard EULA, наши условия - https://auroratonight.netlify.app/terms (ссылку добавить в конец описания)
 
 Общее:
 - Bundle ID: com.firmandsteady.auroratonight, SKU: com.auroratonight.app, Apple ID: 6852050112
@@ -33,7 +33,7 @@ Aurora Tonight answers one question: is it worth going outside to see the northe
 
 Works in both hemispheres. Available in English, Estonian, Finnish, Swedish, Norwegian, German and Russian. No account, no ads.
 
-Terms of Use: https://<domain>/terms
+Terms of Use: https://auroratonight.netlify.app/terms
 
 **What's New:** First release.
 
