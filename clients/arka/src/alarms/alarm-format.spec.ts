@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatAlarmTime,
   formatWeekdays,
-  getShiftedTime,
+  getAlarmTimeDate,
   getToggledWeekdays,
 } from './alarm-format';
 import { STRINGS_BY_LANGUAGE } from '../i18n/strings';
@@ -15,13 +15,11 @@ describe('formatAlarmTime', () => {
   });
 });
 
-describe('getShiftedTime', () => {
-  it('wraps forward past midnight', () => {
-    expect(getShiftedTime({ hour: 23, minute: 55 }, 10)).toEqual({ hour: 0, minute: 5 });
-  });
-
-  it('wraps backward past midnight', () => {
-    expect(getShiftedTime({ hour: 0, minute: 0 }, -60)).toEqual({ hour: 23, minute: 0 });
+describe('getAlarmTimeDate', () => {
+  it('puts the alarm time on the given day', () => {
+    const alarmDate = getAlarmTimeDate({ hour: 6, minute: 45 }, new Date(2026, 11, 25, 23, 10, 30));
+    expect([alarmDate.getFullYear(), alarmDate.getMonth(), alarmDate.getDate()]).toEqual([2026, 11, 25]);
+    expect([alarmDate.getHours(), alarmDate.getMinutes(), alarmDate.getSeconds()]).toEqual([6, 45, 0]);
   });
 });
 

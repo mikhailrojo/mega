@@ -37,6 +37,34 @@ export const SoundCarousel = ({
   const strings = useStrings();
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
+      <View style={styles.addCard}>
+        {isImporting ? (
+          <>
+            <ActivityIndicator color={COLORS.warm} />
+            <Text style={styles.addHint}>{strings.importing}</Text>
+          </>
+        ) : (
+          <>
+            <Text style={styles.addTitle}>{strings.addOwnSound}</Text>
+            <Text style={styles.addHint}>{strings.addOwnSoundHint}</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={onRecord}
+              style={({ pressed }) => [styles.addButton, styles.addButtonPrimary, pressed && styles.cardPressed]}
+            >
+              <View style={styles.recordDot} />
+              <Text style={styles.addButtonPrimaryLabel}>{strings.recordSound}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={onPickFile}
+              style={({ pressed }) => [styles.addButton, pressed && styles.cardPressed]}
+            >
+              <Text style={styles.addButtonLabel}>{strings.fromFiles}</Text>
+            </Pressable>
+          </>
+        )}
+      </View>
       {sounds.map((sound, soundIndex) => {
         const isSelected = sound.soundId === selectedSoundId;
         const isPlaying = sound.soundId === playingSoundId;
@@ -94,34 +122,6 @@ export const SoundCarousel = ({
           </Pressable>
         );
       })}
-      <View style={styles.addCard}>
-        {isImporting ? (
-          <>
-            <ActivityIndicator color={COLORS.warm} />
-            <Text style={styles.addHint}>{strings.importing}</Text>
-          </>
-        ) : (
-          <>
-            <Text style={styles.addTitle}>{strings.addOwnSound}</Text>
-            <Text style={styles.addHint}>{strings.addOwnSoundHint}</Text>
-            <Pressable
-              accessibilityRole="button"
-              onPress={onRecord}
-              style={({ pressed }) => [styles.addButton, styles.addButtonPrimary, pressed && styles.cardPressed]}
-            >
-              <View style={styles.recordDot} />
-              <Text style={styles.addButtonPrimaryLabel}>{strings.recordSound}</Text>
-            </Pressable>
-            <Pressable
-              accessibilityRole="button"
-              onPress={onPickFile}
-              style={({ pressed }) => [styles.addButton, pressed && styles.cardPressed]}
-            >
-              <Text style={styles.addButtonLabel}>{strings.fromFiles}</Text>
-            </Pressable>
-          </>
-        )}
-      </View>
     </ScrollView>
   );
 };

@@ -1,5 +1,7 @@
 import { HOURS_PER_DAY, MINUTES_PER_HOUR } from '../constants';
 import type { AlarmTime } from '../alarms/alarm-format';
+import { DEFAULT_SUN_TIMES } from './sun-times';
+import type { SunTimes } from './sun-times';
 
 export type SkyColors = [string, string, string];
 
@@ -11,8 +13,8 @@ const RED_OFFSET = 1;
 const GREEN_OFFSET = 3;
 const BLUE_OFFSET = 5;
 const MINUTES_PER_DAY = HOURS_PER_DAY * MINUTES_PER_HOUR;
-const SUNRISE_MINUTE = 6 * MINUTES_PER_HOUR;
-const DAYLIGHT_MINUTES = 12 * MINUTES_PER_HOUR;
+const DAYLIGHT_MINUTES = DEFAULT_SUN_TIMES.sunsetMinute - DEFAULT_SUN_TIMES.sunriseMinute;
+const NIGHT_MINUTES = MINUTES_PER_DAY - DAYLIGHT_MINUTES;
 
 const NIGHT_COLORS: SkyColors = ['#070A1F', '#0E1238', '#1B1F4D'];
 
@@ -44,8 +46,18 @@ export const getMixedColor = (fromColor: string, toColor: string, progress: numb
 export const getMinuteOfDay = ({ hour, minute }: AlarmTime): number =>
   hour * MINUTES_PER_HOUR + minute;
 
-export const getSkyColors = (time: AlarmTime): SkyColors => {
+export const getSolarMinute = (time: AlarmTime, { sunriseMinute, sunsetMinute }: SunTimes): number => {
   const minuteOfDay = getMinuteOfDay(time);
+  if (minuteOfDay >= sunriseMinute && minuteOfDay < sunsetMinute) {
+    return DEFAULT_SUN_TIMES.sunriseMinute + ((minuteOfDay - sunriseMinute) / (sunsetMinute - sunriseMinute)) * DAYLIGHT_MINUTES;
+  }
+  const minutesSinceSunset = (minuteOfDay - sunsetMinute + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+  const nightMinutes = MINUTES_PER_DAY - (sunsetMinute - sunriseMinute);
+  return (DEFAULT_SUN_TIMES.sunsetMinute + (minutesSinceSunset / nightMinutes) * NIGHT_MINUTES) % MINUTES_PER_DAY;
+};
+
+export const getSkyColors = (time: AlarmTime, sunTimes: SunTimes): SkyColors => {
+  const minuteOfDay = getSolarMinute(time, sunTimes);
   const nextIndex = SKY_KEYFRAMES.findIndex((keyframe) => keyframe.minuteOfDay > minuteOfDay);
   const nextKeyframe = SKY_KEYFRAMES.at(nextIndex);
   const previousKeyframe = SKY_KEYFRAMES.at(nextIndex - 1);
@@ -61,8 +73,8 @@ export const getSkyColors = (time: AlarmTime): SkyColors => {
   return [topColor ?? NIGHT_COLORS[0], middleColor ?? NIGHT_COLORS[1], bottomColor ?? NIGHT_COLORS[2]];
 };
 
-export const getSunElevation = (time: AlarmTime): number =>
-  Math.sin((Math.PI * (getMinuteOfDay(time) - SUNRISE_MINUTE)) / DAYLIGHT_MINUTES);
+export const getSunElevation = (time: AlarmTime, sunTimes: SunTimes): number =>
+  Math.sin((Math.PI * (getSolarMinute(time, sunTimes) - DEFAULT_SUN_TIMES.sunriseMinute)) / DAYLIGHT_MINUTES);
 
 const STAR_SEED_SCALE = 78.233;
 const STAR_NOISE_SCALE = 43758.5453;

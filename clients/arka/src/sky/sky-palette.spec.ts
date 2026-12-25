@@ -5,9 +5,12 @@ import {
   getSkyColors,
   getStars,
   getStarsOpacity,
+  getSolarMinute,
   getSunElevation,
   SKY_KEYFRAMES,
 } from './sky-palette';
+import { DEFAULT_SUN_TIMES } from './sun-times';
+import type { SunTimes } from './sun-times';
 
 describe('getMixedColor', () => {
   it('returns the ends and the midpoint', () => {
@@ -19,24 +22,44 @@ describe('getMixedColor', () => {
 
 describe('getSkyColors', () => {
   it('returns keyframe colors exactly at a keyframe', () => {
-    expect(getSkyColors({ hour: 12, minute: 0 })).toEqual(SKY_KEYFRAMES.at(4)?.colors);
+    expect(getSkyColors({ hour: 12, minute: 0 }, DEFAULT_SUN_TIMES)).toEqual(SKY_KEYFRAMES.at(4)?.colors);
   });
 
   it('returns night at midnight and just before it', () => {
-    expect(getSkyColors({ hour: 0, minute: 0 })).toEqual(['#070A1F', '#0E1238', '#1B1F4D']);
-    expect(getSkyColors({ hour: 23, minute: 59 }).at(0)).toMatch(/^#[0-9A-F]{6}$/);
+    expect(getSkyColors({ hour: 0, minute: 0 }, DEFAULT_SUN_TIMES)).toEqual(['#070A1F', '#0E1238', '#1B1F4D']);
+    expect(getSkyColors({ hour: 23, minute: 59 }, DEFAULT_SUN_TIMES).at(0)).toMatch(/^#[0-9A-F]{6}$/);
   });
 
   it('turns the horizon warm at dawn', () => {
-    expect(getSkyColors({ hour: 6, minute: 30 }).at(2)).toBe('#FF8A3D');
+    expect(getSkyColors({ hour: 6, minute: 30 }, DEFAULT_SUN_TIMES).at(2)).toBe('#FF8A3D');
   });
 });
 
 describe('getSunElevation', () => {
   it('is zero at 6:00, highest at noon and below the horizon at midnight', () => {
-    expect(getSunElevation({ hour: 6, minute: 0 })).toBeCloseTo(0);
-    expect(getSunElevation({ hour: 12, minute: 0 })).toBeCloseTo(1);
-    expect(getSunElevation({ hour: 0, minute: 0 })).toBeCloseTo(-1);
+    expect(getSunElevation({ hour: 6, minute: 0 }, DEFAULT_SUN_TIMES)).toBeCloseTo(0);
+    expect(getSunElevation({ hour: 12, minute: 0 }, DEFAULT_SUN_TIMES)).toBeCloseTo(1);
+    expect(getSunElevation({ hour: 0, minute: 0 }, DEFAULT_SUN_TIMES)).toBeCloseTo(-1);
+  });
+});
+
+describe('getSolarMinute', () => {
+  const TALLINN_WINTER: SunTimes = { sunriseMinute: 9 * 60 + 18, sunsetMinute: 15 * 60 + 21 };
+
+  it('keeps the clock as is for the default 6:00 to 18:00 day', () => {
+    expect(getSolarMinute({ hour: 7, minute: 30 }, DEFAULT_SUN_TIMES)).toBeCloseTo(450);
+    expect(getSolarMinute({ hour: 2, minute: 0 }, DEFAULT_SUN_TIMES)).toBeCloseTo(120);
+  });
+
+  it('maps a real sunrise, noon and sunset onto 6:00, 12:00 and 18:00', () => {
+    expect(getSolarMinute({ hour: 9, minute: 18 }, TALLINN_WINTER)).toBeCloseTo(360);
+    expect(getSolarMinute({ hour: 15, minute: 21 }, TALLINN_WINTER)).toBeCloseTo(1080);
+    expect(getSunElevation({ hour: 12, minute: 19 }, TALLINN_WINTER)).toBeCloseTo(1, 2);
+  });
+
+  it('keeps 7:30 in a Tallinn winter before the dawn', () => {
+    expect(getSunElevation({ hour: 7, minute: 30 }, TALLINN_WINTER)).toBeLessThan(0);
+    expect(getStarsOpacity(getSunElevation({ hour: 7, minute: 30 }, TALLINN_WINTER))).toBeGreaterThan(0);
   });
 });
 

@@ -3,10 +3,7 @@ import type { Weekday } from 'react-native-ios-alarmkit';
 export type Language = 'ru' | 'et' | 'en';
 
 export type Strings = {
-  dialHint: string;
-  dialLabel: (time: string) => string;
-  plusMinutes: (minutes: number) => string;
-  minusMinutes: (minutes: number) => string;
+  alarmTime: string;
   weekdays: Record<Weekday, string>;
   once: string;
   everyDay: string;
@@ -66,10 +63,7 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
 };
 
 const RU: Strings = {
-  dialHint: 'Веди вверх или вниз',
-  dialLabel: (time) => `Время будильника ${time}`,
-  plusMinutes: (minutes) => `Плюс ${minutes} минут`,
-  minusMinutes: (minutes) => `Минус ${minutes} минут`,
+  alarmTime: 'Время будильника',
   weekdays: { monday: 'Пн', tuesday: 'Вт', wednesday: 'Ср', thursday: 'Чт', friday: 'Пт', saturday: 'Сб', sunday: 'Вс' },
   once: 'Один раз',
   everyDay: 'Каждый день',
@@ -117,17 +111,14 @@ const RU: Strings = {
   feedbackFailed: 'Не получилось отправить. Попробуй ещё раз.',
   aboutMusic: 'Музыка',
   aboutMusicBody:
-    'Мелодии Ärka Originals написаны для приложения (CC0). «Утро» и «В пещере горного короля» Эдварда Грига в исполнении Musopen Symphony находятся в общественном достоянии.',
+    '«Петух» - Joseph Sardin, BigSoundBank. «Орущая коза» - shadeslayer99, Freesound. Обе записи в общественном достоянии (CC0).',
   version: 'Версия',
   widgetEmptyTitle: 'Утро свободно',
   widgetEmptyHint: 'Поставь будильник в Ärka',
 };
 
 const ET: Strings = {
-  dialHint: 'Libista üles või alla',
-  dialLabel: (time) => `Äratuse aeg ${time}`,
-  plusMinutes: (minutes) => `Pluss ${minutes} minutit`,
-  minusMinutes: (minutes) => `Miinus ${minutes} minutit`,
+  alarmTime: 'Äratuse aeg',
   weekdays: { monday: 'E', tuesday: 'T', wednesday: 'K', thursday: 'N', friday: 'R', saturday: 'L', sunday: 'P' },
   once: 'Üks kord',
   everyDay: 'Iga päev',
@@ -175,17 +166,14 @@ const ET: Strings = {
   feedbackFailed: 'Saatmine ebaõnnestus. Proovi uuesti.',
   aboutMusic: 'Muusika',
   aboutMusicBody:
-    'Ärka Originals meloodiad on loodud rakenduse jaoks (CC0). Edvard Griegi „Hommikumeeleolu” ja „Mäekuninga koopas” Musopen Symphony esituses on avalik omand.',
+    '„Kukk” - Joseph Sardin, BigSoundBank. „Karjuv kits” - shadeslayer99, Freesound. Mõlemad salvestised on avalik omand (CC0).',
   version: 'Versioon',
   widgetEmptyTitle: 'Hommik on vaba',
   widgetEmptyHint: 'Pane äratus Ärkas',
 };
 
 const EN: Strings = {
-  dialHint: 'Drag up or down',
-  dialLabel: (time) => `Alarm time ${time}`,
-  plusMinutes: (minutes) => `Plus ${minutes} minutes`,
-  minusMinutes: (minutes) => `Minus ${minutes} minutes`,
+  alarmTime: 'Alarm time',
   weekdays: { monday: 'Mo', tuesday: 'Tu', wednesday: 'We', thursday: 'Th', friday: 'Fr', saturday: 'Sa', sunday: 'Su' },
   once: 'Once',
   everyDay: 'Every day',
@@ -233,7 +221,7 @@ const EN: Strings = {
   feedbackFailed: 'Couldn’t send it. Please try again.',
   aboutMusic: 'Music',
   aboutMusicBody:
-    'Ärka Originals were written for the app (CC0). Edvard Grieg’s “Morning Mood” and “In the Hall of the Mountain King” performed by Musopen Symphony are in the public domain.',
+    '“Rooster” by Joseph Sardin, BigSoundBank. “Screaming goat” by shadeslayer99, Freesound. Both recordings are in the public domain (CC0).',
   version: 'Version',
   widgetEmptyTitle: 'Morning is free',
   widgetEmptyHint: 'Set an alarm in Ärka',

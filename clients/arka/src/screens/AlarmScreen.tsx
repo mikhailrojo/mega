@@ -55,7 +55,7 @@ export const AlarmScreen = () => {
   const [isRecordVisible, setIsRecordVisible] = useState(false);
   const [loadingSoundId, setLoadingSoundId] = useState<string | null>(null);
 
-  const sounds = [...getCatalogSounds(tracks, language), ...ownSounds];
+  const sounds = [...ownSounds, ...getCatalogSounds(tracks, language)];
   const selectedSound = sounds.find((sound) => sound.soundId === selectedSoundId) ?? sounds.at(0);
   const playingSoundId = playerStatus.playing ? previewSoundId : null;
 

@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 import type { Alarm } from 'react-native-ios-alarmkit';
 import type { AlarmLabels } from '../alarms/alarm-labels';
 import { useStrings } from '../settings/SettingsProvider';
+import { getLocalSunTimes } from '../sky/local-sun-times';
 import ArkaWidget from './ArkaWidget';
 import { getWidgetTimeline } from './widget-props';
 
@@ -19,7 +20,8 @@ export const WidgetSync = ({ alarms, alarmLabels }: WidgetSyncProps) => {
     if (Platform.OS !== WIDGET_PLATFORM) {
       return;
     }
-    ArkaWidget.updateTimeline(getWidgetTimeline(alarms, alarmLabels, strings, new Date()));
+    const now = new Date();
+    ArkaWidget.updateTimeline(getWidgetTimeline(alarms, alarmLabels, strings, now, getLocalSunTimes(now)));
   }, [alarms, alarmLabels, strings]);
   return null;
 };
