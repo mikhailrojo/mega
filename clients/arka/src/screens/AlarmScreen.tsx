@@ -25,7 +25,8 @@ import type { AlarmLabels } from '../alarms/alarm-labels';
 import { getCatalogSounds } from '../sounds/alarm-sound';
 import type { AlarmSound } from '../sounds/alarm-sound';
 import { getIsSoundDownloaded, getSoundFile, setSoundDownloaded } from '../sounds/alarm-sounds';
-import { getOwnSounds, setOwnSoundImported } from '../sounds/own-sounds';
+import { getOwnSounds, setOwnSoundImported, setOwnSoundRemoved } from '../sounds/own-sounds';
+import { getHiddenSoundIds, setSoundHidden } from '../sounds/hidden-sounds';
 import { useSettings, useStrings } from '../settings/SettingsProvider';
 import { COLORS, DEFAULT_HOUR, DEFAULT_MINUTE, FONTS } from '../constants';
 import type { Strings } from '../i18n/strings';
@@ -47,6 +48,7 @@ export const AlarmScreen = () => {
   const [selectedSoundId, setSelectedSoundId] = useState<string | null>(null);
   const [previewSoundId, setPreviewSoundId] = useState<string | null>(null);
   const [ownSounds, setOwnSounds] = useState<AlarmSound[]>([]);
+  const [hiddenSoundIds, setHiddenSoundIds] = useState<string[]>([]);
   const [isImporting, setIsImporting] = useState(false);
   const [alarmLabels, setAlarmLabels] = useState<AlarmLabels>({});
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -55,13 +57,16 @@ export const AlarmScreen = () => {
   const [isRecordVisible, setIsRecordVisible] = useState(false);
   const [loadingSoundId, setLoadingSoundId] = useState<string | null>(null);
 
-  const sounds = [...ownSounds, ...getCatalogSounds(tracks, language)];
+  const sounds = [...ownSounds, ...getCatalogSounds(tracks, language)].filter(
+    (sound) => !hiddenSoundIds.includes(sound.soundId),
+  );
   const selectedSound = sounds.find((sound) => sound.soundId === selectedSoundId) ?? sounds.at(0);
   const playingSoundId = playerStatus.playing ? previewSoundId : null;
 
   useEffect(() => {
     void setAudioModeAsync({ playsInSilentMode: true });
     void getOwnSounds().then(setOwnSounds);
+    void getHiddenSoundIds().then(setHiddenSoundIds);
   }, []);
 
   useEffect(() => {
@@ -93,6 +98,18 @@ export const AlarmScreen = () => {
     }
     void player.seekTo(0);
     player.play();
+  };
+
+  const handleRemoveSound = async (sound: AlarmSound) => {
+    if (sound.soundId === previewSoundId) {
+      player.pause();
+      setPreviewSoundId(null);
+    }
+    if (sound.isOwn) {
+      setOwnSounds(await setOwnSoundRemoved(sound.soundId));
+      return;
+    }
+    setHiddenSoundIds(await setSoundHidden(sound.soundId));
   };
 
   const setImportedSound = async (pickedAudio: { uri: string; name: string }) => {
@@ -181,6 +198,7 @@ export const AlarmScreen = () => {
           isImporting={isImporting}
           onSelect={(sound) => setSelectedSoundId(sound.soundId)}
           onTogglePreview={(sound) => void handleTogglePreview(sound)}
+          onRemove={(sound) => void handleRemoveSound(sound)}
           onRecord={() => {
             player.pause();
             setIsRecordVisible(true);

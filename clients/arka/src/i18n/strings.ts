@@ -17,6 +17,7 @@ export type Strings = {
   unknownTrack: string;
   remove: string;
   removeAlarm: string;
+  removeSound: (soundTitle: string) => string;
   seconds: string;
   listen: (trackTitle: string) => string;
   pause: (trackTitle: string) => string;
@@ -77,6 +78,7 @@ const RU: Strings = {
   unknownTrack: 'Мелодия',
   remove: 'Удалить',
   removeAlarm: 'Удалить будильник',
+  removeSound: (soundTitle) => `Удалить звук ${soundTitle}`,
   seconds: 'с',
   listen: (trackTitle) => `Послушать ${trackTitle}`,
   pause: (trackTitle) => `Пауза ${trackTitle}`,
@@ -132,6 +134,7 @@ const ET: Strings = {
   unknownTrack: 'Meloodia',
   remove: 'Kustuta',
   removeAlarm: 'Kustuta äratus',
+  removeSound: (soundTitle) => `Kustuta heli ${soundTitle}`,
   seconds: 's',
   listen: (trackTitle) => `Kuula ${trackTitle}`,
   pause: (trackTitle) => `Paus ${trackTitle}`,
@@ -187,6 +190,7 @@ const EN: Strings = {
   unknownTrack: 'Sound',
   remove: 'Delete',
   removeAlarm: 'Delete alarm',
+  removeSound: (soundTitle) => `Delete sound ${soundTitle}`,
   seconds: 's',
   listen: (trackTitle) => `Play ${trackTitle}`,
   pause: (trackTitle) => `Pause ${trackTitle}`,

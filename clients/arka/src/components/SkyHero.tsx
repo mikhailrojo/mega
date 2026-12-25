@@ -4,6 +4,7 @@ import { StyleSheet, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { getSkyColors, getStars, getStarsOpacity, getSunElevation } from '../sky/sky-palette';
 import { getLocalSunTimes } from '../sky/local-sun-times';
+import { useTweenedTime } from '../sky/use-tweened-time';
 import type { AlarmTime } from '../alarms/alarm-format';
 import { SunHorizon } from './SunHorizon';
 
@@ -18,11 +19,12 @@ const PERCENT = 100;
 
 export const SkyHero = ({ time, children }: SkyHeroProps) => {
   const [sunTimes] = useState(() => getLocalSunTimes(new Date()));
-  const sunElevation = getSunElevation(time, sunTimes);
+  const shownTime = useTweenedTime(time);
+  const sunElevation = getSunElevation(shownTime, sunTimes);
   const starsOpacity = getStarsOpacity(sunElevation);
   return (
     <View>
-      <LinearGradient colors={getSkyColors(time, sunTimes)} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={getSkyColors(shownTime, sunTimes)} style={StyleSheet.absoluteFill} />
       {starsOpacity > 0 && (
         <View style={[StyleSheet.absoluteFill, { opacity: starsOpacity }]} pointerEvents="none">
           {STARS.map((star, starIndex) => (

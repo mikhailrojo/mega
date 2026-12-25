@@ -14,6 +14,7 @@ type SoundCarouselProps = {
   isImporting: boolean;
   onSelect: (sound: AlarmSound) => void;
   onTogglePreview: (sound: AlarmSound) => void;
+  onRemove: (sound: AlarmSound) => void;
   onRecord: () => void;
   onPickFile: () => void;
 };
@@ -31,6 +32,7 @@ export const SoundCarousel = ({
   isImporting,
   onSelect,
   onTogglePreview,
+  onRemove,
   onRecord,
   onPickFile,
 }: SoundCarouselProps) => {
@@ -88,6 +90,18 @@ export const SoundCarousel = ({
               end={{ x: 1, y: 1 }}
               style={styles.card}
             >
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={strings.removeSound(sound.title)}
+                hitSlop={8}
+                style={styles.remove}
+                onPress={() => {
+                  void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                  onRemove(sound);
+                }}
+              >
+                <Text style={styles.removeIcon}>✕</Text>
+              </Pressable>
               <View style={styles.waveform}>
                 {getWaveformBars(sound.soundId, BAR_COUNT).map((barHeight, barIndex) => (
                   <View
@@ -147,6 +161,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   playIcon: { color: COLORS.ink, fontSize: 15 },
+  remove: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    zIndex: 1,
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    backgroundColor: 'rgba(11,15,46,0.35)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  removeIcon: { color: COLORS.ink, fontSize: 14, fontWeight: '700' },
   addCard: {
     width: CARD_WIDTH,
     height: CARD_HEIGHT + 6,

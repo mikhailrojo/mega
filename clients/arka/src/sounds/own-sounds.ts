@@ -43,3 +43,13 @@ export const setOwnSoundImported = async (pickedAudio: PickedAudio, fallbackTitl
   };
   return setOwnSounds([...(await getOwnSounds()), ownSound]);
 };
+
+export const setOwnSoundRemoved = async (soundId: string): Promise<AlarmSound[]> => {
+  const ownSounds = await getOwnSounds();
+  const removedFiles = ownSounds
+    .filter((ownSound) => ownSound.soundId === soundId)
+    .map((ownSound) => new File(getSoundsDirectory(), ownSound.fileName))
+    .filter((soundFile) => soundFile.exists);
+  removedFiles.forEach((soundFile) => soundFile.delete());
+  return setOwnSounds(ownSounds.filter((ownSound) => ownSound.soundId !== soundId));
+};
