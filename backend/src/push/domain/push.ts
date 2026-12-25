@@ -39,3 +39,18 @@ export type ExpoPushTicket = {
 export type ExpoPushResponse = {
   data?: ExpoPushTicket[];
 };
+
+export type SentPush = {
+  message: PushMessage;
+  ticket: ExpoPushTicket | undefined;
+};
+
+export type ExpoPushReceipt = {
+  status: 'ok' | 'error';
+  message?: string;
+  details?: { error?: string };
+};
+
+export type ExpoReceiptsResponse = {
+  data?: Record<string, ExpoPushReceipt>;
+};

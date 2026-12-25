@@ -1,4 +1,7 @@
 export const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
+export const EXPO_RECEIPTS_URL = 'https://exp.host/--/api/v2/push/getReceipts';
+export const EXPO_RECEIPTS_DELAY_MS = 15 * 60 * 1000;
+export const EXPO_RECEIPTS_BATCH_SIZE = 300;
 export const EXPO_PUSH_CHUNK_SIZE = 100;
 export const EXPO_PUSH_TIMEOUT_MS = 15_000;
 export const EXPO_TOKEN_PREFIXES = ['ExponentPushToken[', 'ExpoPushToken['];
