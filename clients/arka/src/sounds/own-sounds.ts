@@ -53,3 +53,6 @@ export const setOwnSoundRemoved = async (soundId: string): Promise<AlarmSound[]>
   removedFiles.forEach((soundFile) => soundFile.delete());
   return setOwnSounds(ownSounds.filter((ownSound) => ownSound.soundId !== soundId));
 };
+
+export const setOwnSoundRenamed = async (soundId: string, title: string): Promise<AlarmSound[]> =>
+  setOwnSounds((await getOwnSounds()).map((ownSound) => (ownSound.soundId === soundId ? { ...ownSound, title } : ownSound)));

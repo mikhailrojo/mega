@@ -22,6 +22,7 @@ export const SettingsSheet = ({ isVisible, deviceUuid, onClose }: SettingsSheetP
   const { languagePreference, setLanguagePreference, language } = useSettings();
   const strings = useStrings();
   const [message, setMessage] = useState('');
+  const [email, setEmail] = useState('');
   const [feedbackState, setFeedbackState] = useState<FeedbackState>('idle');
   const isSendDisabled = message.trim() === '' || feedbackState === 'sending' || !deviceUuid;
 
@@ -31,7 +32,12 @@ export const SettingsSheet = ({ isVisible, deviceUuid, onClose }: SettingsSheetP
     }
     setFeedbackState('sending');
     try {
-      await setFeedback(deviceUuid, { message: message.trim(), locale: language, appVersion: nativeApplicationVersion });
+      await setFeedback(deviceUuid, {
+        message: message.trim(),
+        locale: language,
+        appVersion: nativeApplicationVersion,
+        ...(email.trim() === '' ? {} : { contact: email.trim() }),
+      });
       setMessage('');
       setFeedbackState('sent');
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
@@ -94,6 +100,19 @@ export const SettingsSheet = ({ isVisible, deviceUuid, onClose }: SettingsSheetP
             maxLength={FEEDBACK_MAX_LENGTH}
             style={styles.input}
           />
+          <TextInput
+            accessibilityLabel={strings.feedbackEmailPlaceholder}
+            value={email}
+            onChangeText={setEmail}
+            placeholder={strings.feedbackEmailPlaceholder}
+            placeholderTextColor={COLORS.muted}
+            keyboardType="email-address"
+            textContentType="emailAddress"
+            autoComplete="email"
+            autoCapitalize="none"
+            autoCorrect={false}
+            style={[styles.input, styles.emailInput]}
+          />
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ disabled: isSendDisabled }}
@@ -148,6 +167,7 @@ const styles = StyleSheet.create({
   },
   rowLabel: { color: COLORS.ink, fontSize: 16 },
   check: { color: COLORS.warm, fontSize: 18, fontWeight: '700' },
+  emailInput: { minHeight: 52 },
   input: {
     minHeight: 120,
     padding: 14,

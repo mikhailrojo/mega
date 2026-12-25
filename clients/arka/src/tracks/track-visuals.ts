@@ -34,5 +34,5 @@ export const getWaveformBars = (trackId: string, barCount: number): number[] => 
   );
 };
 
-export const getTrackGradient = (trackIndex: number): [string, string] =>
-  TRACK_GRADIENTS.at(trackIndex % TRACK_GRADIENTS.length) ?? ['#FF8A3D', '#C2547A'];
+export const getSoundGradient = (soundId: string, isOwn: boolean): [string, string] =>
+  isOwn ? OWN_SOUND_GRADIENT : (TRACK_GRADIENTS.at(getStringHash(soundId) % TRACK_GRADIENTS.length) ?? OWN_SOUND_GRADIENT);

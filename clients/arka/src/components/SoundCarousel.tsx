@@ -2,7 +2,7 @@ import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import type { AlarmSound } from '../sounds/alarm-sound';
-import { getTrackGradient, getWaveformBars, OWN_SOUND_GRADIENT } from '../tracks/track-visuals';
+import { getSoundGradient, getWaveformBars } from '../tracks/track-visuals';
 import { COLORS, FONTS } from '../constants';
 import { useStrings } from '../settings/SettingsProvider';
 
@@ -15,6 +15,7 @@ type SoundCarouselProps = {
   onSelect: (sound: AlarmSound) => void;
   onTogglePreview: (sound: AlarmSound) => void;
   onRemove: (sound: AlarmSound) => void;
+  onRename: (sound: AlarmSound) => void;
   onRecord: () => void;
   onPickFile: () => void;
 };
@@ -33,6 +34,7 @@ export const SoundCarousel = ({
   onSelect,
   onTogglePreview,
   onRemove,
+  onRename,
   onRecord,
   onPickFile,
 }: SoundCarouselProps) => {
@@ -67,7 +69,7 @@ export const SoundCarousel = ({
           </>
         )}
       </View>
-      {sounds.map((sound, soundIndex) => {
+      {sounds.map((sound) => {
         const isSelected = sound.soundId === selectedSoundId;
         const isPlaying = sound.soundId === playingSoundId;
         const isLoading = sound.soundId === loadingSoundId;
@@ -85,16 +87,27 @@ export const SoundCarousel = ({
             style={({ pressed }) => [styles.cardShell, isSelected && styles.cardSelected, pressed && styles.cardPressed]}
           >
             <LinearGradient
-              colors={sound.isOwn ? OWN_SOUND_GRADIENT : getTrackGradient(soundIndex)}
+              colors={getSoundGradient(sound.soundId, sound.isOwn)}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.card}
             >
+              {sound.isOwn && (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={strings.renameSound(sound.title)}
+                  hitSlop={8}
+                  style={[styles.cornerButton, styles.renameButton]}
+                  onPress={() => onRename(sound)}
+                >
+                  <Text style={styles.removeIcon}>✎</Text>
+                </Pressable>
+              )}
               <Pressable
                 accessibilityRole="button"
                 accessibilityLabel={strings.removeSound(sound.title)}
                 hitSlop={8}
-                style={styles.remove}
+                style={[styles.cornerButton, styles.removeButton]}
                 onPress={() => {
                   void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
                   onRemove(sound);
@@ -161,10 +174,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   playIcon: { color: COLORS.ink, fontSize: 15 },
-  remove: {
+  cornerButton: {
     position: 'absolute',
     top: 8,
-    right: 8,
     zIndex: 1,
     width: 32,
     height: 32,
@@ -173,6 +185,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  removeButton: { right: 8 },
+  renameButton: { right: 48 },
   removeIcon: { color: COLORS.ink, fontSize: 14, fontWeight: '700' },
   addCard: {
     width: CARD_WIDTH,

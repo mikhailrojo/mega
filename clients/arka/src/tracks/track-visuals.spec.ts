@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getTrackGradient, getWaveformBars, TRACK_GRADIENTS } from './track-visuals';
+import { getSoundGradient, getWaveformBars, OWN_SOUND_GRADIENT, TRACK_GRADIENTS } from './track-visuals';
 
 describe('getWaveformBars', () => {
   it('is stable for the same track and bounded between 0.25 and 1', () => {
@@ -17,8 +17,10 @@ describe('getWaveformBars', () => {
   });
 });
 
-describe('getTrackGradient', () => {
-  it('cycles through the palette', () => {
-    expect(getTrackGradient(TRACK_GRADIENTS.length)).toEqual(TRACK_GRADIENTS.at(0));
+describe('getSoundGradient', () => {
+  it('keeps the same palette color for a sound and a separate one for own sounds', () => {
+    expect(getSoundGradient('rooster', false)).toEqual(getSoundGradient('rooster', false));
+    expect(TRACK_GRADIENTS).toContainEqual(getSoundGradient('rooster', false));
+    expect(getSoundGradient('rooster', true)).toEqual(OWN_SOUND_GRADIENT);
   });
 });

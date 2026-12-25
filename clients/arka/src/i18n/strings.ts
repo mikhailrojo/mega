@@ -19,6 +19,9 @@ export type Strings = {
   remove: string;
   removeAlarm: string;
   removeSound: (soundTitle: string) => string;
+  renameSound: (soundTitle: string) => string;
+  renameSoundTitle: string;
+  cancel: string;
   seconds: string;
   listen: (trackTitle: string) => string;
   pause: (trackTitle: string) => string;
@@ -48,6 +51,7 @@ export type Strings = {
   languageAuto: string;
   feedback: string;
   feedbackPlaceholder: string;
+  feedbackEmailPlaceholder: string;
   send: string;
   feedbackSent: string;
   feedbackFailed: string;
@@ -81,6 +85,9 @@ const RU: Strings = {
   remove: 'Удалить',
   removeAlarm: 'Удалить будильник',
   removeSound: (soundTitle) => `Удалить звук ${soundTitle}`,
+  renameSound: (soundTitle) => `Переименовать звук ${soundTitle}`,
+  renameSoundTitle: 'Название звука',
+  cancel: 'Отмена',
   seconds: 'с',
   listen: (trackTitle) => `Послушать ${trackTitle}`,
   pause: (trackTitle) => `Пауза ${trackTitle}`,
@@ -110,6 +117,7 @@ const RU: Strings = {
   languageAuto: 'Как в системе',
   feedback: 'Обратная связь',
   feedbackPlaceholder: 'Что понравилось, что сломалось, чего не хватает?',
+  feedbackEmailPlaceholder: 'Email для ответа, если хочешь',
   send: 'Отправить',
   feedbackSent: 'Спасибо! Сообщение отправлено.',
   feedbackFailed: 'Не получилось отправить. Попробуй ещё раз.',
@@ -138,6 +146,9 @@ const ET: Strings = {
   remove: 'Kustuta',
   removeAlarm: 'Kustuta äratus',
   removeSound: (soundTitle) => `Kustuta heli ${soundTitle}`,
+  renameSound: (soundTitle) => `Nimeta heli ${soundTitle} ümber`,
+  renameSoundTitle: 'Heli nimi',
+  cancel: 'Loobu',
   seconds: 's',
   listen: (trackTitle) => `Kuula ${trackTitle}`,
   pause: (trackTitle) => `Paus ${trackTitle}`,
@@ -167,6 +178,7 @@ const ET: Strings = {
   languageAuto: 'Nagu süsteemis',
   feedback: 'Tagasiside',
   feedbackPlaceholder: 'Mis meeldis, mis läks katki, mis on puudu?',
+  feedbackEmailPlaceholder: 'E-post vastuseks, kui soovid',
   send: 'Saada',
   feedbackSent: 'Aitäh! Sõnum on saadetud.',
   feedbackFailed: 'Saatmine ebaõnnestus. Proovi uuesti.',
@@ -195,6 +207,9 @@ const EN: Strings = {
   remove: 'Delete',
   removeAlarm: 'Delete alarm',
   removeSound: (soundTitle) => `Delete sound ${soundTitle}`,
+  renameSound: (soundTitle) => `Rename sound ${soundTitle}`,
+  renameSoundTitle: 'Sound name',
+  cancel: 'Cancel',
   seconds: 's',
   listen: (trackTitle) => `Play ${trackTitle}`,
   pause: (trackTitle) => `Pause ${trackTitle}`,
@@ -224,6 +239,7 @@ const EN: Strings = {
   languageAuto: 'System',
   feedback: 'Feedback',
   feedbackPlaceholder: 'What did you like, what broke, what’s missing?',
+  feedbackEmailPlaceholder: 'Email for a reply, if you like',
   send: 'Send',
   feedbackSent: 'Thanks! Your message is on its way.',
   feedbackFailed: 'Couldn’t send it. Please try again.',

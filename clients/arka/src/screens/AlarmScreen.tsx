@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { getDocumentAsync } from 'expo-document-picker';
@@ -26,7 +26,7 @@ import type { AlarmLabels } from '../alarms/alarm-labels';
 import { getCatalogSounds } from '../sounds/alarm-sound';
 import type { AlarmSound } from '../sounds/alarm-sound';
 import { getIsSoundDownloaded, getSoundFile, setSoundDownloaded } from '../sounds/alarm-sounds';
-import { getOwnSounds, setOwnSoundImported, setOwnSoundRemoved } from '../sounds/own-sounds';
+import { getOwnSounds, setOwnSoundImported, setOwnSoundRemoved, setOwnSoundRenamed } from '../sounds/own-sounds';
 import { getHiddenSoundIds, setSoundHidden } from '../sounds/hidden-sounds';
 import { useSettings, useStrings } from '../settings/SettingsProvider';
 import { COLORS, DEFAULT_HOUR, DEFAULT_MINUTE, FONTS } from '../constants';
@@ -113,6 +113,27 @@ export const AlarmScreen = () => {
       return;
     }
     setHiddenSoundIds(await setSoundHidden(sound.soundId));
+  };
+
+  const handleRenameSound = (sound: AlarmSound) => {
+    Alert.prompt(
+      strings.renameSoundTitle,
+      undefined,
+      [
+        { text: strings.cancel, style: 'cancel' },
+        {
+          text: strings.saveRecording,
+          onPress: (title?: string) => {
+            const trimmedTitle = title?.trim() ?? '';
+            if (trimmedTitle !== '') {
+              void setOwnSoundRenamed(sound.soundId, trimmedTitle).then(setOwnSounds);
+            }
+          },
+        },
+      ],
+      'plain-text',
+      sound.title,
+    );
   };
 
   const setImportedSound = async (pickedAudio: { uri: string; name: string }) => {
@@ -202,6 +223,7 @@ export const AlarmScreen = () => {
           onSelect={(sound) => setSelectedSoundId(sound.soundId)}
           onTogglePreview={(sound) => void handleTogglePreview(sound)}
           onRemove={(sound) => void handleRemoveSound(sound)}
+          onRename={handleRenameSound}
           onRecord={() => {
             player.pause();
             setIsRecordVisible(true);
@@ -226,7 +248,7 @@ export const AlarmScreen = () => {
 
         <Text style={[styles.heading, styles.section]}>{strings.myMornings}</Text>
         <View style={styles.section}>
-          <AlarmList alarms={alarms} alarmLabels={alarmLabels} onCancel={handleCancel} />
+          <AlarmList alarms={alarms} alarmLabels={alarmLabels} sounds={sounds} onCancel={handleCancel} />
         </View>
       </ScrollView>
       <WidgetSync alarms={alarms} alarmLabels={alarmLabels} />

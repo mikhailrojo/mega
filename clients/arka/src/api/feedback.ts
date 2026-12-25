@@ -6,6 +6,7 @@ export type FeedbackInput = {
   message: string;
   locale: string;
   appVersion: string | null;
+  contact?: string;
 };
 
 export const setFeedback = async (deviceUuid: string, feedbackInput: FeedbackInput): Promise<undefined> => {
