@@ -9,6 +9,7 @@ export type Palette = {
   onAccent: string;
   control: string;
   glow: string;
+  routeNormal: string;
   sheetBackground: string;
   sheetControl: string;
   sheetDivider: string;
@@ -25,6 +26,7 @@ export const PALETTES: Record<ThemeName, Palette> = {
     onAccent: '#ffffff',
     control: '#fde0e8',
     glow: 'rgba(255, 45, 111, 0.45)',
+    routeNormal: '#30a46c',
     sheetBackground: '#ffffff',
     sheetControl: '#f3f3f5',
     sheetDivider: '#e5e5ea',
@@ -39,6 +41,7 @@ export const PALETTES: Record<ThemeName, Palette> = {
     onAccent: '#ffffff',
     control: '#2a1220',
     glow: 'rgba(255, 45, 111, 0.6)',
+    routeNormal: '#3dd68c',
     sheetBackground: '#1a0b12',
     sheetControl: '#2a1220',
     sheetDivider: '#3a1a27',

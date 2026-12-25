@@ -3,11 +3,13 @@ import * as TaskManager from 'expo-task-manager';
 
 import { getAlertDecision } from './alert-decision';
 import { ANALYTICS_EVENTS, track } from './analytics/track';
-import { LOCATION_TASK_NAME, METERS_PER_SECOND_TO_KMH, NOT_ALERTED } from './constants';
+import { LOCATION_TASK_NAME, NOT_ALERTED } from './constants';
 import { STRINGS_BY_LANGUAGE } from './i18n/strings';
 import { sendSpeedAlert } from './notifications';
 import { getStoredLanguage } from './settings/settings-storage';
+import { getSpeedKmh } from './speed';
 import { getSpeedLimit } from './speed-limit-storage';
+import { setTripPoint } from './trips/trip-storage';
 
 type LocationTaskData = {
   locations: Location.LocationObject[];
@@ -15,19 +17,15 @@ type LocationTaskData = {
 
 let alertedLevel = NOT_ALERTED;
 
-const getSpeedKmh = (location: Location.LocationObject | undefined): number | undefined => {
-  const speedMetersPerSecond = location?.coords.speed;
-  if (speedMetersPerSecond === undefined || speedMetersPerSecond === null || speedMetersPerSecond < 0) {
-    return undefined;
-  }
-  return Math.round(speedMetersPerSecond * METERS_PER_SECOND_TO_KMH);
-};
-
 TaskManager.defineTask<LocationTaskData>(LOCATION_TASK_NAME, async ({ data, error }) => {
   if (error) {
     return;
   }
-  const speedKmh = getSpeedKmh(data.locations.at(-1));
+  const location = data.locations.at(-1);
+  if (location === undefined) {
+    return;
+  }
+  const speedKmh = getSpeedKmh(location);
   if (speedKmh === undefined) {
     return;
   }
@@ -38,4 +36,12 @@ TaskManager.defineTask<LocationTaskData>(LOCATION_TASK_NAME, async ({ data, erro
     await sendSpeedAlert(speedKmh, limitKmh, STRINGS_BY_LANGUAGE[await getStoredLanguage()]);
     track(ANALYTICS_EVENTS.speedAlert, { limitKmh, overKmh: speedKmh - limitKmh });
   }
+  await setTripPoint({
+    recordedAt: location.timestamp,
+    latitude: location.coords.latitude,
+    longitude: location.coords.longitude,
+    speedKmh,
+    limitKmh,
+    isOver: alertedLevel !== NOT_ALERTED,
+  });
 });

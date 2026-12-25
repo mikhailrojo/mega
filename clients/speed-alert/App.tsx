@@ -6,6 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { AppOpenTracker } from './src/analytics/app-open-tracker';
 import { ANALYTICS_EVENTS, track } from './src/analytics/track';
 import { getIsOnboardingCompleted, setOnboardingCompleted } from './src/onboarding-storage';
+import { HistorySheet } from './src/screens/history-sheet';
 import { HomeScreen } from './src/screens/home-screen';
 import { PermissionsScreen } from './src/screens/permissions-screen';
 import { SettingsSheet } from './src/screens/settings-sheet';
@@ -19,6 +20,7 @@ const Root = () => {
   const { palette } = useSettings();
   const [step, setStep] = useState<Step>('loading');
   const [isSettingsVisible, setIsSettingsVisible] = useState(false);
+  const [isHistoryVisible, setIsHistoryVisible] = useState(false);
 
   useEffect(() => {
     void getIsOnboardingCompleted().then((isCompleted) => setStep(isCompleted ? 'home' : 'welcome'));
@@ -37,8 +39,9 @@ const Root = () => {
       <AppOpenTracker />
       {step === 'welcome' ? <WelcomeScreen onNext={() => setStep('permissions')} /> : null}
       {step === 'permissions' ? <PermissionsScreen onAllow={() => void finishOnboarding()} /> : null}
-      {step === 'home' ? <HomeScreen onOpenSettings={() => setIsSettingsVisible(true)} /> : null}
+      {step === 'home' ? <HomeScreen onOpenSettings={() => setIsSettingsVisible(true)} onOpenHistory={() => setIsHistoryVisible(true)} /> : null}
       <SettingsSheet isVisible={isSettingsVisible} onClose={() => setIsSettingsVisible(false)} />
+      <HistorySheet isVisible={isHistoryVisible} onClose={() => setIsHistoryVisible(false)} />
     </>
   );
 };

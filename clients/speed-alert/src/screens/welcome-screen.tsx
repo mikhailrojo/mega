@@ -22,7 +22,7 @@ export const WelcomeScreen = ({ onNext }: { onNext: () => void }) => {
       }
     >
       <View style={{ alignItems: 'center', gap: 44 }}>
-        <ArcGauge limitKmh={ILLUSTRATION_LIMIT_KMH} />
+        <ArcGauge valueKmh={ILLUSTRATION_LIMIT_KMH} caption={strings.speedUnit} isHighlighted={false} />
         <View style={{ alignItems: 'center', gap: 14, maxWidth: 320 }}>
           <Text accessibilityRole="header" style={{ fontFamily: FONTS.black, fontSize: 34, lineHeight: 38, textAlign: 'center', color: palette.text }}>
             {strings.welcomeTitle}

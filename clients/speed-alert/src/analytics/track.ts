@@ -13,6 +13,8 @@ export const ANALYTICS_EVENTS = {
   themeChanged: 'theme_changed',
   languageChanged: 'language_changed',
   feedbackSent: 'feedback_sent',
+  historyOpened: 'history_opened',
+  tripOpened: 'trip_opened',
 };
 
 export const track = (type: string, payload: AnalyticsPayload = {}): void => {

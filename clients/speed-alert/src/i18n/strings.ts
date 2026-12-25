@@ -15,8 +15,6 @@ export type Strings = {
   start: string;
   stop: string;
   speedUnit: string;
-  decreaseLimit: string;
-  increaseLimit: string;
   settings: string;
   close: string;
   theme: string;
@@ -37,6 +35,13 @@ export type Strings = {
   stoppedTitle: string;
   stoppedBody: string;
   getAlertBody: (speedKmh: number, limitKmh: number) => string;
+  history: string;
+  back: string;
+  noTrips: string;
+  limit: string;
+  getMaxSpeed: (speedKmh: number) => string;
+  getDuration: (minutes: number) => string;
+  getOverspeedCount: (count: number) => string;
 };
 
 export const LANGUAGE_NAMES: Record<Language, string> = {
@@ -59,8 +64,6 @@ const RUSSIAN: Strings = {
   start: 'Старт',
   stop: 'Стоп',
   speedUnit: 'КМ/Ч',
-  decreaseLimit: 'Уменьшить предел на 5',
-  increaseLimit: 'Увеличить предел на 5',
   settings: 'Настройки',
   close: 'Закрыть',
   theme: 'Тема',
@@ -85,6 +88,13 @@ const RUSSIAN: Strings = {
   stoppedTitle: 'Speed Alert остановлен',
   stoppedBody: 'Приложение закрыли, слежение выключилось. Открой его, чтобы следить дальше.',
   getAlertBody: (speedKmh, limitKmh) => `${speedKmh} км/ч при пределе ${limitKmh}`,
+  history: 'История',
+  back: 'Назад',
+  noTrips: 'Поездок пока нет. Нажми «Старт» и поезжай - маршрут появится здесь.',
+  limit: 'ПРЕДЕЛ',
+  getMaxSpeed: (speedKmh) => `макс. ${speedKmh} км/ч`,
+  getDuration: (minutes) => `${minutes} мин`,
+  getOverspeedCount: (count) => `Превышений: ${count}`,
 };
 
 const ESTONIAN: Strings = {
@@ -101,8 +111,6 @@ const ESTONIAN: Strings = {
   start: 'Start',
   stop: 'Stopp',
   speedUnit: 'KM/H',
-  decreaseLimit: 'Vähenda piirangut 5 võrra',
-  increaseLimit: 'Suurenda piirangut 5 võrra',
   settings: 'Seaded',
   close: 'Sulge',
   theme: 'Teema',
@@ -127,6 +135,13 @@ const ESTONIAN: Strings = {
   stoppedTitle: 'Speed Alert peatus',
   stoppedBody: 'Rakendus suleti ja jälgimine lülitus välja. Ava see, et jälgimist jätkata.',
   getAlertBody: (speedKmh, limitKmh) => `${speedKmh} km/h, piirang ${limitKmh}`,
+  history: 'Ajalugu',
+  back: 'Tagasi',
+  noTrips: 'Sõite veel pole. Vajuta „Start“ ja sõida - teekond ilmub siia.',
+  limit: 'PIIRANG',
+  getMaxSpeed: (speedKmh) => `max ${speedKmh} km/h`,
+  getDuration: (minutes) => `${minutes} min`,
+  getOverspeedCount: (count) => `Ületamisi: ${count}`,
 };
 
 const ENGLISH: Strings = {
@@ -143,8 +158,6 @@ const ENGLISH: Strings = {
   start: 'Start',
   stop: 'Stop',
   speedUnit: 'KM/H',
-  decreaseLimit: 'Lower the limit by 5',
-  increaseLimit: 'Raise the limit by 5',
   settings: 'Settings',
   close: 'Close',
   theme: 'Theme',
@@ -169,6 +182,13 @@ const ENGLISH: Strings = {
   stoppedTitle: 'Speed Alert stopped',
   stoppedBody: 'The app was closed, so watching stopped. Open it to keep going.',
   getAlertBody: (speedKmh, limitKmh) => `${speedKmh} km/h, your limit is ${limitKmh}`,
+  history: 'History',
+  back: 'Back',
+  noTrips: 'No trips yet. Tap Start and drive - your route will show up here.',
+  limit: 'LIMIT',
+  getMaxSpeed: (speedKmh) => `max ${speedKmh} km/h`,
+  getDuration: (minutes) => `${minutes} min`,
+  getOverspeedCount: (count) => `Over the limit: ${count}`,
 };
 
 export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = {

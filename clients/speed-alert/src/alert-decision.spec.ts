@@ -13,8 +13,29 @@ describe('getAlertDecision', () => {
     });
   });
 
-  it('alerts when the limit is reached', () => {
+  it('stays silent exactly at the limit', () => {
     expect(getAlertDecision({ speedKmh: 60, limitKmh: LIMIT_KMH, alertedLevel: NOT_ALERTED })).toEqual({
+      shouldAlert: false,
+      nextAlertedLevel: NOT_ALERTED,
+    });
+  });
+
+  it('stays silent when standing still with a zero limit', () => {
+    expect(getAlertDecision({ speedKmh: 0, limitKmh: 0, alertedLevel: NOT_ALERTED })).toEqual({
+      shouldAlert: false,
+      nextAlertedLevel: NOT_ALERTED,
+    });
+  });
+
+  it('alerts when moving with a zero limit', () => {
+    expect(getAlertDecision({ speedKmh: 4, limitKmh: 0, alertedLevel: NOT_ALERTED })).toEqual({
+      shouldAlert: true,
+      nextAlertedLevel: 0,
+    });
+  });
+
+  it('alerts when going over the limit', () => {
+    expect(getAlertDecision({ speedKmh: 61, limitKmh: LIMIT_KMH, alertedLevel: NOT_ALERTED })).toEqual({
       shouldAlert: true,
       nextAlertedLevel: 0,
     });

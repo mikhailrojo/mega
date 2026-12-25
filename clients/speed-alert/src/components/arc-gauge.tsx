@@ -12,12 +12,14 @@ const NUMBER_TOP = 84;
 const GAUGE_HEIGHT = 234;
 
 type ArcGaugeProps = {
-  limitKmh: number;
+  valueKmh: number;
+  caption: string;
+  isHighlighted: boolean;
 };
 
-export const ArcGauge = ({ limitKmh }: ArcGaugeProps) => {
-  const { palette, strings } = useSettings();
-  const valuePath = getArcPath(getLimitShare(limitKmh));
+export const ArcGauge = ({ valueKmh, caption, isHighlighted }: ArcGaugeProps) => {
+  const { palette } = useSettings();
+  const valuePath = getArcPath(getLimitShare(valueKmh));
   return (
     <View style={{ width: ARC_WIDTH, height: GAUGE_HEIGHT }}>
       <Svg width={ARC_WIDTH} height={ARC_HEIGHT} viewBox={`0 0 ${ARC_WIDTH} ${ARC_HEIGHT}`}>
@@ -26,10 +28,10 @@ export const ArcGauge = ({ limitKmh }: ArcGaugeProps) => {
         <Path d={valuePath} stroke={palette.accent} strokeWidth={ARC_STROKE_WIDTH} strokeLinecap="round" fill="none" />
       </Svg>
       <View style={{ position: 'absolute', left: 0, right: 0, top: NUMBER_TOP, alignItems: 'center' }}>
-        <Text style={{ fontFamily: FONTS.black, fontSize: 92, letterSpacing: -3, color: palette.text, fontVariant: ['tabular-nums'] }}>
-          {limitKmh}
+        <Text style={{ fontFamily: FONTS.black, fontSize: 92, letterSpacing: -3, color: isHighlighted ? palette.accent : palette.text, fontVariant: ['tabular-nums'] }}>
+          {valueKmh}
         </Text>
-        <Text style={{ marginTop: -18, fontFamily: FONTS.extraBold, fontSize: 13, letterSpacing: 2, color: palette.muted }}>{strings.speedUnit}</Text>
+        <Text style={{ marginTop: -18, fontFamily: FONTS.extraBold, fontSize: 13, letterSpacing: 2, color: palette.muted }}>{caption}</Text>
       </View>
     </View>
   );

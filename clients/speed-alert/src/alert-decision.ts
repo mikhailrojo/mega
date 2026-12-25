@@ -15,7 +15,7 @@ export const getAlertDecision = ({ speedKmh, limitKmh, alertedLevel }: AlertInpu
   if (speedKmh < limitKmh - RESET_MARGIN_KMH) {
     return { shouldAlert: false, nextAlertedLevel: NOT_ALERTED };
   }
-  if (speedKmh < limitKmh) {
+  if (speedKmh <= limitKmh) {
     return { shouldAlert: false, nextAlertedLevel: alertedLevel };
   }
   const currentLevel = Math.floor((speedKmh - limitKmh) / ESCALATION_STEP_KMH);
