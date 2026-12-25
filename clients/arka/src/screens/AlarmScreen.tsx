@@ -14,6 +14,7 @@ import { AlarmList } from '../components/AlarmList';
 import { SettingsButton } from '../components/SettingsButton';
 import { SettingsSheet } from '../components/SettingsSheet';
 import { RecordSheet } from '../components/RecordSheet';
+import { TimeWheelSheet } from '../components/TimeWheelSheet';
 import { WidgetSync } from '../widgets/WidgetSync';
 import { useTracks } from '../use-tracks';
 import { setSoundAlarm } from '../alarms/alarm-scheduler';
@@ -55,6 +56,8 @@ export const AlarmScreen = () => {
   const [isScheduling, setIsScheduling] = useState(false);
   const [isSettingsVisible, setIsSettingsVisible] = useState(false);
   const [isRecordVisible, setIsRecordVisible] = useState(false);
+  const [isWheelVisible, setIsWheelVisible] = useState(false);
+  const [isDraggingSun, setIsDraggingSun] = useState(false);
   const [loadingSoundId, setLoadingSoundId] = useState<string | null>(null);
 
   const sounds = [...ownSounds, ...getCatalogSounds(tracks, language)].filter(
@@ -172,8 +175,8 @@ export const AlarmScreen = () => {
   return (
     <View style={styles.screen}>
       <StatusBar style="light" />
-      <ScrollView contentContainerStyle={styles.content}>
-        <SkyHero time={time}>
+      <ScrollView contentContainerStyle={styles.content} scrollEnabled={!isDraggingSun}>
+        <SkyHero time={time} onChange={setTime} onDragChange={setIsDraggingSun}>
           <View style={styles.topBar}>
             <View style={styles.topBarSide} />
             <Text style={styles.brand}>Ärka</Text>
@@ -181,7 +184,7 @@ export const AlarmScreen = () => {
               <SettingsButton label={strings.settings} onPress={() => setIsSettingsVisible(true)} />
             </View>
           </View>
-          <TimeDial time={time} onChange={setTime} />
+          <TimeDial time={time} onChange={setTime} onOpenWheel={() => setIsWheelVisible(true)} />
         </SkyHero>
         <View style={styles.section}>
           <WeekdayPicker weekdays={weekdays} onChange={setWeekdays} />
@@ -227,6 +230,12 @@ export const AlarmScreen = () => {
         </View>
       </ScrollView>
       <WidgetSync alarms={alarms} alarmLabels={alarmLabels} />
+      <TimeWheelSheet
+        isVisible={isWheelVisible}
+        time={time}
+        onChange={setTime}
+        onClose={() => setIsWheelVisible(false)}
+      />
       <RecordSheet
         isVisible={isRecordVisible}
         isSaving={isImporting}

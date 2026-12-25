@@ -56,6 +56,23 @@ export const getSolarMinute = (time: AlarmTime, { sunriseMinute, sunsetMinute }:
   return (DEFAULT_SUN_TIMES.sunsetMinute + (minutesSinceSunset / nightMinutes) * NIGHT_MINUTES) % MINUTES_PER_DAY;
 };
 
+export const getClockMinute = (solarMinute: number, { sunriseMinute, sunsetMinute }: SunTimes): number => {
+  if (solarMinute >= DEFAULT_SUN_TIMES.sunriseMinute && solarMinute < DEFAULT_SUN_TIMES.sunsetMinute) {
+    return sunriseMinute + ((solarMinute - DEFAULT_SUN_TIMES.sunriseMinute) / DAYLIGHT_MINUTES) * (sunsetMinute - sunriseMinute);
+  }
+  const solarMinutesSinceSunset = (solarMinute - DEFAULT_SUN_TIMES.sunsetMinute + MINUTES_PER_DAY) % MINUTES_PER_DAY;
+  const nightMinutes = MINUTES_PER_DAY - (sunsetMinute - sunriseMinute);
+  return (sunsetMinute + (solarMinutesSinceSunset / NIGHT_MINUTES) * nightMinutes) % MINUTES_PER_DAY;
+};
+
+export const getSunDayShare = (time: AlarmTime, sunTimes: SunTimes): number => getSolarMinute(time, sunTimes) / MINUTES_PER_DAY;
+
+export const getTimeFromSunDayShare = (dayShare: number, sunTimes: SunTimes, minuteStep: number): AlarmTime => {
+  const clockMinute = getClockMinute(Math.min(1, Math.max(0, dayShare)) * MINUTES_PER_DAY, sunTimes);
+  const snappedMinute = (Math.round(clockMinute / minuteStep) * minuteStep) % MINUTES_PER_DAY;
+  return { hour: Math.floor(snappedMinute / MINUTES_PER_HOUR), minute: snappedMinute % MINUTES_PER_HOUR };
+};
+
 export const getSkyColors = (time: AlarmTime, sunTimes: SunTimes): SkyColors => {
   const minuteOfDay = getSolarMinute(time, sunTimes);
   const nextIndex = SKY_KEYFRAMES.findIndex((keyframe) => keyframe.minuteOfDay > minuteOfDay);

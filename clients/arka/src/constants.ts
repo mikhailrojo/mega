@@ -11,6 +11,7 @@ export const DEFAULT_HOUR = 7;
 export const DEFAULT_MINUTE = 30;
 export const HOURS_PER_DAY = 24;
 export const MINUTES_PER_HOUR = 60;
+export const MINUTE_STEP = 5;
 
 export const WEEKDAYS: Weekday[] = ['monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday', 'sunday'];
 

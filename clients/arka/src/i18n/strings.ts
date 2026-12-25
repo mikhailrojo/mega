@@ -4,6 +4,7 @@ export type Language = 'ru' | 'et' | 'en';
 
 export type Strings = {
   alarmTime: string;
+  dialHint: string;
   weekdays: Record<Weekday, string>;
   once: string;
   everyDay: string;
@@ -65,6 +66,7 @@ export const LANGUAGE_NAMES: Record<Language, string> = {
 
 const RU: Strings = {
   alarmTime: 'Время будильника',
+  dialHint: 'Веди солнце или нажми на время',
   weekdays: { monday: 'Пн', tuesday: 'Вт', wednesday: 'Ср', thursday: 'Чт', friday: 'Пт', saturday: 'Сб', sunday: 'Вс' },
   once: 'Один раз',
   everyDay: 'Каждый день',
@@ -121,6 +123,7 @@ const RU: Strings = {
 
 const ET: Strings = {
   alarmTime: 'Äratuse aeg',
+  dialHint: 'Libista päikest või puuduta aega',
   weekdays: { monday: 'E', tuesday: 'T', wednesday: 'K', thursday: 'N', friday: 'R', saturday: 'L', sunday: 'P' },
   once: 'Üks kord',
   everyDay: 'Iga päev',
@@ -177,6 +180,7 @@ const ET: Strings = {
 
 const EN: Strings = {
   alarmTime: 'Alarm time',
+  dialHint: 'Slide the sun or tap the time',
   weekdays: { monday: 'Mo', tuesday: 'Tu', wednesday: 'We', thursday: 'Th', friday: 'Fr', saturday: 'Sa', sunday: 'Su' },
   once: 'Once',
   everyDay: 'Every day',

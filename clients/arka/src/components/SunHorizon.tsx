@@ -5,6 +5,7 @@ import { getGlowOpacity } from '../sky/sky-palette';
 
 type SunHorizonProps = {
   elevation: number;
+  dayShare: number;
 };
 
 const HEIGHT = 190;
@@ -16,8 +17,9 @@ const REFLECTION_WIDTHS = [0.36, 0.22, 0.12];
 const REFLECTION_GAP = 14;
 const REFLECTION_HEIGHT = 5;
 
-export const SunHorizon = ({ elevation }: SunHorizonProps) => {
+export const SunHorizon = ({ elevation, dayShare }: SunHorizonProps) => {
   const { width } = useWindowDimensions();
+  const sunX = width * dayShare;
   const sunY = HORIZON_Y - elevation * SUN_TRAVEL;
   const glowRadius = Math.max(SUN_RADIUS, Math.min(GLOW_RADIUS, sunY));
   const reflectionOpacity = Math.max(0, 0.6 - Math.abs(elevation));
@@ -34,14 +36,14 @@ export const SunHorizon = ({ elevation }: SunHorizonProps) => {
           </ClipPath>
         </Defs>
         <G clipPath="url(#sky)" opacity={getGlowOpacity(elevation)}>
-          <Circle cx={width / 2} cy={sunY} r={glowRadius} fill="url(#glow)" />
-          <Circle cx={width / 2} cy={sunY} r={SUN_RADIUS} fill={COLORS.warm} />
+          <Circle cx={sunX} cy={sunY} r={glowRadius} fill="url(#glow)" />
+          <Circle cx={sunX} cy={sunY} r={SUN_RADIUS} fill={COLORS.warm} />
         </G>
         <Rect x={0} y={HORIZON_Y} width={width} height={HEIGHT - HORIZON_Y} fill={COLORS.background} />
         {REFLECTION_WIDTHS.map((widthShare, reflectionIndex) => (
           <Rect
             key={widthShare}
-            x={(width * (1 - widthShare)) / 2}
+            x={sunX - (width * widthShare) / 2}
             y={HORIZON_Y + REFLECTION_GAP * (reflectionIndex + 1) - REFLECTION_HEIGHT}
             width={width * widthShare}
             height={REFLECTION_HEIGHT}

@@ -5,7 +5,10 @@ import {
   getSkyColors,
   getStars,
   getStarsOpacity,
+  getClockMinute,
   getSolarMinute,
+  getSunDayShare,
+  getTimeFromSunDayShare,
   getSunElevation,
   SKY_KEYFRAMES,
 } from './sky-palette';
@@ -60,6 +63,28 @@ describe('getSolarMinute', () => {
   it('keeps 7:30 in a Tallinn winter before the dawn', () => {
     expect(getSunElevation({ hour: 7, minute: 30 }, TALLINN_WINTER)).toBeLessThan(0);
     expect(getStarsOpacity(getSunElevation({ hour: 7, minute: 30 }, TALLINN_WINTER))).toBeGreaterThan(0);
+  });
+});
+
+describe('getClockMinute', () => {
+  const TALLINN_WINTER: SunTimes = { sunriseMinute: 9 * 60 + 18, sunsetMinute: 15 * 60 + 21 };
+
+  it('undoes getSolarMinute by day and by night', () => {
+    [{ hour: 7, minute: 30 }, { hour: 12, minute: 0 }, { hour: 23, minute: 10 }].forEach((time) => {
+      expect(getClockMinute(getSolarMinute(time, TALLINN_WINTER), TALLINN_WINTER)).toBeCloseTo(time.hour * 60 + time.minute);
+    });
+  });
+});
+
+describe('getTimeFromSunDayShare', () => {
+  it('puts midnight at the edges and noon in the middle for the default day', () => {
+    expect(getTimeFromSunDayShare(0, DEFAULT_SUN_TIMES, 5)).toEqual({ hour: 0, minute: 0 });
+    expect(getTimeFromSunDayShare(0.5, DEFAULT_SUN_TIMES, 5)).toEqual({ hour: 12, minute: 0 });
+    expect(getTimeFromSunDayShare(1, DEFAULT_SUN_TIMES, 5)).toEqual({ hour: 0, minute: 0 });
+  });
+
+  it('snaps to the minute step and matches getSunDayShare', () => {
+    expect(getTimeFromSunDayShare(getSunDayShare({ hour: 7, minute: 31 }, DEFAULT_SUN_TIMES), DEFAULT_SUN_TIMES, 5)).toEqual({ hour: 7, minute: 30 });
   });
 });
 
