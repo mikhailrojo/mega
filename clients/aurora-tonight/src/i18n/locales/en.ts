@@ -52,7 +52,7 @@ export const EN: Strings = {
   searchPlace: 'Search for a town or city',
   placeNotFound: 'Nothing found. Try another spelling.',
   emailOptional: 'Email, if you want a reply (optional)',
-  dataSourcesBody: 'Space weather from NOAA SWPC, clouds from Open-Meteo. Darkness and the moon are calculated for your spot.',
+  dataSourcesBody: 'Space weather from NOAA SWPC, clouds from Open-Meteo, live aurora activity from the Finnish Meteorological Institute (CC BY 4.0). Darkness and the moon are calculated for your spot.',
   version: (version) => `Version ${version}`,
   feedbackTitle: 'Feedback',
   feedbackBody: 'Missed an aurora? Got a false alarm? It goes straight to the person who builds this.',

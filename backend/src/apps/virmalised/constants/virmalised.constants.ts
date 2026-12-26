@@ -39,6 +39,8 @@ export const NOAA_KP_FORECAST_URL = 'https://services.swpc.noaa.gov/products/noa
 export const NOAA_OUTLOOK_URL = 'https://services.swpc.noaa.gov/text/27-day-outlook.txt';
 export const OPEN_METEO_URL = 'https://api.open-meteo.com/v1/forecast';
 export const OPEN_METEO_FORECAST_DAYS = 9;
+export const FMI_AURORA_ACTIVITY_URL = 'https://space.fmi.fi/MIRACLE/RWC/data/r_index_latest_en.json';
 
 export const SOURCE_NOAA = 'NOAA SWPC';
 export const SOURCE_OPEN_METEO = 'Open-Meteo';
+export const SOURCE_FMI = 'Finnish Meteorological Institute';

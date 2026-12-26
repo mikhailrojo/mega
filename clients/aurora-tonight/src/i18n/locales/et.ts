@@ -52,7 +52,7 @@ export const ET: Strings = {
   searchPlace: 'Otsi linna või asulat',
   placeNotFound: 'Midagi ei leitud. Proovi teisiti.',
   emailOptional: 'E-post, kui soovid vastust (valikuline)',
-  dataSourcesBody: 'Kosmoseilm NOAA SWPC-st, pilvisus Open-Meteost. Pimedus ja Kuu arvutatakse sinu asukoha jaoks.',
+  dataSourcesBody: 'Kosmoseilm NOAA SWPC-st, pilvisus Open-Meteost, virmaliste reaalajas aktiivsus Soome Meteoroloogia Instituudist (CC BY 4.0). Pimedus ja Kuu arvutatakse sinu asukoha jaoks.',
   version: (version) => `Versioon ${version}`,
   feedbackTitle: 'Tagasiside',
   feedbackBody: 'Jäid virmalistest ilma? Said vale häire? Sõnum läheb otse rakenduse tegijale.',

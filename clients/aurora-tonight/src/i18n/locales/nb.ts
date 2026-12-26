@@ -52,7 +52,7 @@ export const NB: Strings = {
   searchPlace: 'Søk etter et sted',
   placeNotFound: 'Fant ingenting. Prøv en annen stavemåte.',
   emailOptional: 'E-post hvis du vil ha svar (valgfritt)',
-  dataSourcesBody: 'Romvær fra NOAA SWPC, skyer fra Open-Meteo. Mørke og månen regnes ut for der du er.',
+  dataSourcesBody: 'Romvær fra NOAA SWPC, skyer fra Open-Meteo, nordlysaktivitet i sanntid fra Finlands meteorologiske institutt (CC BY 4.0). Mørke og månen regnes ut for der du er.',
   version: (version) => `Versjon ${version}`,
   feedbackTitle: 'Tilbakemelding',
   feedbackBody: 'Gikk du glipp av nordlyset? Fikk du en falsk alarm? Det går rett til den som lager appen.',

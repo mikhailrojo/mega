@@ -1,5 +1,5 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
-import { CLOUDS_TTL_MS, LOCATION_ROUNDING_STEP, SPACE_WEATHER_TTL_MS, SOURCE_OPEN_METEO } from './constants/virmalised.constants.js';
+import { CLOUDS_TTL_MS, LOCATION_ROUNDING_STEP, MILLISECONDS_IN_HOUR, SPACE_WEATHER_TTL_MS, SOURCE_OPEN_METEO } from './constants/virmalised.constants.js';
 import { VirmalisedErrorCode } from './constants/error-codes.js';
 import type { VirmalisedForecast } from './domain/forecast.js';
 import type { CloudHour, Coordinates, SpaceWeather } from './domain/source-data.js';
@@ -15,6 +15,11 @@ type Cached<Value> = {
 const NO_CLOUD_HOURS: CloudHour[] = [];
 
 const roundCoordinate = (value: number): number => Math.round(value / LOCATION_ROUNDING_STEP) * LOCATION_ROUNDING_STEP;
+
+const getRoundedCoordinates = (coordinates: Coordinates): Coordinates => ({
+  latitude: roundCoordinate(coordinates.latitude),
+  longitude: roundCoordinate(coordinates.longitude),
+});
 
 const getLocationKey = ({ latitude, longitude }: Coordinates): string => `${latitude}:${longitude}`;
 
@@ -33,12 +38,16 @@ export class ForecastService {
   ) {}
 
   async getForecast(coordinates: Coordinates): Promise<VirmalisedForecast> {
-    const roundedCoordinates = {
-      latitude: roundCoordinate(coordinates.latitude),
-      longitude: roundCoordinate(coordinates.longitude),
-    };
+    const roundedCoordinates = getRoundedCoordinates(coordinates);
     const [spaceWeather, cloudHours] = await Promise.all([this.getSpaceWeather(), this.getCloudHours(roundedCoordinates)]);
     return buildForecast({ generatedAt: new Date(), coordinates: roundedCoordinates, spaceWeather, cloudHours });
+  }
+
+  async getCloudCover(coordinates: Coordinates, timeMs: number): Promise<number | undefined> {
+    const roundedCoordinates = getRoundedCoordinates(coordinates);
+    const hourStartMs = Math.floor(timeMs / MILLISECONDS_IN_HOUR) * MILLISECONDS_IN_HOUR;
+    const cloudHours = await this.getCloudHours(roundedCoordinates);
+    return cloudHours.find((cloudHour) => cloudHour.timeMs === hourStartMs)?.cloudCover;
   }
 
   private async getSpaceWeather(): Promise<SpaceWeather> {

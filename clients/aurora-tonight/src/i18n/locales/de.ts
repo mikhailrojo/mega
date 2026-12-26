@@ -52,7 +52,7 @@ export const DE: Strings = {
   searchPlace: 'Ort suchen',
   placeNotFound: 'Nichts gefunden. Versuche eine andere Schreibweise.',
   emailOptional: 'E-Mail, falls du eine Antwort möchtest (optional)',
-  dataSourcesBody: 'Weltraumwetter von NOAA SWPC, Wolken von Open-Meteo. Dunkelheit und Mond werden für deinen Ort berechnet.',
+  dataSourcesBody: 'Weltraumwetter von NOAA SWPC, Wolken von Open-Meteo, Polarlicht-Aktivität live vom Finnischen Meteorologischen Institut (CC BY 4.0). Dunkelheit und Mond werden für deinen Ort berechnet.',
   version: (version) => `Version ${version}`,
   feedbackTitle: 'Feedback',
   feedbackBody: 'Polarlicht verpasst? Fehlalarm bekommen? Das geht direkt an die Person, die die App baut.',

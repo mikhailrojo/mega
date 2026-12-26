@@ -27,7 +27,7 @@ Aurora Tonight answers one question: is it worth going outside to see the northe
 - One chance for your spot: geomagnetic activity from NOAA, cloud cover, darkness and the moon combined into a single number.
 - The best window: when to look and which way.
 - The week ahead: seven nights at a glance.
-- A ping, not a feed: at most one notification a night, a few hours before the best window.
+- A ping, not a feed: at most two notifications a night - a heads-up a few hours before the best window, and a live alert when a Finnish Meteorological Institute station near you picks up the aurora and your sky is clear.
 - Your place or any place: use your location or pick a town by name.
 - Widgets: an aurora curtain on your Home Screen that grows with the chance, with the moon in its real phase.
 
@@ -49,7 +49,7 @@ Aurora Tonight vastab ühele küsimusele: kas täna tasub virmaliste nägemiseks
 - Üks tõenäosus sinu asukohale: NOAA geomagnetiline aktiivsus, pilvisus, pimedus ja kuu ühes numbris.
 - Parim aeg: millal vaadata ja mis suunas.
 - Nädal ette: seitse ööd ühe pilguga.
-- Märguanne, mitte uudisvoog: kõige rohkem üks teade öös, paar tundi enne parimat aega.
+- Märguanne, mitte uudisvoog: kõige rohkem kaks teadet öös - hoiatus paar tundi enne parimat aega ja reaalajas teade, kui Soome Meteoroloogia Instituudi lähim jaam virmalisi tuvastab ja sinu kohal on selge taevas.
 - Sinu koht või mis tahes koht: kasuta asukohta või vali linn nime järgi.
 - Vidinad: virmaliste kardin avaekraanil, mis kasvab koos tõenäosusega, ja kuu oma tegelikus faasis.
 
@@ -67,7 +67,7 @@ Aurora Tonight vastaa yhteen kysymykseen: kannattaako tänä yönä lähteä ulo
 - Yksi todennäköisyys paikallesi: NOAA:n geomagneettinen aktiivisuus, pilvisyys, pimeys ja kuu yhdessä luvussa.
 - Paras hetki: milloin ja mihin suuntaan katsoa.
 - Viikko eteenpäin: seitsemän yötä yhdellä silmäyksellä.
-- Ilmoitus, ei syöte: enintään yksi ilmoitus yössä, muutama tunti ennen parasta hetkeä.
+- Ilmoitus, ei syöte: enintään kaksi ilmoitusta yössä - ennakkovaroitus muutama tunti ennen parasta hetkeä ja reaaliaikainen ilmoitus, kun lähin Ilmatieteen laitoksen asema havaitsee revontulia ja taivas yläpuolellasi on selkeä.
 - Oma paikka tai mikä tahansa paikka: käytä sijaintia tai valitse kaupunki nimellä.
 - Widgetit: revontuliverho kotinäytöllä, joka kasvaa todennäköisyyden mukana, ja kuu oikeassa vaiheessaan.
 
@@ -85,7 +85,7 @@ Aurora Tonight svarar på en fråga: är det värt att gå ut och se norrsken i 
 - En chans för din plats: geomagnetisk aktivitet från NOAA, molnighet, mörker och månen i ett enda tal.
 - Bästa fönstret: när du ska titta och åt vilket håll.
 - Veckan framåt: sju nätter i en blick.
-- En avisering, inte ett flöde: högst en notis per natt, några timmar före bästa fönstret.
+- En avisering, inte ett flöde: högst två notiser per natt - en förvarning några timmar före bästa fönstret och en direktavisering när en station från Meteorologiska institutet i Finland nära dig fångar norrsken och himlen över dig är klar.
 - Din plats eller valfri plats: använd din position eller välj en ort med namn.
 - Widgetar: en norrskensridå på hemskärmen som växer med chansen, och månen i sin riktiga fas.
 
@@ -103,7 +103,7 @@ Aurora Tonight svarer på ett spørsmål: er det verdt å gå ut og se nordlys i
 - Én sjanse for stedet ditt: geomagnetisk aktivitet fra NOAA, skydekke, mørke og månen samlet i ett tall.
 - Beste vindu: når du skal se og i hvilken retning.
 - Uka framover: sju netter med ett blikk.
-- Et varsel, ikke en strøm: høyst én melding per natt, noen timer før det beste vinduet.
+- Et varsel, ikke en strøm: høyst to meldinger per natt - et forvarsel noen timer før det beste vinduet og et direktevarsel når en stasjon fra Finlands meteorologiske institutt nær deg fanger opp nordlys og himmelen over deg er klar.
 - Ditt sted eller et hvilket som helst sted: bruk posisjonen din eller velg et sted med navn.
 - Widgeter: et nordlysteppe på Hjem-skjermen som vokser med sjansen, og månen i sin virkelige fase.
 
@@ -121,7 +121,7 @@ Aurora Tonight beantwortet eine Frage: Lohnt es sich heute Nacht, für Polarlich
 - Eine Chance für deinen Ort: geomagnetische Aktivität von der NOAA, Bewölkung, Dunkelheit und Mond in einer Zahl.
 - Das beste Zeitfenster: wann du schauen solltest und in welche Richtung.
 - Die Woche voraus: sieben Nächte auf einen Blick.
-- Ein Hinweis statt eines Feeds: höchstens eine Mitteilung pro Nacht, ein paar Stunden vor dem besten Fenster.
+- Ein Hinweis statt eines Feeds: höchstens zwei Mitteilungen pro Nacht - eine Vorwarnung ein paar Stunden vor dem besten Fenster und eine Live-Meldung, wenn eine Station des Finnischen Meteorologischen Instituts in deiner Nähe Polarlicht misst und dein Himmel klar ist.
 - Dein Ort oder jeder Ort: nutze deinen Standort oder wähle einen Ort nach Namen.
 - Widgets: ein Polarlicht-Vorhang auf dem Home-Bildschirm, der mit der Chance wächst, und der Mond in seiner echten Phase.
 
@@ -139,7 +139,7 @@ Aurora Tonight отвечает на один вопрос: стоит ли се
 - Один шанс для вашего места: геомагнитная активность от NOAA, облачность, темнота и луна в одном числе.
 - Лучшее окно: когда смотреть и в какую сторону.
 - Неделя вперёд: семь ночей одним взглядом.
-- Уведомление, а не лента: не больше одного в ночь, за несколько часов до лучшего окна.
+- Уведомление, а не лента: не больше двух за ночь - предупреждение за несколько часов до лучшего окна и живое уведомление, когда ближайшая станция Финского метеорологического института засекает сияние, а над вами ясно.
 - Ваше место или любое другое: по геопозиции или город по названию.
 - Виджеты: занавес сияния на экране «Домой», который растёт вместе с шансом, и луна в настоящей фазе.
 
@@ -149,15 +149,15 @@ Aurora Tonight отвечает на один вопрос: стоит ли се
 
 Aurora Tonight has no accounts, no login, no user-generated content visible to others and no paid features. A screen recording from a physical iPhone running the latest iOS is attached.
 
-1. Purpose and audience: Aurora Tonight tells people whether it is worth going outside to see the aurora (northern or southern lights) tonight at their location. It combines public space weather forecasts, cloud cover, darkness and the moon into one chance for the next seven nights and can send at most one notification per night when the chance is high. Target audience: adults and travellers in high-latitude regions (Nordics, Baltics, Canada, Alaska, Scotland, New Zealand, Tasmania) who want to see the aurora.
+1. Purpose and audience: Aurora Tonight tells people whether it is worth going outside to see the aurora (northern or southern lights) tonight at their location. It combines public space weather forecasts, cloud cover, darkness and the moon into one chance for the next seven nights and can send at most two notifications per night: a heads-up when the chance is high, and a live alert when a nearby Finnish Meteorological Institute magnetometer station detects auroral activity while the sky over the user is clear and dark. Target audience: adults and travellers in high-latitude regions (Nordics, Baltics, Canada, Alaska, Scotland, New Zealand, Tasmania) who want to see the aurora.
 
 2. How to use: no setup or login. On first launch a short three-step introduction asks for location (When In Use) and notifications; both can be declined - without location the app uses Tallinn, and any town can be chosen in Settings → Location by name. The main screen shows tonight's chance, the best time window and the next seven nights. The widgets icon (top right) shows the Home Screen widgets and how to add them; the "?" icon replays the introduction. Settings (top left) has notifications, location, language (7 languages), data sources and feedback with an optional email.
 
-3. External services: NOAA Space Weather Prediction Center (public Kp forecast and 27-day outlook), Open-Meteo (cloud cover forecast), our own backend on Railway that combines this data and schedules alerts, MongoDB Atlas (push subscriptions and feedback), Expo Push Service with Apple Push Notification service (alerts), Telegram Bot API (forwards feedback to the developer). Place search uses Apple's on-device geocoder. No authentication, payment, advertising or AI services.
+3. External services: NOAA Space Weather Prediction Center (public Kp forecast and 27-day outlook), Open-Meteo (cloud cover forecast), Finnish Meteorological Institute (public live auroral activity index, CC BY 4.0), our own backend on Railway that combines this data and schedules alerts, MongoDB Atlas (push subscriptions and feedback), Expo Push Service with Apple Push Notification service (alerts), Telegram Bot API (forwards feedback to the developer). Place search uses Apple's on-device geocoder. No authentication, payment, advertising or AI services.
 
 4. Regional differences: none. The app works the same everywhere; the forecast is computed for the user's chosen location and the app says "look north" or "look south" depending on the hemisphere. It is not distributed in China mainland.
 
-5. Regulated industry / third-party material: none. The app shows public scientific data from NOAA and Open-Meteo with the sources credited in the app (Settings → Data sources), on the website and in the description.
+5. Regulated industry / third-party material: none. The app shows public scientific data from NOAA, Open-Meteo and the Finnish Meteorological Institute with the sources credited in the app (Settings → Data sources), on the website and in the description.
 
 6. In-App Purchase: none. The app is free with no purchases, subscriptions or ads.
 

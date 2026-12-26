@@ -1,8 +1,10 @@
-import type { CloudHour, KpBlock, OutlookDay } from '../domain/source-data.js';
-import type { NoaaKpRow, OpenMeteoResponse } from '../domain/source-responses.js';
+import type { AuroraStation, CloudHour, KpBlock, OutlookDay } from '../domain/source-data.js';
+import type { FmiActivityResponse, FmiStationRow, NoaaKpRow, OpenMeteoResponse } from '../domain/source-responses.js';
 
 const UTC_SUFFIX = 'Z';
 const OUTLOOK_ROW_PATTERN = /^(\d{4}) (\w{3}) (\d{2})\s+\d+\s+\d+\s+(\d+)\s*$/;
+const FMI_TIME_SEPARATOR = ' ';
+const ISO_TIME_SEPARATOR = 'T';
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 const toUtcMs = (time: string): number => Date.parse(time.endsWith(UTC_SUFFIX) ? time : `${time}${UTC_SUFFIX}`);
@@ -39,3 +41,14 @@ export const parseCloudHours = (response: OpenMeteoResponse): CloudHour[] =>
     const cloudCover = response.hourly.cloud_cover.at(index);
     return typeof cloudCover === 'number' ? [...cloudHours, { timeMs: toUtcMs(time), cloudCover }] : cloudHours;
   }, []);
+
+const getIsStationActive = (row: FmiStationRow): boolean => row['R-index'] !== null && row['R-index'] >= row['Limit value lower'];
+
+export const parseAuroraStations = (response: FmiActivityResponse): AuroraStation[] =>
+  Object.values(response.data).map((row) => ({
+    name: row.Station,
+    latitude: row['Geographic latitude'],
+    longitude: row['Geographic longitude'],
+    measuredAtMs: Date.parse(row.Time.replace(FMI_TIME_SEPARATOR, ISO_TIME_SEPARATOR)),
+    isActive: getIsStationActive(row),
+  }));

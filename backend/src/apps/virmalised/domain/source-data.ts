@@ -29,3 +29,11 @@ export type SourceData = {
   spaceWeather: SpaceWeather;
   cloudHours: CloudHour[];
 };
+
+export type AuroraStation = {
+  name: string;
+  latitude: number;
+  longitude: number;
+  measuredAtMs: number;
+  isActive: boolean;
+};

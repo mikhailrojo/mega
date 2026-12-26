@@ -52,7 +52,7 @@ export const SV: Strings = {
   searchPlace: 'Sök efter en ort',
   placeNotFound: 'Inget hittades. Prova en annan stavning.',
   emailOptional: 'E-post om du vill ha svar (valfritt)',
-  dataSourcesBody: 'Rymdväder från NOAA SWPC, moln från Open-Meteo. Mörker och månen räknas ut för din plats.',
+  dataSourcesBody: 'Rymdväder från NOAA SWPC, moln från Open-Meteo, norrskensaktivitet i realtid från Meteorologiska institutet i Finland (CC BY 4.0). Mörker och månen räknas ut för din plats.',
   version: (version) => `Version ${version}`,
   feedbackTitle: 'Feedback',
   feedbackBody: 'Missade du norrskenet? Fick du ett falsklarm? Det går direkt till den som bygger appen.',

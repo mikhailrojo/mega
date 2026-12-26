@@ -52,7 +52,7 @@ export const FI: Strings = {
   searchPlace: 'Hae kaupunkia tai paikkakuntaa',
   placeNotFound: 'Mitään ei löytynyt. Kokeile toista kirjoitusasua.',
   emailOptional: 'Sähköposti, jos haluat vastauksen (valinnainen)',
-  dataSourcesBody: 'Avaruussää NOAA SWPC:ltä, pilvisyys Open-Meteolta. Pimeys ja kuu lasketaan sijainnillesi.',
+  dataSourcesBody: 'Avaruussää NOAA SWPC:ltä, pilvisyys Open-Meteolta, reaaliaikainen revontuliaktiivisuus Ilmatieteen laitokselta (CC BY 4.0). Pimeys ja kuu lasketaan sijainnillesi.',
   version: (version) => `Versio ${version}`,
   feedbackTitle: 'Palaute',
   feedbackBody: 'Jäivätkö revontulet näkemättä? Tuliko turha hälytys? Viesti menee suoraan sovelluksen tekijälle.',
