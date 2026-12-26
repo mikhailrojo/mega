@@ -4,12 +4,12 @@ import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import { useStrings } from '../i18n/strings-context';
 import { layout, typography } from '../styles';
 
-type SheetProps = { visible: boolean; title: string; subtitle?: string; onClose: () => void; children: ReactNode; background?: string };
+type SheetProps = { visible: boolean; title: string; subtitle?: string; onClose: () => void; onDismiss?: () => void; children: ReactNode; background?: string };
 
-export const Sheet = ({ visible, title, subtitle, onClose, children, background = '#FFFFFF' }: SheetProps) => {
+export const Sheet = ({ visible, title, subtitle, onClose, onDismiss, children, background = '#FFFFFF' }: SheetProps) => {
   const { strings } = useStrings();
   return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose}>
+    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={onClose} onDismiss={onDismiss}>
       <View style={{ flex: 1, backgroundColor: background }}>
         <View style={[layout.rowBetween, { paddingHorizontal: 20, paddingTop: 12 }]}>
           <View style={{ width: 70 }} />

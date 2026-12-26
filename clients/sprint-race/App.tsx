@@ -6,7 +6,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { ANALYTICS_EVENTS, track } from './src/analytics';
 import { getGroup, removeMember, setMember } from './src/api';
 import type { Group, MemberUpdate } from './src/api';
-import { AnimalSheet } from './src/components/animal-sheet';
+import { ProfileSheet } from './src/components/profile-sheet';
 import { TargetSheet } from './src/components/target-sheet';
 import { RUNS_LIMIT } from './src/constants';
 import { getDeviceLanguage } from './src/i18n/language';
@@ -54,7 +54,8 @@ const Main = () => {
   const [selectedGroupCode, setSelectedGroupCode] = useState<string | null>(null);
   const [finished, setFinished] = useState<FinishedInfo | null>(null);
   const [groupSummaries, setGroupSummaries] = useState<Record<string, Group>>({});
-  const [isAnimalSheetOpen, setIsAnimalSheetOpen] = useState(false);
+  const [isProfileOpen, setIsProfileOpen] = useState(false);
+  const isProfilePending = useRef(false);
   const [isTargetSheetOpen, setIsTargetSheetOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const profileRef = useRef(profile);
@@ -85,6 +86,14 @@ const Main = () => {
       return;
     }
     groupCodes.forEach((code) => void setMember(code, { name, animalId, ...update }).then(setGroupSummary).catch(() => undefined));
+  };
+
+  const syncProfileToGroups = () => {
+    const { groupCodes, name, animalId } = profileRef.current;
+    if (name.trim() === '') {
+      return;
+    }
+    groupCodes.forEach((code) => void setMember(code, { name: name.trim(), animalId }).then(setGroupSummary).catch(() => undefined));
   };
 
   const sprint = useSprint((finishedRun) => {
@@ -233,21 +242,16 @@ const Main = () => {
     if (screen === 'setup') {
       return (
         <SetupScreen
-          initialName={profile.name}
-          initialAnimalId={profile.animalId}
+          name={profile.name}
+          animalId={profile.animalId}
           onBack={profile.groupCodes.length > 0 ? () => setScreen('groups') : goHome}
-          onNameChange={(name) => updateProfile((current) => ({ ...current, name }))}
-          onJoined={(group, name, animalId, isCreated) => {
+          onEditProfile={() => setIsProfileOpen(true)}
+          onJoined={(group, isCreated) => {
             track(isCreated ? ANALYTICS_EVENTS.groupCreated : ANALYTICS_EVENTS.groupJoined, { members: group.members.length, groups: profile.groupCodes.length + 1 });
             setGroupSummary(group);
-            updateProfile((current) => ({
-              ...current,
-              name,
-              animalId,
-              groupCodes: current.groupCodes.includes(group.code) ? current.groupCodes : [...current.groupCodes, group.code],
-            }));
+            updateProfile((current) => ({ ...current, groupCodes: current.groupCodes.includes(group.code) ? current.groupCodes : [...current.groupCodes, group.code] }));
             if (best !== null) {
-              void setMember(group.code, { name, animalId, top: best }).then(setGroupSummary).catch(() => undefined);
+              void setMember(group.code, { name: profile.name.trim(), animalId: profile.animalId, top: best }).then(setGroupSummary).catch(() => undefined);
             }
             setSelectedGroupCode(group.code);
             setScreen('group');
@@ -283,7 +287,7 @@ const Main = () => {
         onOpenFriends={openFriends}
         onOpenCollection={() => { track(ANALYTICS_EVENTS.collectionOpened); setScreen('collection'); }}
         onOpenSettings={() => { track(ANALYTICS_EVENTS.settingsOpened); setIsSettingsOpen(true); }}
-        onChangeAnimal={() => setIsAnimalSheetOpen(true)}
+        onOpenProfile={() => setIsProfileOpen(true)}
         onChangeTarget={() => setIsTargetSheetOpen(true)}
       />
     );
@@ -292,11 +296,16 @@ const Main = () => {
   return (
     <StringsContext value={stringsValue}>
       {getContent()}
-      <AnimalSheet
-        visible={isAnimalSheetOpen}
+      <ProfileSheet
+        visible={isProfileOpen}
+        name={profile.name}
         animalId={profile.animalId}
-        onPick={(animalId) => { track(ANALYTICS_EVENTS.animalChanged, { animal: animalId }); updateProfile((current) => ({ ...current, animalId })); }}
-        onClose={() => setIsAnimalSheetOpen(false)}
+        onNameChange={(name) => updateProfile((current) => ({ ...current, name }))}
+        onAnimalChange={(animalId) => { track(ANALYTICS_EVENTS.animalChanged, { animal: animalId }); updateProfile((current) => ({ ...current, animalId })); }}
+        onClose={() => {
+          setIsProfileOpen(false);
+          syncProfileToGroups();
+        }}
       />
       <TargetSheet
         visible={isTargetSheetOpen}
@@ -308,9 +317,16 @@ const Main = () => {
       <SettingsSheet
         visible={isSettingsOpen}
         name={profile.name}
+        animalId={profile.animalId}
         groupCount={profile.groupCodes.length}
         onClose={() => setIsSettingsOpen(false)}
-        onNameChange={(name) => updateProfile((current) => ({ ...current, name }))}
+        onOpenProfile={() => { isProfilePending.current = true; setIsSettingsOpen(false); }}
+        onDismiss={() => {
+          if (isProfilePending.current) {
+            isProfilePending.current = false;
+            setIsProfileOpen(true);
+          }
+        }}
         onLanguageChange={(nextLanguage) => { track(ANALYTICS_EVENTS.languageChanged, { language: nextLanguage }); updateProfile((current) => ({ ...current, language: nextLanguage })); }}
         onOpenGroups={() => { setIsSettingsOpen(false); openFriends(); }}
         onPrivacyOpened={() => track(ANALYTICS_EVENTS.privacyOpened)}

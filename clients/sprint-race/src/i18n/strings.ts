@@ -35,6 +35,14 @@ export type Strings = {
   animalsPassed: (count: number, total: number) => string;
   run: string;
   whoRuns: string;
+  profile: string;
+  profileHint: string;
+  noNameYet: string;
+  needNameHint: string;
+  collectionCardTitle: string;
+  codeStartsWithAnimal: string;
+  moreGroups: (count: number) => string;
+  noRecordsYet: string;
   done: string;
   runsTitle: string;
   noRunsTitle: string;
@@ -199,6 +207,14 @@ const ru: Strings = {
   animalsPassed: (count, total) => `Зверей обогнал: ${count} из ${total}`,
   run: 'Бежать',
   whoRuns: 'Кто бежит?',
+  profile: 'Профиль',
+  profileHint: 'Так тебя видят друзья во всех группах. Новый зверёк будет бежать со следующего забега.',
+  noNameYet: 'Как тебя зовут?',
+  needNameHint: 'Сначала напиши имя в профиле, чтобы друзья тебя узнали',
+  collectionCardTitle: 'КОГО ОБОГНАЛ',
+  codeStartsWithAnimal: 'Код начинается со зверька',
+  moreGroups: (count) => `и ещё ${count} ${getRussianPlural(count, 'группа', 'группы', 'групп')}`,
+  noRecordsYet: 'Пока никто не бегал',
   done: 'Готово',
   runsTitle: 'Мои забеги',
   noRunsTitle: 'Пока ни одного забега',
@@ -312,6 +328,14 @@ const en: Strings = {
   animalsPassed: (count, total) => `Animals passed: ${count} of ${total}`,
   run: 'Run',
   whoRuns: "Who's running?",
+  profile: 'Profile',
+  profileHint: 'This is how friends see you in all groups. A new animal runs from your next run.',
+  noNameYet: "What's your name?",
+  needNameHint: 'Add your name in the profile first so friends know you',
+  collectionCardTitle: 'WHO YOU PASSED',
+  codeStartsWithAnimal: 'The code starts with an animal',
+  moreGroups: (count) => `and ${count} more ${count === 1 ? 'group' : 'groups'}`,
+  noRecordsYet: 'Nobody has run yet',
   done: 'Done',
   runsTitle: 'My runs',
   noRunsTitle: 'No runs yet',
@@ -425,6 +449,14 @@ const et: Strings = {
   animalsPassed: (count, total) => `Loomadest möödas: ${count}/${total}`,
   run: 'Jookse',
   whoRuns: 'Kes jookseb?',
+  profile: 'Profiil',
+  profileHint: 'Nii näevad sõbrad sind kõigis gruppides. Uus loom jookseb alates järgmisest jooksust.',
+  noNameYet: 'Mis su nimi on?',
+  needNameHint: 'Kirjuta esmalt profiili oma nimi, et sõbrad sind ära tunneksid',
+  collectionCardTitle: 'KELLEST MÖÖDAS',
+  codeStartsWithAnimal: 'Kood algab loomaga',
+  moreGroups: (count) => `ja veel ${count} ${count === 1 ? 'grupp' : 'gruppi'}`,
+  noRecordsYet: 'Keegi pole veel jooksnud',
   done: 'Valmis',
   runsTitle: 'Minu jooksud',
   noRunsTitle: 'Veel ühtegi jooksu',

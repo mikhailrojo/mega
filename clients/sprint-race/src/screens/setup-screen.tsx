@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { ANIMALS, Avatar } from '../animals';
+import { ANIMALS, Avatar, getAnimal } from '../animals';
 import { GROUP_CLOSED, GROUP_NOT_FOUND, setGroup, setMember } from '../api';
-import { getGroupCode } from '../group-code';
 import type { Group } from '../api';
-import { FILL, INK, SECONDARY } from '../constants';
+import { ChevronIcon } from '../components/icons';
+import { BORDER, FILL, INK, SECONDARY } from '../constants';
+import { getGroupCode } from '../group-code';
 import { useStrings } from '../i18n/strings-context';
 import { PrimaryButton } from '../ui';
 
@@ -14,33 +15,29 @@ const GROUP_CODE_LENGTH = 4;
 const NON_DIGITS = /\D/g;
 
 type SetupScreenProps = {
-  initialName: string;
-  initialAnimalId: string;
+  name: string;
+  animalId: string;
   onBack: () => void;
-  onJoined: (group: Group, name: string, animalId: string, isCreated: boolean) => void;
+  onEditProfile: () => void;
+  onJoined: (group: Group, isCreated: boolean) => void;
   onJoinFailed: (reason: string) => void;
-  onNameChange: (name: string) => void;
 };
 
-export const SetupScreen = ({ initialName, initialAnimalId, onBack, onJoined, onJoinFailed, onNameChange }: SetupScreenProps) => {
+export const SetupScreen = ({ name, animalId, onBack, onEditProfile, onJoined, onJoinFailed }: SetupScreenProps) => {
   const { strings } = useStrings();
   const insets = useSafeAreaInsets();
-  const topInset = insets.top;
-  const bottomInset = insets.bottom;
-  const [name, setName] = useState(initialName);
-  const [animalId, setAnimalId] = useState(initialAnimalId);
-  const [code, setCode] = useState('');
+  const [digits, setDigits] = useState('');
   const [codeAnimalId, setCodeAnimalId] = useState<string | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [errorText, setErrorText] = useState('');
-  const trimmedName = name.trim();
+  const hasName = name.trim() !== '';
+  const canJoin = hasName && codeAnimalId !== null && digits.length === GROUP_CODE_LENGTH && !isBusy;
 
   const submit = async (getJoinedGroup: () => Promise<Group>, isCreated: boolean) => {
     setIsBusy(true);
     setErrorText('');
     try {
-      const group = await getJoinedGroup();
-      onJoined(group, trimmedName, animalId, isCreated);
+      onJoined(await getJoinedGroup(), isCreated);
     } catch (error: unknown) {
       const errorMessage = error instanceof Error ? error.message : '';
       const reason = errorMessage === GROUP_NOT_FOUND ? 'not_found' : errorMessage === GROUP_CLOSED ? 'closed' : 'network';
@@ -51,28 +48,39 @@ export const SetupScreen = ({ initialName, initialAnimalId, onBack, onJoined, on
     }
   };
 
+  const member = { name: name.trim(), animalId };
+
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
-      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingTop: topInset + 8, paddingBottom: bottomInset + 12 }]}>
+      <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.content, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }]}>
         <Pressable onPress={onBack} style={styles.backButton}><Text style={styles.body}>{strings.home}</Text></Pressable>
         <Text style={styles.largeTitle}>{strings.setupTitle}</Text>
-        <View style={{ gap: 8 }}>
-          <Text style={styles.caption}>{strings.yourName}</Text>
-          <TextInput value={name} onChangeText={(text) => { setName(text); onNameChange(text.trim()); }} placeholder={strings.namePlaceholder} maxLength={16} style={styles.input} autoCorrect={false} />
-        </View>
-        <View style={{ gap: 12 }}>
-          <Text style={styles.caption}>{strings.yourAnimal}</Text>
-          <View style={styles.animalGrid}>
-            {ANIMALS.map((animal) => (
-              <Pressable key={animal.id} onPress={() => setAnimalId(animal.id)} style={styles.animalOption}>
-                <View style={[styles.animalRing, animal.id === animalId && { borderColor: INK }]}><Avatar animal={animal} size={64} /></View>
-                <Text style={styles.animalName}>{strings.animalNames[animal.id]}</Text>
-              </Pressable>
-            ))}
+
+        <Pressable onPress={onEditProfile} style={styles.profileRow}>
+          <Avatar animal={getAnimal(animalId)} size={48} />
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.bodyStrong, !hasName && { color: SECONDARY }]}>{hasName ? name : strings.noNameYet}</Text>
+            <Text style={styles.caption}>{strings.profile}</Text>
           </View>
-        </View>
-        <View style={{ gap: 8 }}>
+          <ChevronIcon />
+        </Pressable>
+        {hasName ? null : <Text style={styles.hint}>{strings.needNameHint}</Text>}
+
+        <View style={{ gap: 10 }}>
           <Text style={styles.caption}>{strings.codeLabel}</Text>
+          <View style={styles.codeField}>
+            <View style={[styles.codeAnimalSlot, codeAnimalId === null && { borderWidth: 1.5, borderColor: BORDER, borderStyle: 'dashed' }]}>
+              {codeAnimalId ? <Avatar animal={getAnimal(codeAnimalId)} size={44} /> : <Text style={styles.caption}>?</Text>}
+            </View>
+            <TextInput
+              value={digits}
+              onChangeText={(text) => setDigits(text.replace(NON_DIGITS, '').slice(0, GROUP_CODE_LENGTH))}
+              placeholder="4821"
+              keyboardType="number-pad"
+              style={styles.digitsInput}
+            />
+          </View>
+          <Text style={styles.caption}>{strings.codeStartsWithAnimal}</Text>
           <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
             {ANIMALS.map((animal) => (
               <Pressable key={animal.id} onPress={() => setCodeAnimalId(animal.id)} accessibilityLabel={strings.animalNames[animal.id]} style={[styles.codeAnimal, animal.id === codeAnimalId && { borderColor: INK }]}>
@@ -80,23 +88,17 @@ export const SetupScreen = ({ initialName, initialAnimalId, onBack, onJoined, on
               </Pressable>
             ))}
           </View>
-          <TextInput
-            value={code}
-            onChangeText={(text) => setCode(text.replace(NON_DIGITS, '').slice(0, GROUP_CODE_LENGTH))}
-            placeholder="4821"
-            keyboardType="number-pad"
-            style={[styles.input, { letterSpacing: 4 }]}
-          />
         </View>
+
         {errorText ? <Text style={styles.error}>{errorText}</Text> : null}
-        <View style={{ gap: 4, marginTop: 8 }}>
+        <View style={{ gap: 4, marginTop: 4 }}>
           <PrimaryButton
             label={isBusy ? strings.joining : strings.join}
-            disabled={isBusy || trimmedName === '' || code.length !== GROUP_CODE_LENGTH || codeAnimalId === null}
-            onPress={() => void submit(() => setMember(getGroupCode(codeAnimalId ?? '', code), { name: trimmedName, animalId }), false)}
+            disabled={!canJoin}
+            onPress={() => void submit(() => setMember(getGroupCode(codeAnimalId ?? '', digits), member), false)}
           />
-          <Pressable disabled={isBusy || trimmedName === ''} onPress={() => void submit(() => setGroup({ name: trimmedName, animalId }), true)} style={styles.textButton}>
-            <Text style={[styles.body, trimmedName === '' && { color: '#8E8E93' }]}>{strings.createGroup}</Text>
+          <Pressable disabled={isBusy || !hasName} onPress={() => void submit(() => setGroup(member), true)} style={styles.textButton}>
+            <Text style={[styles.body, !hasName && { color: '#8E8E93' }]}>{strings.createGroup}</Text>
           </Pressable>
         </View>
       </ScrollView>
@@ -105,16 +107,17 @@ export const SetupScreen = ({ initialName, initialAnimalId, onBack, onJoined, on
 };
 
 const styles = StyleSheet.create({
-  content: { paddingHorizontal: 20, gap: 22 },
+  content: { paddingHorizontal: 20, gap: 20 },
   backButton: { height: 44, justifyContent: 'center', alignSelf: 'flex-start' },
   largeTitle: { fontSize: 34, fontWeight: '700', color: INK, letterSpacing: -0.5 },
   body: { fontSize: 17, color: INK },
+  bodyStrong: { fontSize: 17, fontWeight: '600', color: INK },
   caption: { fontSize: 13, color: SECONDARY },
-  input: { height: 50, borderRadius: 12, borderCurve: 'continuous', backgroundColor: FILL, paddingHorizontal: 16, fontSize: 17, color: INK },
-  animalGrid: { flexDirection: 'row', flexWrap: 'wrap', rowGap: 12 },
-  animalOption: { width: '33.33%', alignItems: 'center', gap: 6 },
-  animalRing: { width: 72, height: 72, borderRadius: 36, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
-  animalName: { fontSize: 13, color: INK },
+  hint: { fontSize: 15, color: SECONDARY, marginTop: -8 },
+  profileRow: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: FILL, borderRadius: 16, borderCurve: 'continuous', padding: 12 },
+  codeField: { flexDirection: 'row', alignItems: 'center', gap: 12, height: 64, borderRadius: 16, borderCurve: 'continuous', backgroundColor: FILL, paddingHorizontal: 10 },
+  codeAnimalSlot: { width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
+  digitsInput: { flex: 1, fontSize: 28, fontWeight: '600', letterSpacing: 8, color: INK, fontVariant: ['tabular-nums'] },
   codeAnimal: { width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center' },
   error: { fontSize: 15, color: '#C4281C' },
   textButton: { height: 48, alignItems: 'center', justifyContent: 'center' },

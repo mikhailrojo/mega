@@ -4,6 +4,7 @@ import { Linking, Pressable, Text, TextInput, View } from 'react-native';
 import * as Application from 'expo-application';
 import { getLocales } from 'expo-localization';
 
+import { Avatar, getAnimal } from '../animals';
 import { setFeedback } from '../api';
 import { CheckIcon, ChevronIcon } from '../components/icons';
 import { Sheet } from '../components/sheet';
@@ -32,16 +33,18 @@ const SettingsGroup = ({ title, children }: { title: string; children: ReactNode
 type SettingsSheetProps = {
   visible: boolean;
   name: string;
+  animalId: string;
   groupCount: number;
   onClose: () => void;
-  onNameChange: (name: string) => void;
+  onOpenProfile: () => void;
+  onDismiss: () => void;
   onLanguageChange: (language: Language) => void;
   onOpenGroups: () => void;
   onPrivacyOpened: () => void;
   onFeedbackSent: () => void;
 };
 
-export const SettingsSheet = ({ visible, name, groupCount, onClose, onNameChange, onLanguageChange, onOpenGroups, onPrivacyOpened, onFeedbackSent }: SettingsSheetProps) => {
+export const SettingsSheet = ({ visible, name, animalId, groupCount, onClose, onOpenProfile, onDismiss, onLanguageChange, onOpenGroups, onPrivacyOpened, onFeedbackSent }: SettingsSheetProps) => {
   const { strings, language } = useStrings();
   const [feedbackText, setFeedbackText] = useState('');
   const [feedbackState, setFeedbackState] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
@@ -60,12 +63,18 @@ export const SettingsSheet = ({ visible, name, groupCount, onClose, onNameChange
   };
 
   return (
-    <Sheet visible={visible} title={strings.settingsTitle} onClose={onClose} background={FILL}>
+    <Sheet visible={visible} title={strings.settingsTitle} onClose={onClose} onDismiss={onDismiss} background={FILL}>
       <View style={{ gap: 24 }}>
         <SettingsGroup title={strings.youSection}>
-          <SettingsRow isFirst>
-            <Text style={typography.body}>{strings.name}</Text>
-            <TextInput value={name} onChangeText={(text) => onNameChange(text.trim() === '' ? '' : text)} placeholder={strings.namePlaceholder} maxLength={16} style={{ flex: 1, textAlign: 'right', fontSize: 17, color: INK, marginLeft: 16 }} />
+          <SettingsRow isFirst onPress={onOpenProfile}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
+              <Avatar animal={getAnimal(animalId)} size={40} />
+              <View>
+                <Text style={typography.bodyStrong}>{name || strings.noNameYet}</Text>
+                <Text style={typography.caption}>{strings.profile}</Text>
+              </View>
+            </View>
+            <ChevronIcon />
           </SettingsRow>
         </SettingsGroup>
         <SettingsGroup title={strings.languageSection}>
