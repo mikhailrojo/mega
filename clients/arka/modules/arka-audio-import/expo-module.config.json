@@ -1,6 +1,9 @@
 {
-  "platforms": ["apple"],
+  "platforms": ["apple", "android"],
   "apple": {
     "modules": ["ArkaAudioImportModule"]
+  },
+  "android": {
+    "modules": ["expo.modules.arkaaudioimport.ArkaAudioImportModule"]
   }
 }

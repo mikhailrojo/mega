@@ -45,6 +45,7 @@ export type Strings = {
   alarmNotSupported: string;
   alarmNotAuthorized: string;
   alarmNotScheduled: string;
+  stopAlarm: string;
   settings: string;
   close: string;
   language: string;
@@ -111,6 +112,7 @@ const RU: Strings = {
   alarmNotSupported: 'Нужен iPhone с iOS 26 или новее',
   alarmNotAuthorized: 'Разреши будильники: Настройки → Приложения → Ärka',
   alarmNotScheduled: 'Не получилось поставить будильник',
+  stopAlarm: 'Выключить',
   settings: 'Настройки',
   close: 'Готово',
   language: 'Язык',
@@ -172,6 +174,7 @@ const ET: Strings = {
   alarmNotSupported: 'Vaja on iPhone’i iOS 26 või uuemaga',
   alarmNotAuthorized: 'Luba äratused: Seaded → Rakendused → Ärka',
   alarmNotScheduled: 'Äratust ei õnnestunud panna',
+  stopAlarm: 'Lülita välja',
   settings: 'Seaded',
   close: 'Valmis',
   language: 'Keel',
@@ -233,6 +236,7 @@ const EN: Strings = {
   alarmNotSupported: 'Needs an iPhone with iOS 26 or later',
   alarmNotAuthorized: 'Allow alarms: Settings → Apps → Ärka',
   alarmNotScheduled: 'Couldn’t set the alarm',
+  stopAlarm: 'Stop',
   settings: 'Settings',
   close: 'Done',
   language: 'Language',

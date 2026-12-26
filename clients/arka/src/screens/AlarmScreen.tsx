@@ -4,7 +4,6 @@ import { StatusBar } from 'expo-status-bar';
 import * as Haptics from 'expo-haptics';
 import { getDocumentAsync } from 'expo-document-picker';
 import { setAudioModeAsync, useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import AlarmKit, { useAlarms } from 'react-native-ios-alarmkit';
 import type { Alarm, Weekday } from 'react-native-ios-alarmkit';
 import { TimeDial } from '../components/TimeDial';
 import { SkyHero } from '../components/SkyHero';
@@ -18,6 +17,7 @@ import { TimeWheelSheet } from '../components/TimeWheelSheet';
 import { WidgetSync } from '../widgets/WidgetSync';
 import { useTracks } from '../use-tracks';
 import { setSoundAlarm } from '../alarms/alarm-scheduler';
+import { cancelAlarm, useAlarms } from '../alarms/alarm-engine';
 import { getAlarmErrorMessage } from '../alarms/alarm-errors';
 import { formatAlarmTime, getRoundedTime } from '../alarms/alarm-format';
 import type { AlarmTime } from '../alarms/alarm-format';
@@ -182,7 +182,7 @@ export const AlarmScreen = () => {
     setIsScheduling(true);
     setStatusMessage(null);
     try {
-      await setSoundAlarm({ time, weekdays, sound: selectedSound, deviceUuid });
+      await setSoundAlarm({ time, weekdays, sound: selectedSound, deviceUuid, stopLabel: strings.stopAlarm });
       setAlarmLabels(await getAlarmLabels());
       track(ANALYTICS_EVENTS.alarmScheduled, {
         hour: time.hour,
@@ -201,7 +201,7 @@ export const AlarmScreen = () => {
 
   const handleCancel = (alarm: Alarm) => {
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-    void AlarmKit.cancel(alarm.id);
+    void cancelAlarm(alarm.id);
   };
 
   return (

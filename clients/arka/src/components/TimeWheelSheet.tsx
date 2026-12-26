@@ -1,10 +1,7 @@
-import { useMemo } from 'react';
-import { Modal, Pressable, StyleSheet, Text } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { DatePicker, Host } from '@expo/ui/swift-ui';
-import { datePickerStyle, labelsHidden } from '@expo/ui/swift-ui/modifiers';
-import { getAlarmTimeDate } from '../alarms/alarm-format';
 import type { AlarmTime } from '../alarms/alarm-format';
+import { TimeWheel } from './TimeWheel';
 import { COLORS, FONTS } from '../constants';
 import { useStrings } from '../settings/SettingsProvider';
 
@@ -15,29 +12,19 @@ type TimeWheelSheetProps = {
   onClose: () => void;
 };
 
-const WHEEL_HEIGHT = 200;
 const CARD_GRADIENT: [string, string] = ['#1B1F4D', '#0E1238'];
 
 export const TimeWheelSheet = ({ isVisible, time, onChange, onClose }: TimeWheelSheetProps) => {
   const strings = useStrings();
-  const selection = useMemo(() => getAlarmTimeDate({ hour: time.hour, minute: time.minute }, new Date()), [time.hour, time.minute]);
   return (
     <Modal visible={isVisible} transparent animationType="fade" onRequestClose={onClose}>
       <Pressable style={styles.backdrop} onPress={onClose} accessibilityLabel={strings.close}>
-        <Pressable onPress={() => undefined}>
+        <View onStartShouldSetResponder={() => true}>
           <LinearGradient colors={CARD_GRADIENT} style={styles.card}>
             <Text style={styles.title} accessibilityRole="header">
               {strings.alarmTime}
             </Text>
-            <Host colorScheme="dark" alignment="center" style={styles.wheel}>
-              <DatePicker
-                title={strings.alarmTime}
-                selection={selection}
-                displayedComponents={['hourAndMinute']}
-                onDateChange={(date) => onChange({ hour: date.getHours(), minute: date.getMinutes() })}
-                modifiers={[datePickerStyle('wheel'), labelsHidden()]}
-              />
-            </Host>
+            <TimeWheel title={strings.alarmTime} time={time} onChange={onChange} />
             <Pressable
               accessibilityRole="button"
               onPress={onClose}
@@ -46,7 +33,7 @@ export const TimeWheelSheet = ({ isVisible, time, onChange, onClose }: TimeWheel
               <Text style={styles.doneLabel}>{strings.close}</Text>
             </Pressable>
           </LinearGradient>
-        </Pressable>
+        </View>
       </Pressable>
     </Modal>
   );
@@ -64,7 +51,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: { color: COLORS.warm, fontFamily: FONTS.heading, fontSize: 17 },
-  wheel: { height: WHEEL_HEIGHT, width: '100%' },
   doneButton: {
     alignSelf: 'stretch',
     minHeight: 52,

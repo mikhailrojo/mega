@@ -1,12 +1,16 @@
+import { Platform } from 'react-native';
 import { Directory, File, Paths } from 'expo-file-system';
 import { getApiUrl, getPlatformHeaders } from '../api/platform-api';
 import type { AlarmSound } from './alarm-sound';
 
 const LIBRARY_DIRECTORY_NAME = 'Library';
 const SOUNDS_DIRECTORY_NAME = 'Sounds';
+const IOS_PLATFORM = 'ios';
 
 export const getSoundsDirectory = (): Directory =>
-  new Directory(Paths.document.parentDirectory, LIBRARY_DIRECTORY_NAME, SOUNDS_DIRECTORY_NAME);
+  Platform.OS === IOS_PLATFORM
+    ? new Directory(Paths.document.parentDirectory, LIBRARY_DIRECTORY_NAME, SOUNDS_DIRECTORY_NAME)
+    : new Directory(Paths.document, SOUNDS_DIRECTORY_NAME);
 
 export const getSoundFile = (sound: AlarmSound): File => new File(getSoundsDirectory(), sound.fileName);
 

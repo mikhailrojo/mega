@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "162682744207",
+    "project_id": "aurora-tonight-104a7",
+    "storage_bucket": "aurora-tonight-104a7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:162682744207:android:67dfd34a4107752c38effa",
+        "android_client_info": {
+          "package_name": "com.firmandsteady.auroratonight"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBHt6l7H0qrEYVa8dVF2-g5dWixWgHnKYg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
