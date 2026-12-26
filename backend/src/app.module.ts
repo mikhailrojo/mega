@@ -11,8 +11,9 @@ import { EventsModule } from './events/events.module.js';
 import { DigestModule } from './digest/digest.module.js';
 import { PushModule } from './push/push.module.js';
 import { VirmalisedAlertsModule } from './apps/virmalised/alerts/virmalised-alerts.module.js';
+import { SprintRaceModule } from './apps/sprint-race/sprint-race.module.js';
 
-const MONGO_MODULES = process.env.MONGODB_URI ? [DatabaseModule, EventsModule, DigestModule, PushModule, VirmalisedAlertsModule] : [];
+const MONGO_MODULES = process.env.MONGODB_URI ? [DatabaseModule, EventsModule, DigestModule, PushModule, VirmalisedAlertsModule, SprintRaceModule] : [];
 
 @Module({
   imports: [AppConfigModule, HealthModule, AppsRegistryModule, FeedbackModule, ArkaModule, VoogridModule, VirmalisedModule, ...MONGO_MODULES],

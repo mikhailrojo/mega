@@ -1,4 +1,4 @@
-export type AppFeature = 'tracks' | 'snapshot' | 'forecast';
+export type AppFeature = 'tracks' | 'snapshot' | 'forecast' | 'groups';
 
 export type AppDefinition = {
   appId: string;

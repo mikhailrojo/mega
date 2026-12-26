@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "Кто быстрее",
+    "slug": "sprint-race",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "useCocoaPods": false,
+      "bundleIdentifier": "com.firmandsteady.sprintrace",
+      "appleTeamId": "29E4G28393",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Нужна геопозиция, чтобы измерить, как быстро ты бежишь. Данные не покидают телефон."
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "17.0"
+          }
+        }
+      ]
+    ]
+  }
+}

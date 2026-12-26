@@ -5,6 +5,7 @@ export const VOOGRID_APP_ID = 'voogrid';
 export const VIRMALISED_APP_ID = 'virmalised';
 export const SPEED_ALERT_APP_ID = 'speed-alert';
 export const ORDBOK_APP_ID = 'ordbok';
+export const SPRINT_RACE_APP_ID = 'sprint-race';
 
 export const APPS: Record<string, AppDefinition> = {
   [ARKA_APP_ID]: {
@@ -31,5 +32,10 @@ export const APPS: Record<string, AppDefinition> = {
     appId: ORDBOK_APP_ID,
     iosBundleId: 'com.misha.ordbok',
     features: [],
+  },
+  [SPRINT_RACE_APP_ID]: {
+    appId: SPRINT_RACE_APP_ID,
+    iosBundleId: 'com.firmandsteady.sprintrace',
+    features: ['groups'],
   },
 };
