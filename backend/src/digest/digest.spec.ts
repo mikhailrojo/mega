@@ -4,35 +4,48 @@ import { getDigestText } from './digest-format.js';
 import { getDigestWindow } from './digest-window.js';
 
 const EVENTS = [
-  { appId: 'voogrid', deviceUuid: 'a', type: 'app_open', country: 'EE' },
-  { appId: 'voogrid', deviceUuid: 'a', type: 'app_open', country: 'EE' },
-  { appId: 'voogrid', deviceUuid: 'a', type: 'tab_opened', country: 'EE' },
-  { appId: 'voogrid', deviceUuid: 'b', type: 'app_open', country: 'FI' },
-  { appId: 'voogrid', deviceUuid: 'b', type: 'country_changed', country: 'FI' },
-  { appId: 'arka', deviceUuid: 'c', type: 'app_open', country: null },
+  { appId: 'voogrid', deviceUuid: 'a', type: 'app_open', country: 'EE', platform: 'ios', appVersion: '1.0.0' },
+  { appId: 'voogrid', deviceUuid: 'a', type: 'app_open', country: 'EE', platform: 'ios', appVersion: '1.0.0' },
+  { appId: 'voogrid', deviceUuid: 'a', type: 'tab_opened', country: 'EE', platform: 'ios', appVersion: '1.0.0' },
+  { appId: 'voogrid', deviceUuid: 'b', type: 'app_open', country: 'FI', platform: 'android', appVersion: '1.0.1' },
+  { appId: 'voogrid', deviceUuid: 'b', type: 'country_changed', country: 'FI', platform: 'android', appVersion: '1.0.1' },
+  { appId: 'arka', deviceUuid: 'c', type: 'app_open', country: null, platform: null, appVersion: null },
 ];
 
 const NEW_DEVICES = [
-  { appId: 'voogrid', country: 'FI' },
-  { appId: 'arka', country: null },
+  { appId: 'voogrid', country: 'FI', platform: 'android' },
+  { appId: 'arka', country: null, platform: null },
 ];
 
 describe('getDigestStats', () => {
-  const [arka, voogrid] = getDigestStats(EVENTS, NEW_DEVICES);
+  const [voogrid, arka] = getDigestStats(EVENTS, NEW_DEVICES);
 
-  it('groups by app in a stable order', () => {
-    expect([arka?.appId, voogrid?.appId]).toEqual(['arka', 'voogrid']);
+  it('puts the app with more active devices first', () => {
+    expect([voogrid?.appId, arka?.appId]).toEqual(['voogrid', 'arka']);
   });
 
-  it('counts new and active devices with their countries', () => {
+  it('counts new and active devices with their countries and platforms', () => {
     expect(voogrid?.newDevices).toBe(1);
     expect(voogrid?.newDevicesByCountry).toEqual([{ value: 'FI', count: 1 }]);
+    expect(voogrid?.newDevicesByPlatform).toEqual([{ value: 'Android', count: 1 }]);
     expect(voogrid?.activeDevices).toBe(2);
     expect(voogrid?.activeDevicesByCountry).toEqual([
       { value: 'EE', count: 1 },
       { value: 'FI', count: 1 },
     ]);
+    expect(voogrid?.activeDevicesByPlatform).toEqual([
+      { value: 'Android', count: 1 },
+      { value: 'iOS', count: 1 },
+    ]);
     expect(arka?.activeDevicesByCountry).toEqual([{ value: '??', count: 1 }]);
+    expect(arka?.activeDevicesByPlatform).toEqual([{ value: '??', count: 1 }]);
+  });
+
+  it('counts app versions of active devices', () => {
+    expect(voogrid?.activeDevicesByAppVersion).toEqual([
+      { value: '1.0.0', count: 1 },
+      { value: '1.0.1', count: 1 },
+    ]);
   });
 
   it('counts opens separately from other events', () => {
@@ -44,16 +57,23 @@ describe('getDigestStats', () => {
   });
 
   it('includes apps that only got new devices', () => {
-    expect(getDigestStats([], [{ appId: 'speed-alert', country: 'EE' }]).at(0)?.newDevices).toBe(1);
+    expect(getDigestStats([], [{ appId: 'speed-alert', country: 'EE', platform: 'ios' }]).at(0)?.newDevices).toBe(1);
   });
 });
 
 describe('getDigestText', () => {
-  it('renders one block per app', () => {
+  it('renders totals and one block per app', () => {
     const text = getDigestText('Итог дня · 23 дек.', getDigestStats(EVENTS, NEW_DEVICES));
-    expect(text).toContain('Итог дня · 23 дек.');
+    expect(text).toContain('Итог дня · 23 дек.\nВсего: 3 активных, 2 новых');
     expect(text).toContain(
-      'voogrid\n  новые устройства: 1 (FI 1)\n  активные устройства: 2 (EE 1, FI 1)\n  открытия: 3\n  события: country_changed 1, tab_opened 1',
+      [
+        '▍VOOGRID',
+        'Активные: 2 · Android 1, iOS 1 · EE 1, FI 1',
+        'Новые: 1 · Android 1 · FI 1',
+        'Открытия: 3 · 1.5 на устройство',
+        'Версии: 1.0.0 1, 1.0.1 1',
+        'События: country_changed 1 · tab_opened 1',
+      ].join('\n'),
     );
   });
 

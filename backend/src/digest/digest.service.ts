@@ -68,8 +68,8 @@ export class DigestService {
   async getDigestText({ start, end, title }: DigestWindow): Promise<string> {
     const period = { $gte: start, $lt: end };
     const [events, newDevices] = await Promise.all([
-      this.eventModel.find({ created_at: period }, { appId: 1, deviceUuid: 1, type: 1, country: 1, _id: 0 }).lean<DigestEvent[]>(),
-      this.deviceModel.find({ firstSeenAt: period }, { appId: 1, country: 1, _id: 0 }).lean<DigestDevice[]>(),
+      this.eventModel.find({ created_at: period }, { appId: 1, deviceUuid: 1, type: 1, country: 1, platform: 1, appVersion: 1, _id: 0 }).lean<DigestEvent[]>(),
+      this.deviceModel.find({ firstSeenAt: period }, { appId: 1, country: 1, platform: 1, _id: 0 }).lean<DigestDevice[]>(),
     ]);
     return getDigestText(title, getDigestStats(events, newDevices));
   }

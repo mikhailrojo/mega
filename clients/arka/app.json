@@ -19,6 +19,7 @@
       }
     },
     "android": {
+      "package": "com.arkaalarm.app",
       "adaptiveIcon": {
         "backgroundColor": "#0E1238",
         "foregroundImage": "./assets/android-icon-foreground.png",

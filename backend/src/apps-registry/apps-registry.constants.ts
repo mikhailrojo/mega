@@ -10,7 +10,7 @@ export const SPRINT_RACE_APP_ID = 'sprint-race';
 export const APPS: Record<string, AppDefinition> = {
   [ARKA_APP_ID]: {
     appId: ARKA_APP_ID,
-    iosBundleId: 'com.arka.prototype',
+    iosBundleId: 'com.arkaalarm.app',
     features: ['tracks'],
   },
   [VOOGRID_APP_ID]: {

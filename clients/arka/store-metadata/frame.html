@@ -29,6 +29,13 @@
     box-shadow: 0 80px 180px rgba(4,6,20,.7), 0 0 0 3px rgba(255,255,255,.08);
   }
   .device img { display: block; width: 100%; border-radius: 116px; }
+  body.android, html.android { width: 1080px; height: 1920px; }
+  body.android .copy { top: 90px; left: 60px; right: 60px; }
+  body.android h1 { font-size: 72px; letter-spacing: -1px; }
+  body.android p { margin-top: 22px; font-size: 34px; }
+  body.android .device { top: 470px; width: 700px; padding: 12px; border-radius: 92px; }
+  body.android .device img { border-radius: 80px; }
+  body.android .sun { width: 900px; height: 900px; bottom: -300px; }
 </style>
 </head>
 <body>
@@ -43,6 +50,10 @@
     'scene-4': ['Rooster or', 'screaming goat?', 'Or wake up to your own voice.'],
   };
   const params = new URLSearchParams(location.search);
+  if (params.get('device') === 'android') {
+    document.documentElement.classList.add('android');
+    document.body.classList.add('android');
+  }
   const scene = params.get('scene');
   const [titleStart, titleEnd, subtitle] = CAPTIONS[scene];
   document.getElementById('title').append(titleStart, Object.assign(document.createElement('span'), { textContent: titleEnd }));

@@ -29,10 +29,14 @@ import { getIsSoundDownloaded, getSoundFile, setSoundDownloaded } from '../sound
 import { getOwnSounds, setOwnSoundImported, setOwnSoundRemoved, setOwnSoundRenamed } from '../sounds/own-sounds';
 import { getHiddenSoundIds, setSoundHidden } from '../sounds/hidden-sounds';
 import { useSettings, useStrings } from '../settings/SettingsProvider';
+import { ANALYTICS_EVENTS, track } from '../analytics/track';
 import { COLORS, FONTS, MINUTE_STEP } from '../constants';
 import type { Strings } from '../i18n/strings';
 
 const AUDIO_MIME_TYPE = 'audio/*';
+const OWN_SOUND_ANALYTICS_ID = 'own';
+
+type OwnSoundSource = 'record' | 'file';
 
 const getRecordingName = (strings: Strings, now: Date): string =>
   strings.recordingName(formatAlarmTime({ hour: now.getHours(), minute: now.getMinutes() }));
@@ -104,6 +108,7 @@ export const AlarmScreen = () => {
   };
 
   const handleRemoveSound = async (sound: AlarmSound) => {
+    track(ANALYTICS_EVENTS.soundRemoved, { soundId: sound.isOwn ? OWN_SOUND_ANALYTICS_ID : sound.soundId });
     if (sound.soundId === previewSoundId) {
       player.pause();
       setPreviewSoundId(null);
@@ -136,13 +141,14 @@ export const AlarmScreen = () => {
     );
   };
 
-  const setImportedSound = async (pickedAudio: { uri: string; name: string }) => {
+  const setImportedSound = async (pickedAudio: { uri: string; name: string }, source: OwnSoundSource) => {
     setIsImporting(true);
     setStatusMessage(null);
     try {
       const importedSounds = await setOwnSoundImported(pickedAudio, strings.ownSound);
       setOwnSounds(importedSounds);
       setSelectedSoundId(importedSounds.at(-1)?.soundId ?? null);
+      track(ANALYTICS_EVENTS.ownSoundAdded, { source });
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       return true;
     } catch {
@@ -158,12 +164,12 @@ export const AlarmScreen = () => {
     const pickerResult = await getDocumentAsync({ type: AUDIO_MIME_TYPE, copyToCacheDirectory: true });
     const pickedAsset = pickerResult.canceled ? undefined : pickerResult.assets.at(0);
     if (pickedAsset) {
-      await setImportedSound({ uri: pickedAsset.uri, name: pickedAsset.name });
+      await setImportedSound({ uri: pickedAsset.uri, name: pickedAsset.name }, 'file');
     }
   };
 
   const handleSaveRecording = async (recordingUri: string) => {
-    const isSaved = await setImportedSound({ uri: recordingUri, name: getRecordingName(strings, new Date()) });
+    const isSaved = await setImportedSound({ uri: recordingUri, name: getRecordingName(strings, new Date()) }, 'record');
     if (isSaved) {
       setIsRecordVisible(false);
     }
@@ -178,6 +184,11 @@ export const AlarmScreen = () => {
     try {
       await setSoundAlarm({ time, weekdays, sound: selectedSound, deviceUuid });
       setAlarmLabels(await getAlarmLabels());
+      track(ANALYTICS_EVENTS.alarmScheduled, {
+        hour: time.hour,
+        weekdaysCount: weekdays.length,
+        soundId: selectedSound.isOwn ? OWN_SOUND_ANALYTICS_ID : selectedSound.soundId,
+      });
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setStatusMessage(strings.scheduled(formatAlarmTime(time), selectedSound.title));
     } catch (scheduleError) {

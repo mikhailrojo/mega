@@ -3,6 +3,7 @@ import { ActivityIndicator, Modal, Pressable, ScrollView, StyleSheet, Text, Text
 import { nativeApplicationVersion } from 'expo-application';
 import * as Haptics from 'expo-haptics';
 import { setFeedback } from '../api/feedback';
+import { ANALYTICS_EVENTS, track } from '../analytics/track';
 import { LANGUAGE_NAMES } from '../i18n/strings';
 import { LANGUAGE_PREFERENCES } from '../settings/settings';
 import { useSettings, useStrings } from '../settings/SettingsProvider';
@@ -40,6 +41,7 @@ export const SettingsSheet = ({ isVisible, deviceUuid, onClose }: SettingsSheetP
       });
       setMessage('');
       setFeedbackState('sent');
+      track(ANALYTICS_EVENTS.feedbackSent);
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch {
       setFeedbackState('failed');

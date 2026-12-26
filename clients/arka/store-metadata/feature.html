@@ -1,0 +1,36 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Golos+Text:wght@400&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1024px; height: 500px; overflow: hidden; }
+  body { position: relative; background: linear-gradient(180deg, #070A1F 0%, #2E2563 55%, #B04F7E 85%, #FF8A3D 100%); font-family: 'Golos Text', sans-serif; color: #FFF8EC; }
+  .star { position: absolute; border-radius: 50%; background: #FFF8EC; }
+  .sun { position: absolute; left: 640px; bottom: 70px; width: 300px; height: 150px; border-radius: 300px 300px 0 0; background: #FFD27A; box-shadow: 0 0 120px 30px rgba(255,210,122,.45); }
+  .horizon { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; background: #0B0F2E; }
+  .line { position: absolute; height: 8px; border-radius: 4px; background: #FFD27A; }
+  .copy { position: absolute; left: 70px; top: 120px; }
+  h1 { font-family: 'Unbounded', sans-serif; font-weight: 800; font-size: 88px; letter-spacing: -2px; color: #FFD27A; }
+  p { margin-top: 14px; font-size: 32px; color: rgba(255,248,236,.85); }
+</style>
+</head>
+<body>
+  <div class="sun"></div>
+  <div class="horizon"></div>
+  <div class="line" style="left:650px;width:280px;bottom:44px;opacity:.6"></div>
+  <div class="line" style="left:720px;width:140px;bottom:22px;opacity:.35"></div>
+  <div class="copy"><h1>Ärka</h1><p>Wake up with the sunrise</p></div>
+<script>
+  const noise = (seed) => { const value = Math.sin(seed * 78.233) * 43758.5453; return value - Math.floor(value); };
+  Array.from({ length: 45 }, (_, index) => index).forEach((index) => {
+    const star = document.createElement('div');
+    const size = 2 + noise(index * 3 + 3) * 3;
+    Object.assign(star.style, { left: `${noise(index * 3 + 1) * 100}%`, top: `${noise(index * 3 + 2) * 55}%`, width: `${size}px`, height: `${size}px`, opacity: 0.35 + noise(index * 7) * 0.5 });
+    star.className = 'star';
+    document.body.prepend(star);
+  });
+</script>
+</body>
+</html>

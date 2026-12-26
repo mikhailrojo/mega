@@ -2,6 +2,7 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 import { useFonts, Unbounded_700Bold, Unbounded_800ExtraBold } from '@expo-google-fonts/unbounded';
 import { SettingsProvider } from './src/settings/SettingsProvider';
 import { AlarmScreen } from './src/screens/AlarmScreen';
+import { AppOpenTracker } from './src/analytics/AppOpenTracker';
 import { COLORS } from './src/constants';
 
 export default function App() {
@@ -15,6 +16,7 @@ export default function App() {
   }
   return (
     <SettingsProvider>
+      <AppOpenTracker />
       <AlarmScreen />
     </SettingsProvider>
   );
