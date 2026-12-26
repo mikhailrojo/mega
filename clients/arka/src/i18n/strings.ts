@@ -125,7 +125,7 @@ const RU: Strings = {
   feedbackFailed: 'Не получилось отправить. Попробуй ещё раз.',
   aboutMusic: 'Музыка',
   aboutMusicBody:
-    '«Петух» - Joseph Sardin, BigSoundBank. «Орущая коза» - shadeslayer99, Freesound. Обе записи в общественном достоянии (CC0).',
+    '«Орущая коза» - shadeslayer99, «Злодейский хохот» - timtube, «Бешеная утка» - dumnezilla, все с Freesound. Записи в общественном достоянии (CC0).',
   version: 'Версия',
   widgetEmptyTitle: 'Утро свободно',
   widgetEmptyHint: 'Поставь будильник в Ärka',
@@ -187,7 +187,7 @@ const ET: Strings = {
   feedbackFailed: 'Saatmine ebaõnnestus. Proovi uuesti.',
   aboutMusic: 'Muusika',
   aboutMusicBody:
-    '„Kukk” - Joseph Sardin, BigSoundBank. „Karjuv kits” - shadeslayer99, Freesound. Mõlemad salvestised on avalik omand (CC0).',
+    '„Karjuv kits” - shadeslayer99, „Kurjami naer” - timtube, „Hull part” - dumnezilla, kõik Freesoundist. Salvestised on avalik omand (CC0).',
   version: 'Versioon',
   widgetEmptyTitle: 'Hommik on vaba',
   widgetEmptyHint: 'Pane äratus Ärkas',
@@ -249,7 +249,7 @@ const EN: Strings = {
   feedbackFailed: 'Couldn’t send it. Please try again.',
   aboutMusic: 'Music',
   aboutMusicBody:
-    '“Rooster” by Joseph Sardin, BigSoundBank. “Screaming goat” by shadeslayer99, Freesound. Both recordings are in the public domain (CC0).',
+    '“Screaming goat” by shadeslayer99, “Evil laugh” by timtube and “Crazy duck” by dumnezilla, all from Freesound. The recordings are in the public domain (CC0).',
   version: 'Version',
   widgetEmptyTitle: 'Morning is free',
   widgetEmptyHint: 'Set an alarm in Ärka',
