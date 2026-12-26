@@ -36,6 +36,8 @@ export type Strings = {
   stopRecording: string;
   saveRecording: string;
   recordAgain: string;
+  listenRecording: string;
+  pauseRecording: string;
   recordingName: (time: string) => string;
   microphoneDenied: string;
   loadingSound: string;
@@ -103,6 +105,8 @@ const RU: Strings = {
   stopRecording: 'Стоп',
   saveRecording: 'Сохранить',
   recordAgain: 'Заново',
+  listenRecording: 'Прослушать',
+  pauseRecording: 'Пауза',
   recordingName: (time) => `Запись ${time}`,
   microphoneDenied: 'Нет доступа к микрофону: Настройки → Приложения → Ärka',
   loadingSound: 'Загружаю…',
@@ -165,6 +169,8 @@ const ET: Strings = {
   stopRecording: 'Stopp',
   saveRecording: 'Salvesta',
   recordAgain: 'Uuesti',
+  listenRecording: 'Kuula',
+  pauseRecording: 'Paus',
   recordingName: (time) => `Salvestus ${time}`,
   microphoneDenied: 'Mikrofonile pole ligipääsu: Seaded → Rakendused → Ärka',
   loadingSound: 'Laadin…',
@@ -227,6 +233,8 @@ const EN: Strings = {
   stopRecording: 'Stop',
   saveRecording: 'Save',
   recordAgain: 'Again',
+  listenRecording: 'Listen',
+  pauseRecording: 'Pause',
   recordingName: (time) => `Recording ${time}`,
   microphoneDenied: 'No microphone access: Settings → Apps → Ärka',
   loadingSound: 'Loading…',
