@@ -1,0 +1,27 @@
+{
+  "cli": {
+    "version": ">= 16.0.0",
+    "appVersionSource": "remote"
+  },
+  "build": {
+    "production": {
+      "distribution": "store",
+      "autoIncrement": true,
+      "ios": {
+        "image": "macos-tahoe-26.6-xcode-27.2"
+      }
+    }
+  },
+  "submit": {
+    "production": {
+      "ios": {
+        "appleId": "misha.stepanov@icloud.com",
+        "appleTeamId": "29E4G28393",
+        "ascAppId": "6852079207",
+        "ascApiKeyPath": "/Users/misha/.appstoreconnect/private_keys/AuthKey_XSJ965C4L5.p8",
+        "ascApiKeyIssuerId": "05442d0e-0a2f-4ab2-bb94-66ce6dcbc9aa",
+        "ascApiKeyId": "XSJ965C4L5"
+      }
+    }
+  }
+}

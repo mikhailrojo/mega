@@ -1,0 +1,61 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Golos+Text:wght@400;500&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1320px; height: 2868px; overflow: hidden; }
+  body {
+    position: relative;
+    background: linear-gradient(180deg, #070A1F 0%, #1E1A4F 38%, #7A3F86 72%, #FF8A3D 100%);
+    font-family: 'Golos Text', sans-serif;
+    color: #FFF8EC;
+  }
+  .star { position: absolute; border-radius: 50%; background: #FFF8EC; }
+  .sun {
+    position: absolute; left: 50%; bottom: -260px; width: 1100px; height: 1100px; transform: translateX(-50%);
+    border-radius: 50%; background: radial-gradient(closest-side, rgba(255,210,122,.55), transparent);
+  }
+  .copy { position: absolute; top: 150px; left: 90px; right: 90px; text-align: center; }
+  h1 { font-family: 'Unbounded', sans-serif; font-weight: 800; font-size: 104px; line-height: 1.08; letter-spacing: -2px; }
+  h1 span { display: block; color: #FFD27A; }
+  p { margin-top: 36px; font-size: 48px; color: rgba(255,248,236,.78); }
+  .device {
+    position: absolute; left: 50%; top: 760px; width: 1020px; transform: translateX(-50%);
+    padding: 18px; border-radius: 132px; background: #05071A;
+    box-shadow: 0 80px 180px rgba(4,6,20,.7), 0 0 0 3px rgba(255,255,255,.08);
+  }
+  .device img { display: block; width: 100%; border-radius: 116px; }
+</style>
+</head>
+<body>
+  <div class="sun"></div>
+  <div class="copy"><h1 id="title"></h1><p id="subtitle"></p></div>
+  <div class="device"><img id="screen" alt=""></div>
+<script>
+  const CAPTIONS = {
+    'scene-1': ['Slide the sun.', 'Set your alarm.', 'Drag the sun across the sky to pick a time.'],
+    'scene-2': ['A real sunrise,', 'where you live.', "The sky follows today's sunrise and sunset."],
+    'scene-3': ['Every minute', 'counts.', 'Tap the time for an exact wheel.'],
+    'scene-4': ['Rooster or', 'screaming goat?', 'Or wake up to your own voice.'],
+  };
+  const params = new URLSearchParams(location.search);
+  const scene = params.get('scene');
+  const [titleStart, titleEnd, subtitle] = CAPTIONS[scene];
+  document.getElementById('title').append(titleStart, Object.assign(document.createElement('span'), { textContent: titleEnd }));
+  document.getElementById('subtitle').textContent = subtitle;
+  document.getElementById('screen').src = `raw/iphone/en/${scene}.png`;
+  const noise = (seed) => { const value = Math.sin(seed * 78.233) * 43758.5453; return value - Math.floor(value); };
+  Array.from({ length: 60 }, (_, index) => index).forEach((index) => {
+    const star = document.createElement('div');
+    const size = 3 + noise(index * 3 + 3) * 4;
+    Object.assign(star.style, { left: `${noise(index * 3 + 1) * 100}%`, top: `${noise(index * 3 + 2) * 40}%`, width: `${size}px`, height: `${size}px`, opacity: 0.4 + noise(index * 7) * 0.5 });
+    document.body.prepend(star);
+    star.className = 'star';
+  });
+</script>
+</body>
+</html>

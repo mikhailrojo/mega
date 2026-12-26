@@ -2,19 +2,20 @@
   "expo": {
     "name": "Ärka",
     "slug": "arka",
-    "version": "0.1.0",
+    "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.arka.prototype",
+      "bundleIdentifier": "com.arkaalarm.app",
       "appleTeamId": "29E4G28393",
       "infoPlist": {
         "NSAlarmKitUsageDescription": "Ärka ставит будильники, которые звонят выбранной мелодией даже в беззвучном режиме.",
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
-        }
+        },
+        "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
@@ -24,7 +25,13 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"
+      ]
     },
     "plugins": [
       [
@@ -48,6 +55,7 @@
       [
         "expo-widgets",
         {
+          "groupIdentifier": "group.com.arkaalarm.app",
           "widgets": [
             {
               "name": "ArkaWidget",
@@ -68,6 +76,38 @@
           ]
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "ExpoWidgetsTarget",
+                  "bundleIdentifier": "com.arkaalarm.app.ExpoWidgetsTarget",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.com.arkaalarm.app"
+                    ]
+                  }
+                },
+                {
+                  "targetName": "ExpoWidgetsTarget",
+                  "bundleIdentifier": "com.arkaalarm.app.ExpoWidgetsTarget",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.com.arkaalarm.app"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "projectId": "6e40f2a4-df08-41c4-899a-6454e21c4a14"
+      }
+    },
+    "owner": "mikkirojo"
   }
 }

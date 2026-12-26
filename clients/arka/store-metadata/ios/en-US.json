@@ -1,0 +1,7 @@
+{
+  "name": "Ärka Alarm",
+  "subtitle": "Wake up with the sunrise",
+  "promotionalText": "Set your alarm by sliding the sun across the sky. Wake up to a rooster, a screaming goat or your own voice - it rings even in silent mode.",
+  "keywords": "alarm,alarm clock,sunrise,wake up,morning,rooster,funny,goat,voice,sleep,widget,clock,sun",
+  "description": "Ärka is an alarm clock you set by moving the sun.\n\n- Slide the sun: drag it across the sky to pick a time. Midnight at the edges, noon in the middle. Need an exact minute? Tap the time for a wheel.\n- A real sunrise: the sky follows today's sunrise and sunset where you live. In a northern winter, 7:30 is still a starry night.\n- Funny sounds: wake up to a rooster or a screaming goat.\n- Your own voice: record a sound or import one from Files and wake up to it. Rename or remove sounds any time.\n- Rings for real: built on Apple's AlarmKit, so alarms ring even in silent mode and when the app is closed.\n- Widgets: your next alarm on the Home Screen and Lock Screen, over the sky.\n\nAvailable in English, Estonian and Russian. No account, no ads."
+}
