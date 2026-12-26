@@ -12,7 +12,7 @@ export type AlarmSound = {
 
 const FILE_EXTENSION_PATTERN = /\.[^.]+$/;
 const SEPARATOR_PATTERN = /[_-]+/g;
-const MAX_TITLE_LENGTH = 40;
+export const MAX_TITLE_LENGTH = 40;
 
 export const getCatalogSounds = (tracks: Track[], language: Language): AlarmSound[] =>
   tracks.map((track) => ({
@@ -27,4 +27,9 @@ export const getCatalogSounds = (tracks: Track[], language: Language): AlarmSoun
 export const getOwnSoundTitle = (fileName: string, fallbackTitle: string): string => {
   const title = fileName.replace(FILE_EXTENSION_PATTERN, '').replace(SEPARATOR_PATTERN, ' ').trim();
   return title === '' ? fallbackTitle : title.slice(0, MAX_TITLE_LENGTH);
+};
+
+export const getRenamedTitle = (input: string): string | null => {
+  const title = input.trim().slice(0, MAX_TITLE_LENGTH);
+  return title === '' ? null : title;
 };

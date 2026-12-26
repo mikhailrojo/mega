@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getCatalogSounds, getOwnSoundTitle } from './alarm-sound';
+import { getCatalogSounds, getOwnSoundTitle, getRenamedTitle } from './alarm-sound';
 import type { Track } from '../api/track';
 
 const TRACK: Track = {
@@ -27,5 +27,16 @@ describe('getOwnSoundTitle', () => {
   it('turns a file name into a readable title', () => {
     expect(getOwnSoundTitle('my_morning-song.mp3', 'Own')).toBe('my morning song');
     expect(getOwnSoundTitle('.m4a', 'Own')).toBe('Own');
+  });
+});
+
+describe('getRenamedTitle', () => {
+  it('trims the title and rejects an empty one', () => {
+    expect(getRenamedTitle('  Morning goat  ')).toBe('Morning goat');
+    expect(getRenamedTitle('   ')).toBeNull();
+  });
+
+  it('cuts a long title to 40 characters', () => {
+    expect(getRenamedTitle('a'.repeat(50))).toHaveLength(40);
   });
 });
