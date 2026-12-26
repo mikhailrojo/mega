@@ -1,6 +1,7 @@
 import { BadRequestException, Body, Controller, Delete, Get, Headers, HttpCode, HttpStatus, Param, Post, Put, UseGuards } from '@nestjs/common';
 import { SprintRaceService } from './sprint-race.service.js';
 import { getMemberResult } from './sprint-race.validation.js';
+import { SprintRaceErrorCode } from './constants/error-codes.js';
 import type { GroupOutput, MemberEntry, MemberInput } from './domain/sprint-race.js';
 import { AppIdGuard } from '../../common/guards/app-id.guard.js';
 import { AppScope } from '../../common/guards/app-scope.decorator.js';
@@ -9,6 +10,10 @@ import { SPRINT_RACE_APP_ID } from '../../apps-registry/apps-registry.constants.
 
 type LeaveOutput = {
   left: boolean;
+};
+
+type ClosedInput = {
+  isClosed?: unknown;
 };
 
 const getMemberEntry = (input: MemberInput | undefined): MemberEntry => {
@@ -38,6 +43,14 @@ export class SprintRaceController {
   @Put(':code/members/me')
   setMember(@Param('code') code: string, @Body() input: MemberInput, @Headers(DEVICE_UUID_HEADER) deviceUuid: string): Promise<GroupOutput> {
     return this.sprintRaceService.setMember(code, deviceUuid, getMemberEntry(input));
+  }
+
+  @Put(':code/closed')
+  setGroupClosed(@Param('code') code: string, @Body() input: ClosedInput | undefined, @Headers(DEVICE_UUID_HEADER) deviceUuid: string): Promise<GroupOutput> {
+    if (typeof input?.isClosed !== 'boolean') {
+      throw new BadRequestException(SprintRaceErrorCode.GROUP_CLOSED_INVALID);
+    }
+    return this.sprintRaceService.setGroupClosed(code, deviceUuid, input.isClosed);
   }
 
   @Delete(':code/members/me')

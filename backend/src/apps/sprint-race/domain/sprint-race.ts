@@ -32,7 +32,15 @@ export type MemberOutput = {
   isMe: boolean;
 };
 
+export type StoredGroup = {
+  code: string;
+  ownerDeviceUuid: string;
+  isClosed: boolean;
+};
+
 export type GroupOutput = {
   code: string;
+  isClosed: boolean;
+  isOwner: boolean;
   members: MemberOutput[];
 };

@@ -1,11 +1,18 @@
-import { GROUP_CODE_DIGITS, GROUP_CODE_LENGTH } from './constants/sprint-race.constants.js';
-import type { GroupOutput, StoredMember } from './domain/sprint-race.js';
+import { GROUP_CODE_DIGITS, GROUP_CODE_LENGTH, MEMBER_ANIMAL_IDS } from './constants/sprint-race.constants.js';
+import type { GroupOutput, StoredGroup, StoredMember } from './domain/sprint-race.js';
 
-export const getRandomGroupCode = (getRandom: () => number = Math.random): string =>
-  Array.from({ length: GROUP_CODE_LENGTH }, () => GROUP_CODE_DIGITS.charAt(Math.floor(getRandom() * GROUP_CODE_DIGITS.length))).join('');
+const getRandomItem = <Item>(items: Item[], getRandom: () => number): Item | undefined => items.at(Math.floor(getRandom() * items.length));
 
-export const getGroupOutput = (code: string, members: StoredMember[], deviceUuid: string, now: Date): GroupOutput => ({
-  code,
+export const getRandomGroupCode = (getRandom: () => number = Math.random): string => {
+  const animalId = getRandomItem(MEMBER_ANIMAL_IDS, getRandom) ?? MEMBER_ANIMAL_IDS.join('');
+  const digits = Array.from({ length: GROUP_CODE_LENGTH }, () => getRandomItem([...GROUP_CODE_DIGITS], getRandom)).join('');
+  return `${animalId}-${digits}`;
+};
+
+export const getGroupOutput = (group: StoredGroup, members: StoredMember[], deviceUuid: string, now: Date): GroupOutput => ({
+  code: group.code,
+  isClosed: group.isClosed === true,
+  isOwner: group.ownerDeviceUuid === deviceUuid,
   members: members
     .map((member) => ({
       name: member.name,

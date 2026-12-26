@@ -12,7 +12,8 @@
       "bundleIdentifier": "com.firmandsteady.sprintrace",
       "appleTeamId": "29E4G28393",
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "CFBundleAllowMixedLocalizations": true
       }
     },
     "plugins": [
@@ -30,6 +31,27 @@
           }
         }
       ]
-    ]
+    ],
+    "locales": {
+      "en": "./locales/en.json",
+      "ru": "./locales/ru.json",
+      "et": "./locales/et.json"
+    },
+    "android": {
+      "package": "com.firmandsteady.sprintrace",
+      "adaptiveIcon": {
+        "backgroundColor": "#F6EFE6",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION"
+      ],
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO"
+      ]
+    }
   }
 }

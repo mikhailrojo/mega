@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Who's Faster",
+    "NSLocationWhenInUseUsageDescription": "Location is used to measure how fast you run. It never leaves your phone."
+  }
+}

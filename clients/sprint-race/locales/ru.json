@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Кто быстрее",
+    "NSLocationWhenInUseUsageDescription": "Нужна геопозиция, чтобы измерить, как быстро ты бежишь. Она не покидает телефон."
+  }
+}

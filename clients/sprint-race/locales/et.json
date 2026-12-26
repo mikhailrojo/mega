@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Kes on kiirem",
+    "NSLocationWhenInUseUsageDescription": "Asukohta kasutatakse, et mõõta, kui kiiresti sa jooksed. See ei lahku telefonist."
+  }
+}

@@ -5,24 +5,18 @@ export const FILL = '#F2F2F7';
 export const SEPARATOR = '#E5E5EA';
 export const BORDER = '#D1D1D6';
 export const GHOST = '#C7C7CC';
+export const ACCENT = '#E8553B';
+export const LIVE = '#34C759';
+export const LIVE_TEXT = '#248A3D';
+export const DANGER = '#C4281C';
 
 export const CHART_MAX_SPEED = 30;
 export const METERS_PER_SECOND_TO_KMH = 3.6;
-export const RUNS_LIMIT = 30;
+export const RUNS_LIMIT = 50;
+export const CHART_WIDTH = 350;
+export const RIDER_SIZE = 40;
 
-export const COUNTDOWN_STEPS = ['3', '2', '1', 'Марш!'];
+export const COUNTDOWN_STEPS = ['3', '2', '1'];
 export const COUNTDOWN_MS = 800;
 
-export const MILESTONES = [
-  { speed: 8, name: 'пингвина' },
-  { speed: 13, name: 'мыши' },
-  { speed: 14, name: 'курицы' },
-  { speed: 20, name: 'белки' },
-  { speed: 25, name: 'слона' },
-  { speed: 30, name: 'жирафа' },
-];
-
-export const CHART_GUIDES = [
-  { speed: 20, label: 'белка 20' },
-  { speed: 25, label: 'слон 25' },
-];
+export const PRIVACY_POLICY_URL = 'https://sprint-race.netlify.app/privacy';

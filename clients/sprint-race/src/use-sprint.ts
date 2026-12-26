@@ -5,6 +5,8 @@ import * as Location from 'expo-location';
 import { COUNTDOWN_MS, COUNTDOWN_STEPS, METERS_PER_SECOND_TO_KMH } from './constants';
 import type { Run } from './storage';
 
+const COUNTDOWN_STEP_COUNT = COUNTDOWN_STEPS.length + 1;
+
 export type SprintPhase = 'idle' | 'countdown' | 'running' | 'denied';
 
 type LivePoint = { latitude: number; longitude: number; timestamp: number };
@@ -136,14 +138,14 @@ export const useSprint = (onFinish: (run: Run) => void) => {
     const startedAt = Date.now();
     const countdownTimer = setInterval(() => {
       const index = Math.floor((Date.now() - startedAt) / COUNTDOWN_MS);
-      if (index >= COUNTDOWN_STEPS.length) {
+      if (index >= COUNTDOWN_STEP_COUNT) {
         clearInterval(countdownTimer);
         beginRun();
         return;
       }
       setCountdownIndex((previousIndex) => {
         if (previousIndex !== index) {
-          void Haptics.impactAsync(index === COUNTDOWN_STEPS.length - 1 ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Medium);
+          void Haptics.impactAsync(index === COUNTDOWN_STEP_COUNT - 1 ? Haptics.ImpactFeedbackStyle.Heavy : Haptics.ImpactFeedbackStyle.Medium);
         }
         return index;
       });

@@ -1,6 +1,8 @@
-import { CHART_GUIDES, CHART_MAX_SPEED } from './constants';
+import { CHART_MAX_SPEED } from './constants';
 
-export type ChartGuide = { label: string; y: number };
+export type ChartGuideInput = { label: string; speed: number; color?: string };
+
+export type ChartGuide = { label: string; y: number; color?: string };
 
 export type Chart = {
   line: string;
@@ -12,7 +14,7 @@ export type Chart = {
   guides: ChartGuide[];
 };
 
-type ChartBox = { width: number; height: number; top: number; totalPoints: number };
+type ChartBox = { width: number; height: number; top: number; totalPoints: number; guides?: ChartGuideInput[] };
 
 export const getSpeedY = (speed: number, height: number, top: number): number =>
   top + (height - top) * (1 - Math.min(speed / CHART_MAX_SPEED, 1));
@@ -31,6 +33,6 @@ export const getChart = (samples: number[], box: ChartBox): Chart => {
     peakY: peakPoint.y,
     lastX: lastPoint.x,
     lastY: lastPoint.y,
-    guides: CHART_GUIDES.map((guide) => ({ label: guide.label, y: getSpeedY(guide.speed, box.height, box.top) })),
+    guides: (box.guides ?? []).map((guide) => ({ label: guide.label, y: getSpeedY(guide.speed, box.height, box.top), color: guide.color })),
   };
 };

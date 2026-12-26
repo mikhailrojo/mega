@@ -7,6 +7,9 @@ export class SprintGroup {
 
   @Prop({ required: true })
   ownerDeviceUuid!: string;
+
+  @Prop({ required: true, default: false })
+  isClosed!: boolean;
 }
 
 export const SprintGroupSchema = SchemaFactory.createForClass(SprintGroup);
