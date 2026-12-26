@@ -13,6 +13,7 @@ export const FI: Strings = {
   stepHold: 'Paina kotinäyttöä pitkään',
   stepEdit: 'Muokkaa ja Lisää widget',
   stepPick: (appName) => `Valitse ${appName}`,
+  androidWidgetSteps: (appName) => `Paina kotinäytön tyhjää kohtaa pitkään, napauta Widgetit ja valitse ${appName}.`,
   showMeHow: 'Näytä miten',
   gotIt: 'Selvä',
   later: 'Myöhemmin',

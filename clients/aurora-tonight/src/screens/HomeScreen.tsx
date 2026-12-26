@@ -10,7 +10,7 @@ import { getVerdict } from '../forecast/verdict';
 import { useI18n } from '../i18n/i18n-context';
 import { SettingsSheet } from './settings/SettingsSheet';
 import { WidgetsSheet } from './WidgetsSheet';
-import AuroraWidget from '../widgets/AuroraWidget';
+import { setWidgetSnapshots } from '../widgets/widget-snapshots';
 import { getWidgetProps } from '../widgets/widget-props';
 import { getIsNotificationPermissionGranted } from '../notifications/notifications';
 import { COLORS, FONTS, SPACING } from '../constants/theme';
@@ -62,7 +62,7 @@ export const HomeScreen = ({ onShowIntro }: HomeScreenProps) => {
 
   useEffect(() => {
     if (widgetProps) {
-      AuroraWidget.updateSnapshot(widgetProps);
+      setWidgetSnapshots(widgetProps);
     }
   }, [widgetProps]);
 

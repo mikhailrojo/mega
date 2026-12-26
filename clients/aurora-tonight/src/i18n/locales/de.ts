@@ -13,6 +13,7 @@ export const DE: Strings = {
   stepHold: 'Home-Bildschirm gedrückt halten',
   stepEdit: 'Bearbeiten, dann Widget hinzufügen',
   stepPick: (appName) => `${appName} wählen`,
+  androidWidgetSteps: (appName) => `Halte eine freie Stelle auf dem Startbildschirm gedrückt, tippe auf Widgets und wähle ${appName}.`,
   showMeHow: 'Zeig mir wie',
   gotIt: 'Verstanden',
   later: 'Später',

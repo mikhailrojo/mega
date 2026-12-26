@@ -18,6 +18,7 @@ export const RU: Strings = {
   stepHold: 'Удерживай экран «Домой»',
   stepEdit: '«Изменить» → «Добавить виджет»',
   stepPick: (appName) => `Выбери ${appName}`,
+  androidWidgetSteps: (appName) => `Удерживай палец на пустом месте рабочего стола, нажми «Виджеты» и выбери ${appName}.`,
   showMeHow: 'Как добавить',
   gotIt: 'Понятно',
   later: 'Позже',

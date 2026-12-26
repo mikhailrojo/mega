@@ -13,6 +13,7 @@ export const NB: Strings = {
   stepHold: 'Hold inne på hjemskjermen',
   stepEdit: 'Rediger og Legg til widget',
   stepPick: (appName) => `Velg ${appName}`,
+  androidWidgetSteps: (appName) => `Hold inne på et tomt sted på hjemskjermen, trykk på Moduler og velg ${appName}.`,
   showMeHow: 'Vis meg hvordan',
   gotIt: 'Skjønner',
   later: 'Senere',

@@ -10,7 +10,7 @@ const DETAIL_SEPARATOR = ', ';
 
 const getPlaceResult = async ({ latitude, longitude }: Location.LocationGeocodedLocation): Promise<PlaceResult | undefined> => {
   const address = (await Location.reverseGeocodeAsync({ latitude, longitude })).at(0);
-  const name = address?.city ?? address?.name ?? address?.region;
+  const name = address?.city ?? address?.subregion ?? address?.district ?? address?.region;
   if (!name) {
     return undefined;
   }

@@ -33,6 +33,9 @@ export type AuroraWidgetProps = {
   auroraOpacity: number;
   rayHeights: number[];
   nights: AuroraWidgetNight[];
+  sceneImage: string;
+  smallSceneImage: string;
+  moonImage: string;
 };
 
 const AuroraWidget = (props: AuroraWidgetProps, environment: WidgetEnvironment) => {
@@ -172,4 +175,7 @@ export default createWidget<AuroraWidgetProps>('AuroraWidget', AuroraWidget, {
   auroraOpacity: 0.18,
   rayHeights: [],
   nights: [],
+  sceneImage: '',
+  smallSceneImage: '',
+  moonImage: '',
 });

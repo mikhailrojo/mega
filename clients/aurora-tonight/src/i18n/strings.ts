@@ -11,6 +11,7 @@ export type Strings = {
   stepHold: string;
   stepEdit: string;
   stepPick: (appName: string) => string;
+  androidWidgetSteps: (appName: string) => string;
   showMeHow: string;
   gotIt: string;
   later: string;

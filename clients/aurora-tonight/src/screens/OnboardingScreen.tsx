@@ -11,6 +11,7 @@ import { COLORS, FONTS, SPACING } from '../constants/theme';
 import { getVerdict } from '../forecast/verdict';
 import { getWidgetProps } from '../widgets/widget-props';
 import { APP_NAME, ONBOARDING_STEPS_COUNT, SAMPLE_NIGHTS, SAMPLE_PLACE_NAME, SAMPLE_PUSH_TIME } from '../constants/onboarding';
+import { IS_IOS_WIDGET_GUIDE } from '../constants/platform';
 import { requestLocationPermission } from '../location/user-location';
 import { requestNotificationPermission } from '../notifications/notifications';
 import { useI18n } from '../i18n/i18n-context';
@@ -105,6 +106,19 @@ export const OnboardingScreen = ({ onDone }: OnboardingScreenProps) => {
       />
     );
   }
+  const widgetPreview = <WidgetScenePreview widget={sampleWidget} size="medium" width={windowWidth - SPACING.screenHorizontal * 2} />;
+  if (!IS_IOS_WIDGET_GUIDE) {
+    return (
+      <StepLayout
+        stepIndex={2}
+        visual={<View style={styles.previewStack}>{widgetPreview}</View>}
+        title={strings.widgetTitle}
+        body={strings.androidWidgetSteps(APP_NAME)}
+        primaryLabel={strings.gotIt}
+        onPrimary={onDone}
+      />
+    );
+  }
   return (
     <StepLayout
       stepIndex={2}
@@ -113,7 +127,7 @@ export const OnboardingScreen = ({ onDone }: OnboardingScreenProps) => {
           {isWidgetHelpShown ? (
             <WidgetSteps holdLabel={strings.stepHold} editLabel={strings.stepEdit} pickLabel={strings.stepPick(APP_NAME)} />
           ) : (
-            <WidgetScenePreview widget={sampleWidget} size="medium" width={windowWidth - SPACING.screenHorizontal * 2} />
+            widgetPreview
           )}
         </View>
       }

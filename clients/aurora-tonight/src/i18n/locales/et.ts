@@ -13,6 +13,7 @@ export const ET: Strings = {
   stepHold: 'Hoia avakuval sõrme',
   stepEdit: 'Vali Muuda ja Lisa vidin',
   stepPick: (appName) => `Vali ${appName}`,
+  androidWidgetSteps: (appName) => `Hoia sõrme avakuva tühjal kohal, puuduta „Vidinad“ ja vali ${appName}.`,
   showMeHow: 'Näita, kuidas',
   gotIt: 'Selge',
   later: 'Hiljem',

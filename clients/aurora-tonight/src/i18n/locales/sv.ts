@@ -13,6 +13,7 @@ export const SV: Strings = {
   stepHold: 'Håll in på hemskärmen',
   stepEdit: 'Ändra och Lägg till widget',
   stepPick: (appName) => `Välj ${appName}`,
+  androidWidgetSteps: (appName) => `Håll in på en tom plats på hemskärmen, tryck på Widgetar och välj ${appName}.`,
   showMeHow: 'Visa hur',
   gotIt: 'Uppfattat',
   later: 'Senare',

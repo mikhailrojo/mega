@@ -75,9 +75,30 @@
                 ],
                 "contentMarginsDisabled": true,
                 "initialLayout": "./src/widgets/AuroraWidget.tsx"
+              },
+              "android": {
+                "targetCellWidth": 4,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/AuroraWidget.android.tsx"
+              }
+            },
+            {
+              "name": "AuroraWidgetSmall",
+              "displayName": "Aurora Tonight",
+              "description": "Tonight's chance at a glance.",
+              "ios": null,
+              "android": {
+                "minWidth": 110,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "resizeMode": "both",
+                "initialLayout": "./src/widgets/AuroraWidgetSmall.android.tsx"
               }
             }
-          ]
+          ],
+          "enableAndroid": true
         }
       ]
     ],

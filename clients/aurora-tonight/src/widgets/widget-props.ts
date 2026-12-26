@@ -1,9 +1,10 @@
 import type { ForecastNight } from '../api/forecast';
-import type { Verdict } from '../forecast/verdict';
+import { getChanceLevel, type Verdict } from '../forecast/verdict';
 import { formatChance, formatWeekday } from '../forecast/format';
 import { getDotColor, getDotSize } from '../forecast/dots';
 import type { AuroraWidgetProps } from './AuroraWidget';
 import { getAuroraOpacity, getMoonShadowShift, getRayHeights } from './widget-scene';
+import { getWidgetImages } from './widget-images';
 
 type WidgetPropsInput = {
   nights: ForecastNight[];
@@ -33,5 +34,6 @@ export const getWidgetProps = ({ nights, verdict, placeName, locale }: WidgetPro
       dotSize: getDotSize(night.chance),
       dotColor: getDotColor(night.chance),
     })),
+    ...getWidgetImages(getChanceLevel(peakNight?.chance ?? 0), moonPhase),
   };
 };

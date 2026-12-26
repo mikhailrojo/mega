@@ -1,11 +1,13 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Constants from 'expo-constants';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { getLocales } from 'expo-localization';
 import { ScreenHeader } from '../../components/ScreenHeader';
 import { Check, ListRow, ListSection, Toggle } from '../../components/ListRow';
 import { PrimaryButton } from '../../components/Buttons';
 import { COLORS, FONTS, SPACING } from '../../constants/theme';
+import { SHEET_SAFE_AREA_EDGES } from '../../constants/platform';
 import { useI18n } from '../../i18n/i18n-context';
 import { LANGUAGES } from '../../i18n/languages';
 import { getIsNotificationPermissionGranted, setNotificationsEnabled } from '../../notifications/notifications';
@@ -249,14 +251,14 @@ export const SettingsSheet = ({ isVisible, placeName, onClose, onPreferencesChan
   const goBack = () => setRoute('settings');
   return (
     <Modal visible={isVisible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>
-      <View style={styles.sheet}>
+      <SafeAreaView style={styles.sheet} edges={SHEET_SAFE_AREA_EDGES}>
         {route === 'settings' && (
           <SettingsRoot isVisible={isVisible} placeName={placeName} onNavigate={setRoute} onClose={close} onPreferencesChange={onPreferencesChange} />
         )}
         {route === 'language' && <LanguagePicker onBack={goBack} />}
         {route === 'feedback' && <FeedbackForm onBack={goBack} />}
         {route === 'location' && <LocationPicker onBack={goBack} onPreferencesChange={onPreferencesChange} />}
-      </View>
+      </SafeAreaView>
     </Modal>
   );
 };

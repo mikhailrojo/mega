@@ -13,6 +13,7 @@ export const EN: Strings = {
   stepHold: 'Hold the home screen',
   stepEdit: 'Tap Edit, then Add Widget',
   stepPick: (appName) => `Pick ${appName}`,
+  androidWidgetSteps: (appName) => `Touch and hold an empty spot on the home screen, tap Widgets and pick ${appName}.`,
   showMeHow: 'Show me how',
   gotIt: 'Got it',
   later: 'Later',
