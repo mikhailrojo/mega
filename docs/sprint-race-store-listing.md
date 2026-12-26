@@ -6,7 +6,7 @@
 - Сайт (Marketing URL): https://sprint-race.netlify.app
 
 Общее:
-- Bundle ID / package: com.firmandsteady.sprintrace (в нашем аккаунте App Store Connect свободен, проверено 26.12.2026). SKU: com.firmandsteady.sprintrace
+- Bundle ID / package: com.firmandsteady.sprintrace, SKU: com.firmandsteady.sprintrace, Apple ID: 6852401177
 - appId на бэкенде: sprint-race
 - Категория: Health & Fitness (вторая - Sports). В Kids Category не ставим, см. "Решения" ниже
 - Цена: бесплатно, все страны кроме China mainland
@@ -21,7 +21,7 @@
    - Предлагаю: возраст 4+, аудитория в Google Play 13+, без Kids Category. В метаданных не писать «для детей» (Apple 2.3.8 запрещает это вне Kids Category).
    - Риск: ревьюер решит, что приложение детское. Решение за тобой.
 2. **Имена в группах видят другие.** Это пользовательский контент (Apple 1.2): нужен способ убрать неприятного участника. Сейчас можно только выйти из группы. Если ревью придерётся, добавим создателю группы кнопку «Удалить участника».
-3. **Демо-группа для ревьюера.** Перед отправкой создать группу с 3-4 участниками и вписать код в Notes, чтобы ревьюер увидел таблицу, не собирая друзей.
+3. **Демо-группа для ревьюера** создана: Панда 6477 (Mia, Leo, Ava, Max), код уже в Notes.
 
 ## App Privacy (Apple) - отвечать так
 
@@ -118,7 +118,7 @@ Who's Faster has no accounts, no login and no paid features. A screen recording 
 
 1. Purpose and audience: Who's Faster measures how fast a person runs a short sprint with the phone in hand, using GPS. It shows top speed, a chart of the run, playful speed milestones named after animals, an optional target that beeps when reached, and private groups where friends compare their records. Audience: people who want to know and compare their running speed with friends and family.
 
-2. How to use: no setup or login. A two-page introduction explains running alone and with friends. Tap Run, allow location When In Use, wait for the 3-2-1 countdown and run outdoors. The run ends with Finish or automatically when you stop. Groups: Home → With friends → enter a nickname and pick an animal → Create my group, or join with a code made of an animal and 4 digits. The group creator can close the group to new members. Demo group for review: [CODE]. Settings (gear icon) has name, language, groups, privacy policy and a feedback form.
+2. How to use: no setup or login. A two-page introduction explains running alone and with friends. Tap Run, allow location When In Use, wait for the 3-2-1 countdown and run outdoors. The run ends with Finish or automatically when you stop. Groups: Home → With friends → enter a nickname and pick an animal → Create my group, or join with a code made of an animal and 4 digits. The group creator can close the group to new members. Demo group for review: tap Panda and type 6477 (code Panda 6477), then Join with code. Settings (gear icon) has name, language, groups, privacy policy and a feedback form.
 
 3. External services: our own backend on Railway (groups, feedback, anonymous usage events), MongoDB Atlas (database), Telegram Bot API (forwards feedback to the developer). No authentication, payment, advertising, tracking or AI services. Location is used only on the device and is never sent to the server.
 
