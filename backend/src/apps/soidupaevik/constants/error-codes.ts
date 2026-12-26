@@ -1,0 +1,4 @@
+export const SoidupaevikErrorCode = {
+  COMPANY_QUERY_TOO_SHORT: 'COMPANY_QUERY_TOO_SHORT',
+  REGISTER_REQUEST_FAILED: 'REGISTER_REQUEST_FAILED',
+} as const;

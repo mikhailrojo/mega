@@ -1,0 +1,56 @@
+{
+  "expo": {
+    "name": "Sõidupäevik",
+    "slug": "soidupaevik",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": false,
+      "useCocoaPods": false,
+      "bundleIdentifier": "com.firmandsteady.soidupaevik",
+      "appleTeamId": "29E4G28393",
+      "infoPlist": {
+        "NSSupportsLiveActivities": true,
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSAppTransportSecurity": {
+          "NSAllowsLocalNetworking": true
+        }
+      }
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationAlwaysAndWhenInUsePermission": "Sõidupäevik notices your car trips in the background to keep your trip log. Your routes never leave the phone.",
+          "locationWhenInUsePermission": "Sõidupäevik measures the distance of your trips. Your routes never leave the phone.",
+          "isIosBackgroundLocationEnabled": true
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ],
+      [
+        "expo-widgets",
+        {
+          "groupIdentifier": "group.com.firmandsteady.soidupaevik",
+          "widgets": []
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "17.0"
+          }
+        }
+      ],
+      "expo-sqlite",
+      "expo-font"
+    ]
+  }
+}

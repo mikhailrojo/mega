@@ -6,6 +6,7 @@ export const VIRMALISED_APP_ID = 'virmalised';
 export const SPEED_ALERT_APP_ID = 'speed-alert';
 export const ORDBOK_APP_ID = 'ordbok';
 export const SPRINT_RACE_APP_ID = 'sprint-race';
+export const SOIDUPAEVIK_APP_ID = 'soidupaevik';
 
 export const APPS: Record<string, AppDefinition> = {
   [ARKA_APP_ID]: {
@@ -37,5 +38,10 @@ export const APPS: Record<string, AppDefinition> = {
     appId: SPRINT_RACE_APP_ID,
     iosBundleId: 'com.firmandsteady.sprintrace',
     features: ['groups'],
+  },
+  [SOIDUPAEVIK_APP_ID]: {
+    appId: SOIDUPAEVIK_APP_ID,
+    iosBundleId: 'com.firmandsteady.soidupaevik',
+    features: [],
   },
 };
