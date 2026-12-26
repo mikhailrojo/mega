@@ -22,5 +22,5 @@ export const FONTS = {
   regular: 'Geist_400Regular',
   medium: 'Geist_500Medium',
   semibold: 'Geist_600SemiBold',
-  serif: 'InstrumentSerif_400Regular',
+  number: 'Geist_600SemiBold',
 };

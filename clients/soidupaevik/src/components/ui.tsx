@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, TextInput, View, type KeyboardTypeOptions 
 
 import { COLORS, FONTS } from '../theme';
 
-type ButtonVariant = 'dark' | 'green' | 'outline' | 'light';
+type ButtonVariant = 'dark' | 'green' | 'outline' | 'light' | 'text';
 
 type ButtonProps = {
   title: string;
@@ -17,6 +17,7 @@ const BUTTON_COLORS: Record<ButtonVariant, { background: string; text: string; b
   green: { background: COLORS.green, text: COLORS.white, border: COLORS.green },
   outline: { background: COLORS.card, text: COLORS.ink, border: COLORS.line },
   light: { background: COLORS.nightInk, text: COLORS.night, border: COLORS.nightInk },
+  text: { background: 'transparent', text: COLORS.muted, border: 'transparent' },
 };
 
 export const Button = ({ title, onPress, variant = 'dark', isDisabled = false }: ButtonProps) => {
@@ -120,7 +121,7 @@ export const styles = StyleSheet.create({
   label: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted },
   hint: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted },
   input: { fontFamily: FONTS.regular, fontSize: 18, color: COLORS.ink, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: COLORS.line },
-  bigInput: { fontFamily: FONTS.serif, fontSize: 60, color: COLORS.ink, paddingVertical: 2, borderBottomWidth: 2, borderBottomColor: COLORS.ink },
+  bigInput: { fontFamily: FONTS.number, fontSize: 52, lineHeight: 62, letterSpacing: -1.5, color: COLORS.ink, paddingVertical: 4, borderBottomWidth: 2, borderBottomColor: COLORS.ink },
   title: { fontFamily: FONTS.medium, fontSize: 26, lineHeight: 30, color: COLORS.ink },
   muted: { fontFamily: FONTS.regular, fontSize: 15, lineHeight: 22, color: COLORS.muted },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 14, borderTopWidth: 1, borderTopColor: COLORS.softLine },

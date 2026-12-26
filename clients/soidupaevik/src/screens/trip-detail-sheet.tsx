@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { Button, Chip, Field, Row } from '../components/ui';
-import { PURPOSES } from '../constants';
 import { getDateText, getEuroText, getFullDateText, getKmText, getTimeText } from '../format';
+import type { Strings } from '../i18n/strings';
+import { useStrings } from '../i18n/strings-context';
 import { getTripEdits, removeTrip, setTripChanges } from '../storage/database';
-import { STRINGS } from '../strings';
 import { COLORS, FONTS } from '../theme';
 import type { Trip, TripEdit, TripKind } from '../trips/trip';
 
@@ -16,19 +16,13 @@ type TripDetailSheetProps = {
   onChanged: () => void;
 };
 
-const FIELD_NAMES: Record<string, string> = {
-  created: 'записано',
-  kind: 'тип',
-  purpose: 'цель',
-  odometerStart: 'одометр начало',
-  odometerEnd: 'одометр конец',
-  distanceKm: 'км',
+const getEditText = (edit: TripEdit, strings: Strings): string => {
+  const time = `${getDateText(edit.editedAt)} ${getTimeText(edit.editedAt)}`;
+  if (edit.field === 'created') {
+    return `${time} - ${strings.recorded(edit.newValue === 'manual')}`;
+  }
+  return `${time} - ${strings.editFields[edit.field] ?? edit.field}: ${edit.oldValue} → ${edit.newValue}`;
 };
-
-const getEditText = (edit: TripEdit): string =>
-  edit.field === 'created'
-    ? `${getDateText(edit.editedAt)} ${getTimeText(edit.editedAt)} - записано (${edit.newValue === 'manual' ? 'вручную' : 'автоматически'})`
-    : `${getDateText(edit.editedAt)} ${getTimeText(edit.editedAt)} - ${FIELD_NAMES[edit.field] ?? edit.field}: ${edit.oldValue} → ${edit.newValue}`;
 
 export const TripDetailSheet = ({ trip, ratePerKm, onClose, onChanged }: TripDetailSheetProps) =>
   trip === null ? null : <TripDetailContent key={trip.id} trip={trip} ratePerKm={ratePerKm} onClose={onClose} onChanged={onChanged} />;
@@ -36,6 +30,7 @@ export const TripDetailSheet = ({ trip, ratePerKm, onClose, onChanged }: TripDet
 type TripDetailContentProps = Omit<TripDetailSheetProps, 'trip'> & { trip: Trip };
 
 const TripDetailContent = ({ trip, ratePerKm, onClose, onChanged }: TripDetailContentProps) => {
+  const strings = useStrings();
   const [kind, setKind] = useState<TripKind>(trip.kind === 'pending' ? 'work' : trip.kind);
   const [purpose, setPurpose] = useState(trip.purpose);
   const [odometerStartText, setOdometerStartText] = useState(String(Math.round(trip.odometerStart)));
@@ -50,22 +45,23 @@ const TripDetailContent = ({ trip, ratePerKm, onClose, onChanged }: TripDetailCo
     const odometerStart = Number(odometerStartText) || trip.odometerStart;
     const odometerEnd = Number(odometerEndText) || trip.odometerEnd;
     const odometerKm = odometerEnd - odometerStart;
+    const isOdometerChanged = odometerStart !== Math.round(trip.odometerStart) || odometerEnd !== Math.round(trip.odometerEnd);
     await setTripChanges(trip, {
       kind,
-      purpose: kind === 'work' ? purpose || STRINGS.defaultPurpose : '',
+      purpose: kind === 'work' ? purpose || strings.defaultPurpose : '',
       odometerStart,
       odometerEnd,
-      distanceKm: odometerKm > 0 && (odometerStart !== Math.round(trip.odometerStart) || odometerEnd !== Math.round(trip.odometerEnd)) ? odometerKm : trip.distanceKm,
+      distanceKm: odometerKm > 0 && isOdometerChanged ? odometerKm : trip.distanceKm,
     });
     onChanged();
     onClose();
   };
 
   const remove = () =>
-    Alert.alert(STRINGS.delete, 'Поездка исчезнет из журнала. Запись об удалении останется в истории.', [
-      { text: STRINGS.cancel, style: 'cancel' },
+    Alert.alert(strings.deleteTrip, strings.deleteConfirm, [
+      { text: strings.cancel, style: 'cancel' },
       {
-        text: 'Удалить',
+        text: strings.deleteAction,
         style: 'destructive',
         onPress: () =>
           void removeTrip(trip.id).then(() => {
@@ -81,30 +77,30 @@ const TripDetailContent = ({ trip, ratePerKm, onClose, onChanged }: TripDetailCo
         <ScrollView contentContainerStyle={sheetStyles.content} keyboardShouldPersistTaps="handled">
           <View style={sheetStyles.header}>
             <Pressable accessibilityRole="button" onPress={onClose} hitSlop={12}>
-              <Text style={sheetStyles.link}>{STRINGS.cancel}</Text>
+              <Text style={sheetStyles.link}>{strings.cancel}</Text>
             </Pressable>
             <Pressable accessibilityRole="button" onPress={() => void save()} hitSlop={12}>
-              <Text style={[sheetStyles.link, sheetStyles.linkStrong]}>{STRINGS.done}</Text>
+              <Text style={[sheetStyles.link, sheetStyles.linkStrong]}>{strings.done}</Text>
             </Pressable>
           </View>
           <View style={sheetStyles.titleRow}>
             <Text style={sheetStyles.title} numberOfLines={2}>{`${trip.startLabel || '…'} → ${trip.endLabel || '…'}`}</Text>
-            <Text style={sheetStyles.km}>{`${getKmText(trip.distanceKm)} км`}</Text>
+            <Text style={sheetStyles.km}>{`${getKmText(trip.distanceKm)} ${strings.km}`}</Text>
           </View>
           <View>
-            <Row label={STRINGS.date} value={`${getFullDateText(trip.startedAt)}, ${getTimeText(trip.startedAt)}-${getTimeText(trip.endedAt)}`} />
-            <Row label={STRINGS.compensation} value={kind === 'work' ? `${getEuroText(Math.round(trip.distanceKm * ratePerKm * 100) / 100)} €` : '-'} />
+            <Row label={strings.date} value={`${getFullDateText(trip.startedAt)}, ${getTimeText(trip.startedAt)}-${getTimeText(trip.endedAt)}`} />
+            <Row label={strings.compensation} value={kind === 'work' ? `${getEuroText(Math.round(trip.distanceKm * ratePerKm * 100) / 100)} €` : '-'} />
           </View>
-          <Text style={sheetStyles.label}>{STRINGS.kind}</Text>
+          <Text style={sheetStyles.label}>{strings.kind}</Text>
           <View style={sheetStyles.chips}>
-            <Chip label={STRINGS.work} isSelected={kind === 'work'} onPress={() => setKind('work')} />
-            <Chip label={STRINGS.personal} isSelected={kind === 'personal'} onPress={() => setKind('personal')} />
+            <Chip label={strings.work} isSelected={kind === 'work'} onPress={() => setKind('work')} />
+            <Chip label={strings.personal} isSelected={kind === 'personal'} onPress={() => setKind('personal')} />
           </View>
           {kind === 'work' ? (
             <>
-              <Text style={sheetStyles.label}>{STRINGS.purpose}</Text>
+              <Text style={sheetStyles.label}>{strings.purpose}</Text>
               <View style={sheetStyles.chips}>
-                {PURPOSES.map((option) => (
+                {strings.purposes.map((option) => (
                   <Chip key={option} label={option} isSelected={purpose === option} onPress={() => setPurpose(option)} />
                 ))}
               </View>
@@ -112,20 +108,20 @@ const TripDetailContent = ({ trip, ratePerKm, onClose, onChanged }: TripDetailCo
           ) : null}
           <View style={sheetStyles.odometers}>
             <View style={sheetStyles.odometerCell}>
-              <Field label="Одометр начало" value={odometerStartText} onChangeText={setOdometerStartText} keyboardType="number-pad" />
+              <Field label={strings.odometerStart} value={odometerStartText} onChangeText={setOdometerStartText} keyboardType="number-pad" />
             </View>
             <View style={sheetStyles.odometerCell}>
-              <Field label="Одометр конец" value={odometerEndText} onChangeText={setOdometerEndText} keyboardType="number-pad" />
+              <Field label={strings.odometerFinish} value={odometerEndText} onChangeText={setOdometerEndText} keyboardType="number-pad" />
             </View>
           </View>
-          <Text style={sheetStyles.label}>{STRINGS.edits}</Text>
+          <Text style={sheetStyles.label}>{strings.edits}</Text>
           {edits.map((edit) => (
             <Text key={edit.id} style={sheetStyles.edit}>
-              {getEditText(edit)}
+              {getEditText(edit, strings)}
             </Text>
           ))}
           <View style={sheetStyles.deleteBlock}>
-            <Button title={STRINGS.delete} variant="outline" onPress={remove} />
+            <Button title={strings.deleteTrip} variant="outline" onPress={remove} />
           </View>
         </ScrollView>
       </KeyboardAvoidingView>
@@ -141,7 +137,7 @@ const sheetStyles = StyleSheet.create({
   linkStrong: { fontFamily: FONTS.semibold, color: COLORS.ink },
   titleRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', gap: 12 },
   title: { flex: 1, fontFamily: FONTS.medium, fontSize: 22, color: COLORS.ink },
-  km: { fontFamily: FONTS.serif, fontSize: 34, color: COLORS.ink },
+  km: { fontFamily: FONTS.number, fontSize: 26, lineHeight: 32, color: COLORS.ink },
   label: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted, marginTop: 4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   odometers: { flexDirection: 'row', gap: 16 },

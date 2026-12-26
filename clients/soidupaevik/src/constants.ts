@@ -18,4 +18,3 @@ export const LIVE_ACTIVITY_NAME = 'TripActivity';
 export const TRIP_REVIEW_CATEGORY = 'trip-review';
 export const TRIP_REVIEW_WORK_ACTION = 'trip-work';
 export const TRIP_REVIEW_PERSONAL_ACTION = 'trip-personal';
-export const PURPOSES = ['Клиент', 'Склад', 'Банк', 'Объект', 'Встреча', 'Закупка'];

@@ -6,10 +6,7 @@ export const getKmText = (km: number): string => (km < 100 ? km.toFixed(1).repla
 
 export const getEuroText = (euro: number): string => (euro % 1 === 0 ? getGroupedNumber(euro) : euro.toFixed(2).replace('.', ','));
 
-const MONTH_NAMES = ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'];
 const MONTH_NAMES_ET = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'];
-
-export const getMonthName = (month: number): string => MONTH_NAMES[month] ?? '';
 
 export const getMonthNameEt = (month: number): string => MONTH_NAMES_ET[month] ?? '';
 

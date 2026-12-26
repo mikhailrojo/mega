@@ -3,7 +3,9 @@ import * as TaskManager from 'expo-task-manager';
 
 import { LOCATION_TASK_NAME, MAX_POINT_ACCURACY_METERS, METERS_PER_SECOND_TO_KMH } from '../constants';
 import { removeScheduledNotification, setReviewNotification } from '../notifications/notifications';
+import { getStrings } from '../i18n/language';
 import { setStoredValue } from '../storage/database';
+import { getProfile } from '../storage/profile';
 import { getAutoStep, getIsRealTrip } from '../trips/auto-detection';
 import { getSegmentKm } from '../trips/geo';
 import type { GeoPoint, ManualTripState } from '../trips/trip';
@@ -53,7 +55,8 @@ const setAutoPoint = async (point: GeoPoint): Promise<undefined> => {
     return undefined;
   }
   await removeScheduledNotification(step.nextState.notificationId);
-  const notificationId = await setReviewNotification(step.nextState.distanceKm, step.nextState.startedAt);
+  const strings = getStrings((await getProfile()).language);
+  const notificationId = await setReviewNotification(step.nextState.distanceKm, step.nextState.startedAt, strings);
   await setStoredValue(AUTO_TRIP_KEY, { ...step.nextState, notificationId });
   return undefined;
 };

@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 
 import { getTrips } from './storage/database';
 import { EMPTY_PROFILE, getOdometer, getProfile, type Profile } from './storage/profile';
-import { getIsBackgroundLocationGranted, getIsTracking } from './tracking/tracking';
+import { getIsBackgroundLocationGranted, getIsTracking, setTrackingStarted } from './tracking/tracking';
 import type { Trip } from './trips/trip';
 import { setMissingPlaceLabels, setStaleAutoTripClosed } from './trips/trip-service';
 
@@ -18,10 +18,16 @@ export type AppData = {
 const INITIAL_DATA: AppData = { trips: [], profile: EMPTY_PROFILE, odometer: 0, isTrackingHealthy: true, isLoaded: false };
 
 const getTrackingHealth = async (profile: Profile): Promise<boolean> => {
-  if (profile.mode === 'manual') {
+  if (profile.mode === 'manual' || !profile.isOnboarded) {
     return true;
   }
-  return (await getIsBackgroundLocationGranted()) && (await getIsTracking());
+  if (!(await getIsBackgroundLocationGranted())) {
+    return false;
+  }
+  if (!(await getIsTracking())) {
+    await setTrackingStarted();
+  }
+  return getIsTracking();
 };
 
 const getLoadedAppData = async (): Promise<AppData> => {

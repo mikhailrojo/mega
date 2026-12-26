@@ -3,47 +3,65 @@ import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } f
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { BigNumberInput, Button, Chip, Field, Muted, Title } from '../components/ui';
-import { PURPOSES } from '../constants';
 import { getGroupedNumber, getKmText } from '../format';
-import { STRINGS } from '../strings';
+import { useStrings } from '../i18n/strings-context';
 import { COLORS, FONTS } from '../theme';
 import type { ManualTripState } from '../trips/trip';
 import { getManualTripState, setManualActivityRefreshed } from '../trips/trip-service';
 
 const POLL_INTERVAL_MS = 2000;
 
-const PurposePicker = ({ purpose, onPick }: { purpose: string; onPick: (purpose: string) => void }) => (
-  <View style={flowStyles.chips}>
-    {PURPOSES.map((option) => (
-      <Chip key={option} label={option} isSelected={purpose === option} onPress={() => onPick(purpose === option ? '' : option)} />
-    ))}
-  </View>
-);
+const PurposePicker = ({ purpose, onPick }: { purpose: string; onPick: (purpose: string) => void }) => {
+  const strings = useStrings();
+  return (
+    <View style={flowStyles.chips}>
+      {strings.purposes.map((option) => (
+        <Chip key={option} label={option} isSelected={purpose === option} onPress={() => onPick(purpose === option ? '' : option)} />
+      ))}
+    </View>
+  );
+};
+
+export type TripStartInput = {
+  odometerStart: number;
+  purpose: string;
+  carPlate: string;
+};
 
 type StartTripScreenProps = {
   odometer: number;
+  carPlate: string;
   onCancel: () => void;
-  onStart: (odometerStart: number, purpose: string) => void;
+  onStart: (input: TripStartInput) => void;
 };
 
-export const StartTripScreen = ({ odometer, onCancel, onStart }: StartTripScreenProps) => {
+export const StartTripScreen = ({ odometer, carPlate, onCancel, onStart }: StartTripScreenProps) => {
+  const strings = useStrings();
   const insets = useSafeAreaInsets();
-  const [odometerText, setOdometerText] = useState(String(Math.round(odometer)));
+  const isFirstTrip = odometer === 0;
+  const [odometerText, setOdometerText] = useState(isFirstTrip ? '' : String(Math.round(odometer)));
+  const [plateText, setPlateText] = useState(carPlate);
   const [purpose, setPurpose] = useState('');
   return (
-    <KeyboardAvoidingView behavior="padding" style={[flowStyles.screen, { paddingTop: insets.top + 8, paddingBottom: insets.bottom + 12 }]}>
+    <KeyboardAvoidingView behavior="padding" style={[flowStyles.screen, { paddingTop: insets.top + 8 }]}>
       <ScrollView contentContainerStyle={flowStyles.content} keyboardShouldPersistTaps="handled">
         <Pressable accessibilityRole="button" onPress={onCancel} style={flowStyles.cancel}>
-          <Text style={flowStyles.cancelText}>{STRINGS.cancel}</Text>
+          <Text style={flowStyles.cancelText}>{strings.cancel}</Text>
         </Pressable>
-        <Title>{STRINGS.odometerNow}</Title>
-        <Muted>{STRINGS.odometerHint}</Muted>
-        <BigNumberInput label={STRINGS.odometerLabel} value={odometerText} onChangeText={setOdometerText} />
-        <Text style={flowStyles.label}>{STRINGS.purpose}</Text>
+        <Title>{strings.odometerNow}</Title>
+        <Muted>{isFirstTrip ? strings.odometerFirstHint : strings.odometerHint}</Muted>
+        <BigNumberInput label={strings.odometerLabel} value={odometerText} onChangeText={setOdometerText} />
+        {carPlate === '' ? <Field label={strings.carPlate} value={plateText} onChangeText={setPlateText} placeholder="123 ABC" autoCapitalize="characters" /> : null}
+        <Text style={flowStyles.label}>{strings.purpose}</Text>
         <PurposePicker purpose={purpose} onPick={setPurpose} />
       </ScrollView>
-      <View style={flowStyles.footer}>
-        <Button title={STRINGS.confirmStart} variant="green" onPress={() => onStart(Number(odometerText) || 0, purpose)} isDisabled={odometerText === ''} />
+      <View style={[flowStyles.footer, { paddingBottom: insets.bottom + 12 }]}>
+        <Button
+          title={strings.confirmStart}
+          variant="green"
+          onPress={() => onStart({ odometerStart: Number(odometerText) || 0, purpose, carPlate: plateText.trim() })}
+          isDisabled={odometerText === ''}
+        />
       </View>
     </KeyboardAvoidingView>
   );
@@ -54,6 +72,7 @@ type DrivingScreenProps = {
 };
 
 export const DrivingScreen = ({ onFinish }: DrivingScreenProps) => {
+  const strings = useStrings();
   const insets = useSafeAreaInsets();
   const [state, setState] = useState<ManualTripState | null>(null);
   useEffect(() => {
@@ -70,14 +89,16 @@ export const DrivingScreen = ({ onFinish }: DrivingScreenProps) => {
   }, []);
   return (
     <View style={[flowStyles.night, { paddingTop: insets.top + 24, paddingBottom: insets.bottom + 12 }]}>
-      <Text style={flowStyles.nightMuted}>{state?.purpose ? `${STRINGS.driving} · ${state.purpose.toLowerCase()}` : STRINGS.driving}</Text>
+      <Text style={flowStyles.nightMuted}>{state?.purpose ? `${strings.driving} · ${state.purpose.toLowerCase()}` : strings.driving}</Text>
       <View style={flowStyles.nightCenter}>
-        <Text style={flowStyles.nightKm}>{getKmText(state?.distanceKm ?? 0)}</Text>
-        <Text style={flowStyles.nightLabel}>{STRINGS.gpsKm}</Text>
-        <Text style={flowStyles.nightMuted}>{`Старт: одометр ${getGroupedNumber(state?.odometerStart ?? 0)}`}</Text>
-        <Text style={flowStyles.nightMuted}>{STRINGS.backgroundHint}</Text>
+        <Text style={flowStyles.nightKm} adjustsFontSizeToFit numberOfLines={1}>
+          {getKmText(state?.distanceKm ?? 0)}
+        </Text>
+        <Text style={flowStyles.nightLabel}>{strings.gpsKm}</Text>
+        <Text style={flowStyles.nightMuted}>{strings.getStartOdometer(getGroupedNumber(state?.odometerStart ?? 0))}</Text>
+        <Text style={flowStyles.nightMuted}>{strings.backgroundHint}</Text>
       </View>
-      <Button title={STRINGS.finish} variant="light" onPress={() => state !== null && onFinish(state)} isDisabled={state === null} />
+      <Button title={strings.finish} variant="light" onPress={() => state !== null && onFinish(state)} isDisabled={state === null} />
     </View>
   );
 };
@@ -89,29 +110,30 @@ type EndTripScreenProps = {
 };
 
 export const EndTripScreen = ({ state, onSave, onDiscard }: EndTripScreenProps) => {
+  const strings = useStrings();
   const insets = useSafeAreaInsets();
   const [odometerText, setOdometerText] = useState(String(Math.round(state.odometerStart + state.distanceKm)));
   const [purpose, setPurpose] = useState(state.purpose);
   const [comment, setComment] = useState('');
   const odometerEnd = Number(odometerText) || 0;
   return (
-    <KeyboardAvoidingView behavior="padding" style={[flowStyles.screen, { paddingTop: insets.top + 16, paddingBottom: insets.bottom + 12 }]}>
+    <KeyboardAvoidingView behavior="padding" style={[flowStyles.screen, { paddingTop: insets.top + 16 }]}>
       <ScrollView contentContainerStyle={flowStyles.content} keyboardShouldPersistTaps="handled">
-        <Title>{STRINGS.tripFinished}</Title>
-        <Muted>{`${getGroupedNumber(state.odometerStart)} + ${getKmText(state.distanceKm)} км по GPS`}</Muted>
-        <BigNumberInput label={STRINGS.odometerEnd} value={odometerText} onChangeText={setOdometerText} />
-        <Text style={flowStyles.label}>{STRINGS.purpose}</Text>
+        <Title>{strings.tripFinished}</Title>
+        <Muted>{strings.getGpsSum(getGroupedNumber(state.odometerStart), getKmText(state.distanceKm))}</Muted>
+        <BigNumberInput label={strings.odometerEnd} value={odometerText} onChangeText={setOdometerText} />
+        <Text style={flowStyles.label}>{strings.purpose}</Text>
         <PurposePicker purpose={purpose} onPick={setPurpose} />
-        <Field label={STRINGS.comment} value={comment} onChangeText={setComment} placeholder="Например: встреча с клиентом" />
+        <Field label={strings.comment} value={comment} onChangeText={setComment} placeholder={strings.commentPlaceholder} />
         <Pressable accessibilityRole="button" onPress={onDiscard} style={flowStyles.cancel}>
-          <Text style={flowStyles.cancelText}>Не сохранять поездку</Text>
+          <Text style={flowStyles.cancelText}>{strings.discardTrip}</Text>
         </Pressable>
       </ScrollView>
-      <View style={flowStyles.footer}>
+      <View style={[flowStyles.footer, { paddingBottom: insets.bottom + 12 }]}>
         <Button
-          title={STRINGS.save}
+          title={strings.save}
           variant="green"
-          onPress={() => onSave(odometerEnd, purpose || STRINGS.defaultPurpose, comment)}
+          onPress={() => onSave(odometerEnd, purpose || strings.defaultPurpose, comment)}
           isDisabled={odometerEnd < state.odometerStart}
         />
       </View>
@@ -126,10 +148,10 @@ const flowStyles = StyleSheet.create({
   cancelText: { fontFamily: FONTS.regular, fontSize: 15, color: COLORS.muted },
   label: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  footer: { paddingHorizontal: 22 },
+  footer: { paddingHorizontal: 22, paddingTop: 8 },
   night: { flex: 1, backgroundColor: COLORS.night, paddingHorizontal: 22, gap: 10 },
   nightCenter: { flex: 1, justifyContent: 'center', gap: 8 },
-  nightKm: { fontFamily: FONTS.serif, fontSize: 120, lineHeight: 120, color: COLORS.nightInk },
+  nightKm: { fontFamily: FONTS.number, fontSize: 104, lineHeight: 120, letterSpacing: -3, color: COLORS.nightInk },
   nightLabel: { fontFamily: FONTS.regular, fontSize: 17, color: COLORS.nightMuted, marginBottom: 18 },
   nightMuted: { fontFamily: FONTS.regular, fontSize: 15, color: COLORS.nightMuted },
 });

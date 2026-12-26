@@ -2,7 +2,8 @@ import TripActivity, { type TripActivityProps } from './TripActivity';
 
 const MS_PER_MINUTE = 60000;
 
-export const getActivityMinutesText = (startedAt: number, now: number): string => `${Math.max(0, Math.round((now - startedAt) / MS_PER_MINUTE))} мин`;
+export const getActivityMinutesText = (startedAt: number, now: number, minutesLabel: string): string =>
+  `${Math.max(0, Math.round((now - startedAt) / MS_PER_MINUTE))} ${minutesLabel}`;
 
 export const setTripActivityStarted = (props: TripActivityProps): undefined => {
   try {

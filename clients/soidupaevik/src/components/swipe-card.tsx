@@ -3,7 +3,7 @@ import { Animated, PanResponder, StyleSheet, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 
 import { getEuroText, getKmText, getTimeText } from '../format';
-import { STRINGS } from '../strings';
+import { useStrings } from '../i18n/strings-context';
 import { COLORS, FONTS } from '../theme';
 import type { Trip } from '../trips/trip';
 import { Button } from './ui';
@@ -18,6 +18,7 @@ const SWIPE_THRESHOLD = 90;
 const MAX_DRAG = 160;
 
 export const SwipeCard = ({ trip, ratePerKm, onClassify }: SwipeCardProps) => {
+  const strings = useStrings();
   const [dragX] = useState(() => new Animated.Value(0));
   const panResponder = useMemo(
     () =>
@@ -40,21 +41,21 @@ export const SwipeCard = ({ trip, ratePerKm, onClassify }: SwipeCardProps) => {
   return (
     <Animated.View style={[cardStyles.track, { backgroundColor }]}>
       <View style={cardStyles.labels}>
-        <Text style={cardStyles.labelText}>{STRINGS.work}</Text>
-        <Text style={cardStyles.labelText}>{STRINGS.personal}</Text>
+        <Text style={cardStyles.labelText}>{strings.work}</Text>
+        <Text style={cardStyles.labelText}>{strings.personal}</Text>
       </View>
       <Animated.View {...panResponder.panHandlers} style={[cardStyles.card, { transform: [{ translateX: dragX }] }]}>
-        <Text style={cardStyles.meta}>{`${STRINGS.foundAutomatically} · ${getTimeText(trip.startedAt)}`}</Text>
+        <Text style={cardStyles.meta}>{`${strings.foundAutomatically} · ${getTimeText(trip.startedAt)}`}</Text>
         <Text style={cardStyles.route} numberOfLines={1}>
           {route}
         </Text>
-        <Text style={cardStyles.meta}>{`${getKmText(trip.distanceKm)} км · если работа: +${getEuroText(Math.round(trip.distanceKm * ratePerKm * 100) / 100)} €`}</Text>
+        <Text style={cardStyles.meta}>{strings.ifWork(getKmText(trip.distanceKm), getEuroText(Math.round(trip.distanceKm * ratePerKm * 100) / 100))}</Text>
         <View style={cardStyles.buttons}>
           <View style={cardStyles.buttonCell}>
-            <Button title={STRINGS.work} variant="green" onPress={() => onClassify(trip, true)} />
+            <Button title={strings.work} variant="green" onPress={() => onClassify(trip, true)} />
           </View>
           <View style={cardStyles.buttonCell}>
-            <Button title={STRINGS.personal} variant="outline" onPress={() => onClassify(trip, false)} />
+            <Button title={strings.personal} variant="outline" onPress={() => onClassify(trip, false)} />
           </View>
         </View>
       </Animated.View>

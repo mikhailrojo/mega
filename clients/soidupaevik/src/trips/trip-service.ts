@@ -4,8 +4,8 @@ import { getEuroText, getKmText } from '../format';
 import { getActivityMinutesText, setTripActivityEnded, setTripActivityProps, setTripActivityStarted } from '../live-activity/live-activity';
 import { removeScheduledNotification } from '../notifications/notifications';
 import { getStoredValue, getTripByStartedAt, getTrips, setNewTrip, setStoredValue, setTripChanges } from '../storage/database';
-import { getOdometer, getProfile, setOdometer } from '../storage/profile';
-import { STRINGS } from '../strings';
+import { getOdometer, getProfile, setOdometer, type Profile } from '../storage/profile';
+import { getStrings } from '../i18n/language';
 import { getIsRealTrip, getIsStale } from './auto-detection';
 import type { AutoTripState, ManualTripState, TripKind } from './trip';
 
@@ -57,17 +57,22 @@ export const setTripKindByStartedAt = async (startedAt: number, kind: TripKind):
   await setStaleAutoTripClosed(Date.now());
   const trip = await getTripByStartedAt(startedAt);
   if (trip !== null && trip.kind === 'pending') {
-    await setTripChanges(trip, { kind, purpose: kind === 'work' && trip.purpose === '' ? STRINGS.defaultPurpose : trip.purpose });
+    const strings = getStrings((await getProfile()).language);
+    await setTripChanges(trip, { kind, purpose: kind === 'work' && trip.purpose === '' ? strings.defaultPurpose : trip.purpose });
   }
   return undefined;
 };
 
-const getActivityProps = (state: ManualTripState, ratePerKm: number, now: number) => ({
-  title: state.purpose === '' ? STRINGS.liveTitle : `${STRINGS.liveTitle} · ${state.purpose.toLowerCase()}`,
-  kmText: getKmText(state.distanceKm),
-  euroText: getEuroText(Math.round(state.distanceKm * ratePerKm * 100) / 100),
-  minutesText: getActivityMinutesText(state.startedAt, now),
-});
+const getActivityProps = (state: ManualTripState, profile: Profile, now: number) => {
+  const strings = getStrings(profile.language);
+  return {
+    title: state.purpose === '' ? strings.liveTitle : `${strings.liveTitle} · ${state.purpose.toLowerCase()}`,
+    kmLabel: strings.km,
+    kmText: getKmText(state.distanceKm),
+    euroText: getEuroText(Math.round(state.distanceKm * profile.ratePerKm * 100) / 100),
+    minutesText: getActivityMinutesText(state.startedAt, now, strings.minutes),
+  };
+};
 
 export const setManualTripStarted = async (odometerStart: number, purpose: string): Promise<undefined> => {
   const position = await Location.getLastKnownPositionAsync();
@@ -89,13 +94,13 @@ export const setManualTripStarted = async (odometerStart: number, purpose: strin
   await setStoredValue(MANUAL_TRIP_KEY, state);
   await setOdometer(odometerStart);
   const profile = await getProfile();
-  setTripActivityStarted(getActivityProps(state, profile.ratePerKm, now));
+  setTripActivityStarted(getActivityProps(state, profile, now));
   return undefined;
 };
 
 export const setManualActivityRefreshed = async (state: ManualTripState): Promise<undefined> => {
   const profile = await getProfile();
-  await setTripActivityProps(getActivityProps(state, profile.ratePerKm, Date.now()));
+  await setTripActivityProps(getActivityProps(state, profile, Date.now()));
   return undefined;
 };
 
@@ -134,14 +139,14 @@ export const setManualTripCancelled = async (): Promise<undefined> => {
   return undefined;
 };
 
-const getPlaceLabel = async (latitude: number, longitude: number): Promise<string> => {
+const getPlaceLabel = async (latitude: number, longitude: number, unknownPlace: string): Promise<string> => {
   if (latitude === 0 && longitude === 0) {
-    return STRINGS.unknownPlace;
+    return unknownPlace;
   }
   try {
     const addresses = await Location.reverseGeocodeAsync({ latitude, longitude });
     const address = addresses.at(0);
-    return address?.district ?? address?.street ?? address?.city ?? STRINGS.unknownPlace;
+    return address?.district ?? address?.street ?? address?.city ?? unknownPlace;
   } catch {
     return '';
   }
@@ -149,11 +154,12 @@ const getPlaceLabel = async (latitude: number, longitude: number): Promise<strin
 
 export const setMissingPlaceLabels = async (): Promise<undefined> => {
   const trips = await getTrips();
+  const { unknownPlace } = getStrings((await getProfile()).language);
   const unlabeledTrips = trips.filter((trip) => trip.startLabel === '' || trip.endLabel === '').slice(0, 10);
   await unlabeledTrips.reduce<Promise<undefined>>(async (previous, trip) => {
     await previous;
-    const startLabel = trip.startLabel === '' ? await getPlaceLabel(trip.startLatitude, trip.startLongitude) : trip.startLabel;
-    const endLabel = trip.endLabel === '' ? await getPlaceLabel(trip.endLatitude, trip.endLongitude) : trip.endLabel;
+    const startLabel = trip.startLabel === '' ? await getPlaceLabel(trip.startLatitude, trip.startLongitude, unknownPlace) : trip.startLabel;
+    const endLabel = trip.endLabel === '' ? await getPlaceLabel(trip.endLatitude, trip.endLongitude, unknownPlace) : trip.endLabel;
     await setTripChanges(trip, { startLabel, endLabel });
     return undefined;
   }, Promise.resolve(undefined));

@@ -30,7 +30,7 @@ export const getReportHtml = (trips: Trip[], profile: Profile, monthKey: MonthKe
     )
     .join('');
   const company = profile.companyRegCode ? `${escapeHtml(profile.companyName)} (${escapeHtml(profile.companyRegCode)})` : escapeHtml(profile.companyName);
-  return `<!DOCTYPE html><html lang="et"><head><meta charset="utf-8"><style>
+  return `<!DOCTYPE html><html lang="et"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>
     body{font-family:-apple-system,Helvetica,Arial,sans-serif;color:#121513;margin:32px;font-size:11px}
     h1{font-size:20px;margin:0 0 6px}
     .meta{color:#5f6662;line-height:1.6;margin-bottom:16px}
