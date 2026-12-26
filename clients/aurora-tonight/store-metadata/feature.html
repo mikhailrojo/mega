@@ -1,0 +1,46 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Geist:wght@400;500&display=swap">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1024px; height: 500px; overflow: hidden; }
+  body { position: relative; background: linear-gradient(180deg, #0C1426 0%, #26385E 58%, #6E6A8A 84%, #C79A86 100%); font-family: 'Geist', sans-serif; color: #EEF3F6; }
+  .star { position: absolute; border-radius: 50%; background: #EEF3F6; }
+  .curtain { position: absolute; bottom: 60px; border-radius: 50% 50% 0 0; filter: blur(26px); mix-blend-mode: screen; }
+  .moon { position: absolute; left: 880px; top: 60px; width: 64px; height: 64px; border-radius: 50%; background: #F4F1E8; box-shadow: 0 0 60px 12px rgba(244,241,232,.25); }
+  .trees { position: absolute; left: 0; bottom: 0; width: 1024px; height: 110px; }
+  .copy { position: absolute; left: 72px; top: 130px; }
+  h1 { font-family: 'Instrument Serif', serif; font-weight: 400; font-size: 104px; line-height: 1; letter-spacing: -1px; color: #FFFFFF; }
+  p { margin-top: 18px; font-size: 30px; font-weight: 500; color: rgba(238,243,246,.82); }
+</style>
+</head>
+<body>
+  <div class="curtain" style="left:520px;width:180px;height:330px;background:linear-gradient(0deg, rgba(124,245,180,.85), rgba(124,245,180,0));"></div>
+  <div class="curtain" style="left:640px;width:160px;height:280px;background:linear-gradient(0deg, rgba(143,184,255,.75), rgba(143,184,255,0));"></div>
+  <div class="curtain" style="left:760px;width:200px;height:360px;background:linear-gradient(0deg, rgba(124,245,180,.8), rgba(201,184,255,0));"></div>
+  <div class="curtain" style="left:430px;width:140px;height:220px;background:linear-gradient(0deg, rgba(201,184,255,.6), rgba(201,184,255,0));"></div>
+  <div class="moon"></div>
+  <svg class="trees" viewBox="0 0 1024 110" preserveAspectRatio="none"></svg>
+  <div class="copy"><h1>Aurora Tonight</h1><p>Northern lights, for your spot</p></div>
+<script>
+  const noise = (seed) => { const value = Math.sin(seed * 78.233) * 43758.5453; return value - Math.floor(value); };
+  Array.from({ length: 60 }, (_, index) => index).forEach((index) => {
+    const star = document.createElement('div');
+    const size = 1.5 + noise(index * 3 + 3) * 2.5;
+    Object.assign(star.style, { left: `${noise(index * 3 + 1) * 100}%`, top: `${noise(index * 3 + 2) * 60}%`, width: `${size}px`, height: `${size}px`, opacity: 0.3 + noise(index * 7) * 0.6 });
+    star.className = 'star';
+    document.body.prepend(star);
+  });
+  const treeCount = 34;
+  const treePoints = Array.from({ length: treeCount }, (_, index) => {
+    const centerX = (index + 0.5) * (1024 / treeCount) + (noise(index + 11) - 0.5) * 14;
+    const height = 40 + noise(index + 21) * 55;
+    const halfWidth = 12 + noise(index + 31) * 8;
+    return `${centerX - halfWidth},110 ${centerX},${110 - height} ${centerX + halfWidth},110`;
+  });
+  document.querySelector('.trees').innerHTML = `<rect x="0" y="96" width="1024" height="14" fill="#03060C"/>` + treePoints.map((points) => `<polygon points="${points}" fill="#03060C"/>`).join('');
+</script>
+</body>
+</html>
