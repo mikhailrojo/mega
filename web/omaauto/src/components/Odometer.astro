@@ -1,0 +1,31 @@
+---
+type Props = {
+  digits: string;
+  class?: string;
+};
+
+const ROLLING_DIGITS = ['9', '0'];
+
+const { digits, class: className } = Astro.props;
+const windowClass = 'grid h-[1.45em] w-[0.95em] place-items-center rounded-[0.18em] leading-none';
+---
+
+<div
+  class:list={['inline-flex items-center gap-[0.12em] rounded-[0.36em] bg-night-deep p-[0.16em] font-semibold text-white tabular-nums', className]}
+  aria-hidden="true"
+>
+  {
+    [...digits].map((digit) => (
+      <span class:list={[windowClass, 'bg-night-window']}>{digit}</span>
+    ))
+  }
+  <span class:list={[windowClass, 'overflow-hidden bg-accent']}>
+    <span class="flex animate-roll flex-col">
+      {
+        ROLLING_DIGITS.map((digit) => (
+          <span class="grid h-[1.45em] place-items-center">{digit}</span>
+        ))
+      }
+    </span>
+  </span>
+</div>

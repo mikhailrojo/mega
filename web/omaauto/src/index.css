@@ -4,22 +4,22 @@
   --color-cream: #fbfbf9;
   --color-paper: #ffffff;
   --color-ink: #121513;
-  --color-sun: #ffd60a;
-  --color-sun-soft: #fff6c2;
-  --color-road: #2a2f2c;
-  --color-work: #1f9d55;
-  --font-display: "Unbounded", "Noto Sans", ui-sans-serif, sans-serif;
-  --font-sans: "Geist", "Noto Sans", ui-sans-serif, system-ui, sans-serif;
-  --animate-rise: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
-  --animate-drive: drive 7s ease-in-out infinite;
-  --animate-marquee: marquee 38s linear infinite;
-  --animate-pulse-dot: pulse-dot 1.6s ease-in-out infinite;
+  --color-muted: #5f6662;
+  --color-line: #e6e7e3;
+  --color-night: #16213a;
+  --color-night-deep: #101a2e;
+  --color-night-window: #233154;
+  --color-accent: #4c7dff;
+  --color-accent-soft: #e8eeff;
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --animate-rise: rise 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-roll: roll 3.2s cubic-bezier(0.7, 0, 0.3, 1) infinite;
 }
 
 @keyframes rise {
   from {
     opacity: 0;
-    transform: translateY(28px);
+    transform: translateY(20px);
   }
   to {
     opacity: 1;
@@ -27,32 +27,14 @@
   }
 }
 
-@keyframes drive {
+@keyframes roll {
   0%,
+  45% {
+    transform: translateY(0);
+  }
+  60%,
   100% {
-    transform: translate(0, 0) rotate(-4deg);
-  }
-  50% {
-    transform: translate(-10px, -14px) rotate(3deg);
-  }
-}
-
-@keyframes marquee {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-50%);
-  }
-}
-
-@keyframes pulse-dot {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.3;
+    transform: translateY(-50%);
   }
 }
 
@@ -66,16 +48,13 @@ body {
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  font-feature-settings: "tnum" 0;
 }
 
 h1,
 h2,
 h3 {
   overflow-wrap: break-word;
-}
-
-.road-dash {
-  background-image: repeating-linear-gradient(90deg, var(--color-sun) 0 36px, transparent 36px 64px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -88,22 +67,24 @@ h3 {
 }
 
 .legal h2 {
-  margin-top: 3rem;
-  font-family: var(--font-display);
-  font-size: 1.25rem;
+  margin-top: 2.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--color-line);
+  font-size: 1.15rem;
   font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .legal p {
   margin-top: 0.85rem;
   line-height: 1.75;
-  color: color-mix(in srgb, var(--color-ink) 68%, transparent);
+  color: var(--color-muted);
 }
 
 .legal a {
-  font-weight: 700;
+  color: var(--color-accent);
+  font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: var(--color-sun);
-  text-decoration-thickness: 3px;
+  text-decoration-thickness: 1px;
   text-underline-offset: 3px;
 }

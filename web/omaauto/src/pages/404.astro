@@ -8,8 +8,8 @@ const { notFound } = getDictionary(DEFAULT_LOCALE);
 
 <BaseLayout locale={DEFAULT_LOCALE} path="/404" title={notFound.title} description={notFound.text} alternateLocales={[DEFAULT_LOCALE]}>
   <section class="px-6 py-32 text-center">
-    <h1 class="font-display text-[clamp(2.6rem,7vw,5rem)] font-bold tracking-tight">{notFound.title}</h1>
-    <p class="mt-4 text-lg text-ink/60">{notFound.text}</p>
-    <a href="/" class="mt-10 inline-block rounded-2xl bg-ink px-6 py-3.5 font-display text-sm font-semibold text-cream">{notFound.back}</a>
+    <h1 class="text-[clamp(2.6rem,7vw,5rem)] font-semibold tracking-[-0.04em]">{notFound.title}</h1>
+    <p class="mt-4 text-lg text-muted">{notFound.text}</p>
+    <a href="/" class="mt-10 inline-block rounded-full bg-night px-6 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-accent">{notFound.back}</a>
   </section>
 </BaseLayout>

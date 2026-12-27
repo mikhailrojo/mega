@@ -12,14 +12,8 @@ const { locale, inverted = false } = Astro.props;
 
 <a
   href={getLocalePath(locale, '/')}
-  class:list={['group flex items-center gap-2.5 font-display text-[1.05rem] font-bold tracking-tight', inverted ? 'text-cream' : 'text-ink']}
+  class:list={['flex items-center gap-2.5 text-[1.05rem] font-semibold tracking-tight', inverted ? 'text-white' : 'text-ink']}
 >
-  <img
-    src="/favicon-256.png"
-    alt=""
-    width="32"
-    height="32"
-    class="size-8 rounded-[0.6rem] transition-transform duration-500 group-hover:rotate-[-90deg]"
-  />
+  <img src="/icon.png" alt="" width="32" height="32" class="size-8 rounded-[0.55rem]" />
   {APP_NAME}
 </a>

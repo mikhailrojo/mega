@@ -17,10 +17,10 @@ const { path, title, heading, description, summary } = Astro.props;
 <BaseLayout locale={DEFAULT_LOCALE} path={path} title={title} description={description} alternateLocales={[DEFAULT_LOCALE]}>
   <section class="px-6 pt-16 pb-24">
     <div class="mx-auto max-w-2xl">
-      <span class="font-display text-[0.7rem] font-semibold tracking-[0.22em] text-ink/50 uppercase">Legal</span>
-      <h1 class="mt-5 font-display text-[clamp(2.4rem,6vw,4rem)] leading-[1] font-bold tracking-[-0.03em]">{heading}</h1>
-      <p class="mt-4 text-ink/60">Last updated: {LEGAL_UPDATED}</p>
-      <div class="mt-10 rounded-[1.75rem] bg-sun p-7">
+      <span class="text-[0.72rem] font-semibold tracking-[0.18em] text-accent uppercase">Legal</span>
+      <h1 class="mt-5 text-[clamp(2.4rem,6vw,4rem)] leading-[1] font-semibold tracking-[-0.04em]">{heading}</h1>
+      <p class="mt-4 text-muted">Last updated: {LEGAL_UPDATED}</p>
+      <div class="mt-10 border-l-2 border-accent bg-accent-soft px-6 py-5">
         <p class="font-medium">{summary}</p>
       </div>
       <div class="legal">

@@ -4,59 +4,25 @@ import type { Locale } from '../i18n/locales.ts';
 
 type Props = { locale: Locale };
 
-const KIND_DOT_CLASS: Record<string, string> = {
-  pending: 'bg-sun ring-2 ring-ink/10',
-  work: 'bg-work',
-  personal: 'bg-ink/25',
-};
-
 const { locale } = Astro.props;
 const { phone } = getDictionary(locale);
-const [pendingTrip, ...loggedTrips] = phone.trips;
+const hasLimitBar = phone.limitBarPercent > 0;
 ---
 
-<div class="overflow-hidden rounded-[2.8rem] border-[10px] border-ink bg-cream shadow-[0_40px_80px_-30px_rgba(18,21,19,0.6)]">
-  <div class="flex justify-center pt-2.5"><div class="h-6 w-24 rounded-full bg-ink"></div></div>
-  <div class="px-5 pt-5 pb-7">
-    <span class="text-xs font-semibold tracking-wide text-ink/45 uppercase">{phone.month}</span>
-    <div class="mt-1 flex items-baseline gap-2">
-      <b class="font-display text-4xl font-bold tracking-tight">206 €</b>
-      <span class="text-sm font-semibold text-ink/50">{phone.taxFree}</span>
-    </div>
-    <p class="mt-1 text-xs text-ink/55">{phone.workKm}</p>
-    <div class="mt-3 h-2.5 overflow-hidden rounded-full bg-ink/8">
-      <div class="h-full w-[37%] rounded-full bg-sun"></div>
-    </div>
-    <p class="mt-1.5 text-[0.68rem] text-ink/45">{phone.left}</p>
-
+<div class="overflow-hidden rounded-[2.8rem] border-[10px] border-night bg-cream shadow-[0_40px_80px_-30px_rgba(22,33,58,0.55)]">
+  <div class="flex justify-center pt-2.5"><div class="h-6 w-24 rounded-full bg-night"></div></div>
+  <div class="flex min-h-[28rem] sm:min-h-[40rem] flex-col px-6 pt-10 pb-7">
+    <span class="text-sm text-muted">{phone.monthInReport}</span>
+    <b class="mt-2 text-[3.4rem] leading-none font-semibold tracking-[-0.04em] tabular-nums">{phone.sum}</b>
+    <span class="mt-3 text-sm text-muted">{phone.summary}</span>
     {
-      pendingTrip && (
-        <div class="mt-6">
-          <span class="text-[0.68rem] font-bold tracking-[0.14em] text-ink/45 uppercase">{phone.toClassify}</span>
-          <div class="relative mt-2">
-            <div class="absolute inset-0 rounded-2xl bg-work/90"></div>
-            <div class="relative translate-x-8 rotate-[1.5deg] rounded-2xl border border-ink/10 bg-paper p-4 shadow-lg">
-              <b class="block text-sm font-semibold">{pendingTrip.route}</b>
-              <span class="mt-1 block text-xs text-ink/55">{pendingTrip.meta}</span>
-            </div>
-          </div>
-          <p class="mt-2 text-center text-[0.66rem] text-ink/40">{phone.swipeHint}</p>
+      hasLimitBar && (
+        <div class="mt-6 h-1 overflow-hidden rounded-full bg-line">
+          <div class="h-full rounded-full bg-accent" style={`width: ${phone.limitBarPercent}%`} />
         </div>
       )
     }
-
-    <div class="mt-4 divide-y divide-ink/8 rounded-2xl border border-ink/10 bg-paper">
-      {
-        loggedTrips.map((trip) => (
-          <div class="flex items-center gap-3 px-4 py-3">
-            <span class:list={['size-2.5 shrink-0 rounded-full', KIND_DOT_CLASS[trip.kind]]} />
-            <div class="min-w-0">
-              <b class="block truncate text-[0.8rem] font-semibold">{trip.route}</b>
-              <span class="block text-[0.7rem] text-ink/50">{trip.meta}</span>
-            </div>
-          </div>
-        ))
-      }
-    </div>
+    <span class:list={['text-xs text-muted', hasLimitBar ? 'mt-2' : 'mt-6 border-t border-line pt-3']}>{phone.limit}</span>
+    <div class="mt-auto rounded-2xl bg-accent py-4 text-center text-base font-semibold text-white">{phone.startTrip}</div>
   </div>
 </div>
