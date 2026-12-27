@@ -26,3 +26,5 @@ expo-env.d.ts
 backend/geo-data/
 clients/ordbok/data/sources/
 clients/ordbok/data/out/
+!clients/*/modules/*/android/
+!clients/*/modules/*/ios/
