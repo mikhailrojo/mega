@@ -1,0 +1,47 @@
+---
+import { SUPPORT_EMAIL } from '../constants/site.ts';
+import { getDictionary } from '../i18n/dictionary.ts';
+import type { Locale } from '../i18n/locales.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+const { support } = getDictionary(locale);
+---
+
+<BaseLayout locale={locale} path="/support" title={support.meta.title} description={support.meta.description}>
+  <section class="px-6 pt-16 pb-24">
+    <div class="mx-auto max-w-3xl">
+      <span class="font-display text-[0.7rem] font-semibold tracking-[0.22em] text-ink/50 uppercase">{support.eyebrow}</span>
+      <h1 class="mt-5 font-display text-[clamp(2.4rem,6vw,4rem)] leading-[1] font-bold tracking-[-0.03em]">{support.title}</h1>
+      <p class="mt-5 text-lg text-ink/60">{support.lead}</p>
+      <a
+        href={`mailto:${SUPPORT_EMAIL}`}
+        class="mt-8 inline-flex items-center gap-3 rounded-2xl bg-ink px-5 py-3.5 font-display text-sm font-semibold text-cream shadow-[0_10px_0_-4px_var(--color-sun)] transition-all hover:-translate-y-1"
+      >
+        {SUPPORT_EMAIL}
+      </a>
+
+      <div class="mt-14 space-y-3">
+        {
+          support.faq.map((item) => (
+            <details class="group rounded-[1.5rem] border border-ink/10 bg-paper px-6 py-5 open:border-ink/25">
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-6 font-display text-lg font-semibold">
+                {item.question}
+                <span class="grid size-8 shrink-0 place-items-center rounded-full bg-sun text-ink transition-transform group-open:rotate-45">+</span>
+              </summary>
+              <p class="mt-4 leading-relaxed text-ink/65">{item.answer}</p>
+            </details>
+          ))
+        }
+      </div>
+
+      <div class="mt-14 rounded-[2rem] bg-sun p-8">
+        <h2 class="font-display text-2xl font-bold">{support.contactTitle}</h2>
+        <p class="mt-2 text-ink/70">{support.contactText}</p>
+        <a href={`mailto:${SUPPORT_EMAIL}`} class="mt-4 inline-block font-bold underline underline-offset-4">{SUPPORT_EMAIL}</a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

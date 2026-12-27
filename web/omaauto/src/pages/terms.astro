@@ -1,0 +1,48 @@
+---
+import { COMPANY_NAME, SUPPORT_EMAIL } from '../constants/site.ts';
+import LegalLayout from '../layouts/LegalLayout.astro';
+---
+
+<LegalLayout
+  path="/terms"
+  title="Oma Auto - Terms of Use"
+  heading="Terms of Use"
+  description="Terms of use for the Oma Auto app and website."
+  summary="The short version: Oma Auto helps you keep a trip log, but you stay responsible for what is in it. It is free, has no ads, and is not tax advice."
+>
+  <p>
+    These terms apply to the Oma Auto app and website, provided by {COMPANY_NAME}, Estonia ("we"). By using the app you agree to them. If you
+    downloaded the app from the App Store, Apple's
+    <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Standard End User License Agreement</a> also applies.
+  </p>
+
+  <h2>What the app is</h2>
+  <p>Oma Auto records car trips and helps you keep a mileage log. It is not tax or legal advice.</p>
+
+  <h2>Your responsibility</h2>
+  <p>
+    You are responsible for the correctness of your trip log: purposes, odometer readings and the split between work and personal trips. GPS
+    distances are estimates. Check your log before you use it for compensation or tax purposes.
+  </p>
+
+  <h2>No guarantee</h2>
+  <p>
+    The app is provided "as is", without warranties of any kind. Trip detection depends on your phone, its settings and the operating system. To the
+    extent permitted by law, we are not liable for any loss arising from its use, including missed trips or tax consequences.
+  </p>
+
+  <h2>Your data</h2>
+  <p>Your trips stay on your phone. If you delete the app or lose the phone, the data is gone, so export your logs regularly.</p>
+
+  <h2>Price</h2>
+  <p>The app is free. It has no ads.</p>
+
+  <h2>Privacy</h2>
+  <p>How we handle data is described in the <a href="/privacy">Privacy Policy</a>.</p>
+
+  <h2>Changes and law</h2>
+  <p>We may update these terms; the date above shows the latest version. These terms are governed by the laws of Estonia.</p>
+
+  <h2>Contact</h2>
+  <p><a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></p>
+</LegalLayout>

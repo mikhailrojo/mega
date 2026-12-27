@@ -1,0 +1,15 @@
+---
+import { DEFAULT_LOCALE } from '../i18n/locales.ts';
+import { getDictionary } from '../i18n/dictionary.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const { notFound } = getDictionary(DEFAULT_LOCALE);
+---
+
+<BaseLayout locale={DEFAULT_LOCALE} path="/404" title={notFound.title} description={notFound.text} alternateLocales={[DEFAULT_LOCALE]}>
+  <section class="px-6 py-32 text-center">
+    <h1 class="font-display text-[clamp(2.6rem,7vw,5rem)] font-bold tracking-tight">{notFound.title}</h1>
+    <p class="mt-4 text-lg text-ink/60">{notFound.text}</p>
+    <a href="/" class="mt-10 inline-block rounded-2xl bg-ink px-6 py-3.5 font-display text-sm font-semibold text-cream">{notFound.back}</a>
+  </section>
+</BaseLayout>

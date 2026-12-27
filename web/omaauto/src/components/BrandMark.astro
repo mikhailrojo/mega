@@ -1,0 +1,25 @@
+---
+import { APP_NAME } from '../constants/site.ts';
+import { getLocalePath, type Locale } from '../i18n/locales.ts';
+
+type Props = {
+  locale: Locale;
+  inverted?: boolean;
+};
+
+const { locale, inverted = false } = Astro.props;
+---
+
+<a
+  href={getLocalePath(locale, '/')}
+  class:list={['group flex items-center gap-2.5 font-display text-[1.05rem] font-bold tracking-tight', inverted ? 'text-cream' : 'text-ink']}
+>
+  <img
+    src="/favicon-256.png"
+    alt=""
+    width="32"
+    height="32"
+    class="size-8 rounded-[0.6rem] transition-transform duration-500 group-hover:rotate-[-90deg]"
+  />
+  {APP_NAME}
+</a>

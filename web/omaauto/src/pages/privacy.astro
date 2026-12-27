@@ -1,0 +1,72 @@
+---
+import { COMPANY_NAME, SUPPORT_EMAIL } from '../constants/site.ts';
+import LegalLayout from '../layouts/LegalLayout.astro';
+---
+
+<LegalLayout
+  path="/privacy"
+  title="Oma Auto - Privacy Policy"
+  heading="Privacy Policy"
+  description="Your trips and routes stay on your phone. No accounts, no ads, no analytics."
+  summary="The short version: your trips, routes and odometer stay on your phone. There is no account, no analytics and no ads. Only the company name you search for passes through our server, and we keep nothing."
+>
+  <p>Oma Auto is provided by {COMPANY_NAME}, Estonia ("we").</p>
+
+  <h2>What the app does</h2>
+  <p>Oma Auto records your car trips and builds a monthly mileage log (sõidupäevik). It has no accounts and does not ask for an email, phone number or contacts.</p>
+
+  <h2>Location and trips</h2>
+  <p>
+    The app uses your location, also in the background if you allow it, to notice when a car trip starts and ends and to measure its distance. Your
+    location, routes, trips, odometer readings, car, company details and the edit history of trips are stored only on your phone and are never sent
+    to us.
+  </p>
+  <p>
+    To show place names and the trip map, the phone's built-in map service (Apple Maps on iPhone, Google on Android) receives the coordinates of the
+    start and end of a trip, under that provider's own privacy policy.
+  </p>
+
+  <h2>Company search</h2>
+  <p>
+    When you type your company name, the text you type is sent to our server, which looks it up in the public Estonian Business Register
+    (e-Äriregister) and returns matching companies. The request carries a random identifier created by the app, not linked to you or any account. We
+    do not store the search text or the identifier.
+  </p>
+
+  <h2>Reports</h2>
+  <p>The PDF and other exports are created on your phone. They leave the phone only when you share them yourself, for example by email to your accountant.</p>
+
+  <h2>Notifications</h2>
+  <p>Notifications about finished trips are created on the phone. No push service is used.</p>
+
+  <h2>What we do not do</h2>
+  <p>No ads, no analytics, no tracking across other apps or websites, no selling or sharing data with third parties. This website does not use analytics or tracking cookies either.</p>
+
+  <h2>Where it is processed</h2>
+  <p>Our server runs on Railway. It only forwards company searches to the Business Register and keeps no copy.</p>
+
+  <h2>Your choices</h2>
+  <p>
+    You can turn off location or background location at any time in the phone settings; trips can then be added by hand. Deleting the app removes
+    everything it stored on your phone. Questions: <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
+  </p>
+
+  <h2>Children</h2>
+  <p>Oma Auto is meant for adults who drive for work and does not knowingly collect data from children.</p>
+
+  <h2>Kokkuvõte eesti keeles</h2>
+  <p>
+    Rakendus kasutab asukohta (soovi korral ka taustal), et märgata autosõite ja mõõta nende pikkust. Asukoht, marsruudid, sõidud, odomeetri näidud
+    ja muudatuste ajalugu on ainult sinu telefonis ega jõua meieni. Ettevõtte otsingul saadetakse sisestatud tekst meie serverisse, mis otsib selle
+    avalikust äriregistrist; me ei salvesta seda. Reklaami ja analüütikat pole, andmeid kolmandatele ei anta. Rakenduse kustutamine kustutab kõik
+    andmed.
+  </p>
+
+  <h2>Кратко по-русски</h2>
+  <p>
+    Приложение использует геопозицию (с разрешения - и в фоне), чтобы замечать поездки и считать их длину. Геопозиция, маршруты, поездки, показания
+    одометра и история правок хранятся только на телефоне и к нам не попадают. При поиске фирмы введённый текст уходит на наш сервер, который ищет
+    его в открытом бизнес-регистре; мы его не сохраняем. Рекламы и аналитики нет, третьим лицам ничего не передаётся. Удаление приложения удаляет все
+    данные.
+  </p>
+</LegalLayout>

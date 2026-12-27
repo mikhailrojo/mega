@@ -1,0 +1,12 @@
+---
+import { NON_DEFAULT_LOCALES, type Locale } from '../../i18n/locales.ts';
+import SupportPage from '../../views/SupportPage.astro';
+
+export const getStaticPaths = () => NON_DEFAULT_LOCALES.map((locale) => ({ params: { locale }, props: { locale } }));
+
+type Props = { locale: Locale };
+
+const { locale } = Astro.props;
+---
+
+<SupportPage locale={locale} />
