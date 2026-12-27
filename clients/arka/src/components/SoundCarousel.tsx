@@ -1,6 +1,7 @@
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
+import { getSoundDurationLabel } from '../sounds/alarm-sound';
 import type { AlarmSound } from '../sounds/alarm-sound';
 import { getSoundGradient, getWaveformBars } from '../tracks/track-visuals';
 import { COLORS, FONTS } from '../constants';
@@ -50,7 +51,7 @@ export const SoundCarousel = ({
         ) : (
           <>
             <Text style={styles.addTitle}>{strings.addOwnSound}</Text>
-            <Text style={styles.addHint}>{strings.addOwnSoundHint}</Text>
+            <Text style={styles.addHint}>{Platform.OS === 'ios' ? strings.addOwnSoundHint : strings.addOwnSoundHintAnyLength}</Text>
             <Pressable
               accessibilityRole="button"
               onPress={onRecord}
@@ -130,9 +131,7 @@ export const SoundCarousel = ({
                 </Text>
               </View>
               <View style={styles.footer}>
-                <Text style={styles.meta}>
-                  {durationSeconds} {strings.seconds}
-                </Text>
+                <Text style={styles.meta}>{getSoundDurationLabel(sound.durationSeconds, strings.seconds)}</Text>
                 <Pressable
                   accessibilityLabel={isPlaying ? strings.pause(sound.title) : strings.listen(sound.title)}
                   style={styles.play}

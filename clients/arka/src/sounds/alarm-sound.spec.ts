@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getCatalogSounds, getOwnSoundTitle, getRenamedTitle } from './alarm-sound';
+import { getCatalogSounds, getOwnSoundTitle, getRenamedTitle, getSoundDurationLabel } from './alarm-sound';
 import type { Track } from '../api/track';
 
 const TRACK: Track = {
@@ -38,5 +38,16 @@ describe('getRenamedTitle', () => {
 
   it('cuts a long title to 40 characters', () => {
     expect(getRenamedTitle('a'.repeat(50))).toHaveLength(40);
+  });
+});
+
+describe('getSoundDurationLabel', () => {
+  it('shows short sounds in seconds', () => {
+    expect(getSoundDurationLabel(18.4, 'sec')).toBe('18 sec');
+  });
+
+  it('shows sounds of a minute and longer as m:ss', () => {
+    expect(getSoundDurationLabel(60, 'sec')).toBe('1:00');
+    expect(getSoundDurationLabel(245.2, 'sec')).toBe('4:05');
   });
 });

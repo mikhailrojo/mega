@@ -1,3 +1,4 @@
+import { Platform } from 'react-native';
 import { File, Paths } from 'expo-file-system';
 import { randomUUID } from 'expo-crypto';
 import { ArkaAudioImport } from '../../modules/arka-audio-import';
@@ -9,6 +10,7 @@ import { OWN_SOUND_MAX_SECONDS } from './recording';
 const OWN_SOUNDS_FILE_NAME = 'own-sounds.json';
 const OWN_SOUND_PREFIX = 'arka-own-';
 const OWN_SOUND_EXTENSION = '.wav';
+const IMPORTED_SOUND_MAX_SECONDS = Platform.OS === 'ios' ? OWN_SOUND_MAX_SECONDS : null;
 
 export type PickedAudio = { uri: string; name: string };
 
@@ -32,7 +34,7 @@ export const setOwnSoundImported = async (pickedAudio: PickedAudio, fallbackTitl
   const soundId = `${OWN_SOUND_PREFIX}${randomUUID()}`;
   const fileName = `${soundId}${OWN_SOUND_EXTENSION}`;
   const destination = new File(getSoundsDirectory(), fileName);
-  const durationSeconds = await ArkaAudioImport.convertToAlarmSound(pickedAudio.uri, destination.uri, OWN_SOUND_MAX_SECONDS);
+  const durationSeconds = await ArkaAudioImport.convertToAlarmSound(pickedAudio.uri, destination.uri, IMPORTED_SOUND_MAX_SECONDS);
   const ownSound: AlarmSound = {
     soundId,
     title: getOwnSoundTitle(pickedAudio.name, fallbackTitle),

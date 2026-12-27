@@ -5,8 +5,8 @@ import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
-import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -24,15 +24,21 @@ private const val WAVE_ID = "WAVE"
 private const val FORMAT_ID = "fmt "
 private const val DATA_ID = "data"
 
-private data class DecodedAudio(val pcm: ByteArray, val sampleRate: Int, val channelCount: Int)
+private data class AudioShape(val sampleRate: Int, val channelCount: Int) {
+  val frameSize: Int
+    get() = channelCount * BYTES_PER_SAMPLE
+}
 
 private fun getAudioTrackIndex(extractor: MediaExtractor): Int =
   (0 until extractor.trackCount).firstOrNull { trackIndex ->
     extractor.getTrackFormat(trackIndex).getString(MediaFormat.KEY_MIME)?.startsWith(AUDIO_MIME_PREFIX) == true
   } ?: throw AudioConversionException()
 
-private fun getMaxBytes(sampleRate: Int, channelCount: Int, maxSeconds: Double): Int =
-  (maxSeconds * sampleRate).toInt() * channelCount * BYTES_PER_SAMPLE
+private fun getAudioShape(format: MediaFormat): AudioShape =
+  AudioShape(format.getInteger(MediaFormat.KEY_SAMPLE_RATE), format.getInteger(MediaFormat.KEY_CHANNEL_COUNT))
+
+private fun getMaxBytes(audioShape: AudioShape, maxSeconds: Double?): Long =
+  maxSeconds?.let { seconds -> (seconds * audioShape.sampleRate).toLong() * audioShape.frameSize } ?: Long.MAX_VALUE
 
 private fun setInputQueued(extractor: MediaExtractor, decoder: MediaCodec): Boolean {
   val inputIndex = decoder.dequeueInputBuffer(DEQUEUE_TIMEOUT_MICROSECONDS)
@@ -50,7 +56,7 @@ private fun setInputQueued(extractor: MediaExtractor, decoder: MediaCodec): Bool
   return false
 }
 
-private fun getDecodedAudio(context: Context, sourceUri: Uri, maxSeconds: Double): DecodedAudio {
+private fun setPcmWritten(context: Context, sourceUri: Uri, output: RandomAccessFile, maxSeconds: Double?): AudioShape {
   val extractor = MediaExtractor()
   extractor.setDataSource(context, sourceUri, null)
   val trackIndex = getAudioTrackIndex(extractor)
@@ -59,9 +65,9 @@ private fun getDecodedAudio(context: Context, sourceUri: Uri, maxSeconds: Double
   val decoder = MediaCodec.createDecoderByType(inputFormat.getString(MediaFormat.KEY_MIME) ?: throw AudioConversionException())
   decoder.configure(inputFormat, null, null, 0)
   decoder.start()
-  val pcm = ByteArrayOutputStream()
   val bufferInfo = MediaCodec.BufferInfo()
   var outputFormat = inputFormat
+  var writtenBytes = 0L
   var isInputDone = false
   var isOutputDone = false
   try {
@@ -74,18 +80,15 @@ private fun getDecodedAudio(context: Context, sourceUri: Uri, maxSeconds: Double
         outputFormat = decoder.outputFormat
       }
       if (outputIndex >= 0) {
+        val maxBytes = getMaxBytes(getAudioShape(outputFormat), maxSeconds)
         val outputBuffer = decoder.getOutputBuffer(outputIndex) ?: throw AudioConversionException()
-        val chunk = ByteArray(bufferInfo.size)
+        val chunk = ByteArray(minOf(bufferInfo.size.toLong(), maxBytes - writtenBytes).toInt())
         outputBuffer.position(bufferInfo.offset)
         outputBuffer.get(chunk)
-        pcm.write(chunk)
+        output.write(chunk)
+        writtenBytes += chunk.size
         decoder.releaseOutputBuffer(outputIndex, false)
-        val maxBytes = getMaxBytes(
-          outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE),
-          outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT),
-          maxSeconds,
-        )
-        isOutputDone = bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0 || pcm.size() >= maxBytes
+        isOutputDone = bufferInfo.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0 || writtenBytes >= maxBytes
       }
     }
   } finally {
@@ -93,26 +96,28 @@ private fun getDecodedAudio(context: Context, sourceUri: Uri, maxSeconds: Double
     decoder.release()
     extractor.release()
   }
-  val sampleRate = outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-  val channelCount = outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-  val maxBytes = getMaxBytes(sampleRate, channelCount, maxSeconds)
-  return DecodedAudio(pcm.toByteArray().copyOf(minOf(pcm.size(), maxBytes)), sampleRate, channelCount)
+  return getAudioShape(outputFormat)
 }
 
-private fun getFadedPcm(decodedAudio: DecodedAudio): ByteArray {
-  val samples = ByteBuffer.wrap(decodedAudio.pcm).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
-  val frameCount = samples.limit() / decodedAudio.channelCount
-  val fadeFrameCount = minOf(frameCount, (FADE_OUT_SECONDS * decodedAudio.sampleRate).toInt())
-  val fadeStartFrame = frameCount - fadeFrameCount
+private fun setFadeOut(output: RandomAccessFile, dataSize: Long, audioShape: AudioShape) {
+  val fadeFrameCount = minOf(dataSize / audioShape.frameSize, (FADE_OUT_SECONDS * audioShape.sampleRate).toLong()).toInt()
+  val fadeStart = WAV_HEADER_SIZE + dataSize - fadeFrameCount.toLong() * audioShape.frameSize
+  val tail = ByteArray(fadeFrameCount * audioShape.frameSize)
+  output.seek(fadeStart)
+  output.readFully(tail)
+  val samples = ByteBuffer.wrap(tail).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer()
   val fadedSamples = ShortArray(samples.limit()) { sampleIndex ->
-    val frameIndex = sampleIndex / decodedAudio.channelCount
-    val gain = if (frameIndex < fadeStartFrame) 1.0 else (frameCount - frameIndex).toDouble() / maxOf(1, fadeFrameCount)
+    val frameIndex = sampleIndex / audioShape.channelCount
+    val gain = (fadeFrameCount - frameIndex).toDouble() / maxOf(1, fadeFrameCount)
     (samples.get(sampleIndex) * gain).toInt().toShort()
   }
-  return ByteBuffer.allocate(fadedSamples.size * BYTES_PER_SAMPLE)
-    .order(ByteOrder.LITTLE_ENDIAN)
-    .apply { asShortBuffer().put(fadedSamples) }
-    .array()
+  output.seek(fadeStart)
+  output.write(
+    ByteBuffer.allocate(tail.size)
+      .order(ByteOrder.LITTLE_ENDIAN)
+      .apply { asShortBuffer().put(fadedSamples) }
+      .array(),
+  )
 }
 
 private fun getWavHeader(dataSize: Int, sampleRate: Int, channelCount: Int): ByteArray =
@@ -133,13 +138,16 @@ private fun getWavHeader(dataSize: Int, sampleRate: Int, channelCount: Int): Byt
     .putInt(dataSize)
     .array()
 
-fun convertToAlarmSound(context: Context, sourceUri: Uri, destination: File, maxSeconds: Double): Double {
-  val decodedAudio = getDecodedAudio(context, sourceUri, maxSeconds)
-  val fadedPcm = getFadedPcm(decodedAudio)
+fun convertToAlarmSound(context: Context, sourceUri: Uri, destination: File, maxSeconds: Double?): Double {
   destination.parentFile?.mkdirs()
-  destination.outputStream().use { outputStream ->
-    outputStream.write(getWavHeader(fadedPcm.size, decodedAudio.sampleRate, decodedAudio.channelCount))
-    outputStream.write(fadedPcm)
+  return RandomAccessFile(destination, "rw").use { output ->
+    output.setLength(0)
+    output.write(ByteArray(WAV_HEADER_SIZE))
+    val audioShape = setPcmWritten(context, sourceUri, output, maxSeconds)
+    val dataSize = output.length() - WAV_HEADER_SIZE
+    setFadeOut(output, dataSize, audioShape)
+    output.seek(0)
+    output.write(getWavHeader(dataSize.toInt(), audioShape.sampleRate, audioShape.channelCount))
+    dataSize.toDouble() / (audioShape.sampleRate * audioShape.frameSize)
   }
-  return fadedPcm.size.toDouble() / (decodedAudio.sampleRate * decodedAudio.channelCount * BYTES_PER_SAMPLE)
 }

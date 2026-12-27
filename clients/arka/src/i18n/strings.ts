@@ -28,6 +28,7 @@ export type Strings = {
   trackLabel: (trackTitle: string, seconds: number) => string;
   addOwnSound: string;
   addOwnSoundHint: string;
+  addOwnSoundHintAnyLength: string;
   recordSound: string;
   fromFiles: string;
   recordTitle: string;
@@ -97,6 +98,7 @@ const RU: Strings = {
   trackLabel: (trackTitle, seconds) => `${trackTitle}, ${seconds} секунд`,
   addOwnSound: 'Свой звук',
   addOwnSoundHint: 'До 30 секунд',
+  addOwnSoundHintAnyLength: 'Файлы любой длины',
   recordSound: 'Записать',
   fromFiles: 'Из файлов',
   recordTitle: 'Свой звук',
@@ -161,6 +163,7 @@ const ET: Strings = {
   trackLabel: (trackTitle, seconds) => `${trackTitle}, ${seconds} sekundit`,
   addOwnSound: 'Oma heli',
   addOwnSoundHint: 'Kuni 30 sekundit',
+  addOwnSoundHintAnyLength: 'Igas pikkuses failid',
   recordSound: 'Salvesta',
   fromFiles: 'Failidest',
   recordTitle: 'Oma heli',
@@ -225,6 +228,7 @@ const EN: Strings = {
   trackLabel: (trackTitle, seconds) => `${trackTitle}, ${seconds} seconds`,
   addOwnSound: 'Your own sound',
   addOwnSoundHint: 'Up to 30 seconds',
+  addOwnSoundHintAnyLength: 'Files of any length',
   recordSound: 'Record',
   fromFiles: 'From Files',
   recordTitle: 'Your own sound',

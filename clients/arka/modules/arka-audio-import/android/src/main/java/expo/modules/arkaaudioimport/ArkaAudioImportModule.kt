@@ -17,11 +17,13 @@ class ArkaAudioImportModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("ArkaAudioImport")
 
-    AsyncFunction("convertToAlarmSound") { sourceUri: String, destinationUri: String, maxSeconds: Double ->
+    AsyncFunction("convertToAlarmSound") { sourceUri: String, destinationUri: String, maxSeconds: Double? ->
       val destinationPath = Uri.parse(destinationUri).path ?: throw AudioConversionException()
+      val destination = File(destinationPath)
       try {
-        convertToAlarmSound(context, Uri.parse(sourceUri), File(destinationPath), maxSeconds)
+        convertToAlarmSound(context, Uri.parse(sourceUri), destination, maxSeconds)
       } catch (exception: Exception) {
+        destination.delete()
         throw AudioConversionException()
       }
     }
