@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { bodyStyles, CountedSwitch, OdometerFields, PurposeFields, TripStats } from '../components/trip-body';
@@ -9,7 +9,24 @@ import { getFullDateText, getGroupedNumber, getKmText, getTimeText } from '../fo
 import { useStrings } from '../i18n/strings-context';
 import { COLORS, FONTS } from '../theme';
 import { getHasCoordinates, type TripPoints } from '../trips/map-camera';
-import type { ManualTripFinish, ManualTripState } from '../trips/trip';
+import type { ManualTripFinish, ManualTripPlaces, ManualTripState } from '../trips/trip';
+import { getAddedTripRoute, type AddedTripRoute } from '../trips/added-trip-route';
+import { KeyboardScreen } from '../components/keyboard-screen';
+
+const ROUTE_DELAY_MS = 800;
+
+const getRoutePlaces = (route: AddedTripRoute | null, fromName: string, toName: string): ManualTripPlaces | null =>
+  route === null
+    ? null
+    : {
+        startLabel: fromName.trim(),
+        endLabel: toName.trim(),
+        startLatitude: route.from.latitude,
+        startLongitude: route.from.longitude,
+        endLatitude: route.to.latitude,
+        endLongitude: route.to.longitude,
+        points: route.points,
+      };
 
 export type TripStartInput = {
   odometerStart: number;
@@ -32,25 +49,28 @@ export const StartTripScreen = ({ odometer, carPlate, onCancel, onStart }: Start
   const [plateText, setPlateText] = useState(carPlate);
   const [purpose, setPurpose] = useState('');
   return (
-    <KeyboardAvoidingView behavior="padding" style={[flowStyles.screen, { paddingTop: insets.top + 8 }]}>
-      <ScrollView contentContainerStyle={flowStyles.content} keyboardShouldPersistTaps="handled">
-        <Pressable accessibilityRole="button" onPress={onCancel} style={flowStyles.cancel}>
-          <Text style={flowStyles.cancelText}>{strings.cancel}</Text>
-        </Pressable>
-        <Title>{strings.newTrip}</Title>
-        <BigNumberInput label={strings.odometerNowKm} value={odometerText} onChangeText={setOdometerText} hint={isFirstTrip ? strings.odometerFirstHint : strings.odometerLastHint} />
-        <PurposeFields purpose={purpose} onChange={setPurpose} />
-        {carPlate === '' ? <Field label={strings.carPlate} value={plateText} onChangeText={setPlateText} placeholder="123 ABC" autoCapitalize="characters" /> : null}
-      </ScrollView>
-      <View style={[flowStyles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        <Button
-          title={strings.go}
-          variant="accent"
-          onPress={() => onStart({ odometerStart: Number(odometerText) || 0, purpose: purpose.trim(), carPlate: plateText.trim() })}
-          isDisabled={odometerText === ''}
-        />
-      </View>
-    </KeyboardAvoidingView>
+    <KeyboardScreen
+      style={[flowStyles.screen, { paddingTop: insets.top + 8 }]}
+      contentContainerStyle={flowStyles.content}
+      footer={
+        <View style={[flowStyles.footer, { paddingBottom: insets.bottom + 12 }]}>
+          <Button
+            title={strings.go}
+            variant="accent"
+            onPress={() => onStart({ odometerStart: Number(odometerText) || 0, purpose: purpose.trim(), carPlate: plateText.trim() })}
+            isDisabled={odometerText === ''}
+          />
+        </View>
+      }
+    >
+      <Pressable accessibilityRole="button" onPress={onCancel} style={flowStyles.cancel}>
+        <Text style={flowStyles.cancelText}>{strings.cancel}</Text>
+      </Pressable>
+      <Title>{strings.newTrip}</Title>
+      <BigNumberInput label={strings.odometerNowKm} value={odometerText} onChangeText={setOdometerText} hint={isFirstTrip ? strings.odometerFirstHint : strings.odometerLastHint} />
+      <PurposeFields purpose={purpose} onChange={setPurpose} />
+      {carPlate === '' ? <Field label={strings.carPlate} value={plateText} onChangeText={setPlateText} placeholder={strings.platePlaceholder} autoCapitalize="characters" /> : null}
+    </KeyboardScreen>
   );
 };
 
@@ -72,7 +92,7 @@ const getStatePoints = (state: ManualTripState): TripPoints => ({
 export const EndTripScreen = ({ state, ratePerKm, onSave }: EndTripScreenProps) => {
   const strings = useStrings();
   const insets = useSafeAreaInsets();
-  const [endedAt] = useState(() => Date.now());
+  const [endedAt] = useState(() => state.endedAt ?? Date.now());
   const [isCounted, setIsCounted] = useState(true);
   const [purpose, setPurpose] = useState(state.purpose);
   const [odometerStartText, setOdometerStartText] = useState(String(Math.round(state.odometerStart)));
@@ -81,34 +101,73 @@ export const EndTripScreen = ({ state, ratePerKm, onSave }: EndTripScreenProps) 
   const odometerEnd = Number(odometerEndText) || 0;
   const odometerKm = odometerEnd - odometerStart;
   const points = getStatePoints(state);
+  const hasMap = getHasCoordinates(points);
+  const [fromName, setFromName] = useState('');
+  const [toName, setToName] = useState('');
+  const [route, setRoute] = useState<AddedTripRoute | null>(null);
+  const hasPlaces = fromName.trim() !== '' && toName.trim() !== '';
+
+  useEffect(() => {
+    if (hasMap || !hasPlaces) {
+      return undefined;
+    }
+    let isCurrent = true;
+    const timer = setTimeout(() => {
+      void getAddedTripRoute(fromName, toName).then((foundRoute) => {
+        if (!isCurrent) {
+          return;
+        }
+        setRoute(foundRoute);
+      });
+    }, ROUTE_DELAY_MS);
+    return () => {
+      isCurrent = false;
+      clearTimeout(timer);
+    };
+  }, [hasMap, hasPlaces, fromName, toName]);
+
+  const places = hasPlaces ? getRoutePlaces(route, fromName, toName) : null;
+  const routeKm = places === null || route === null ? null : route.km;
+  const savedOdometerEnd = odometerKm <= 0 && routeKm !== null ? Math.round(odometerStart + routeKm) : odometerEnd;
+  const shownKm = odometerKm > 0 ? odometerKm : (routeKm ?? state.distanceKm);
   return (
-    <KeyboardAvoidingView behavior="padding" style={[flowStyles.screen, { paddingTop: insets.top + 16 }]}>
-      <ScrollView contentContainerStyle={flowStyles.content} keyboardShouldPersistTaps="handled">
-        {getHasCoordinates(points) ? <TripMap trip={points} tripStartedAt={state.startedAt} /> : null}
-        <View>
-          <Text style={[bodyStyles.title, isCounted ? null : bodyStyles.faint]}>{strings.tripFinished}</Text>
-          <Text style={bodyStyles.muted}>{`${getFullDateText(state.startedAt)} · ${getTimeText(state.startedAt)}-${getTimeText(endedAt)}`}</Text>
+    <KeyboardScreen
+      style={[flowStyles.screen, { paddingTop: insets.top + 16 }]}
+      contentContainerStyle={flowStyles.content}
+      footer={
+        <View style={[flowStyles.footer, { paddingBottom: insets.bottom + 12 }]}>
+          <Button
+            title={strings.done}
+            variant="accent"
+            onPress={() => onSave({ odometerStart, odometerEnd: savedOdometerEnd, purpose: isCounted ? purpose.trim() : '', isCounted, endedAt, places })}
+            isDisabled={odometerEnd < odometerStart}
+          />
         </View>
-        <TripStats distanceKm={odometerKm > 0 ? odometerKm : state.distanceKm} durationMs={endedAt - state.startedAt} ratePerKm={ratePerKm} isCounted={isCounted} />
-        <CountedSwitch isCounted={isCounted} onChange={setIsCounted} />
-        {isCounted ? <PurposeFields purpose={purpose} onChange={setPurpose} /> : null}
-        <OdometerFields
-          startText={odometerStartText}
-          endText={odometerEndText}
-          onStartChange={setOdometerStartText}
-          onEndChange={setOdometerEndText}
-          hint={strings.getGpsSum(getGroupedNumber(state.odometerStart), getKmText(state.distanceKm))}
-        />
-      </ScrollView>
-      <View style={[flowStyles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        <Button
-          title={strings.done}
-          variant="accent"
-          onPress={() => onSave({ odometerStart, odometerEnd, purpose: isCounted ? purpose.trim() : '', isCounted, endedAt })}
-          isDisabled={odometerEnd < odometerStart}
-        />
+      }
+    >
+      {hasMap ? <TripMap trip={points} tripStartedAt={state.startedAt} /> : null}
+      <View>
+        <Text style={[bodyStyles.title, isCounted ? null : bodyStyles.faint]}>{strings.tripFinished}</Text>
+        <Text style={bodyStyles.muted}>{`${getFullDateText(state.startedAt)} · ${getTimeText(state.startedAt)}-${getTimeText(endedAt)}`}</Text>
       </View>
-    </KeyboardAvoidingView>
+      <TripStats distanceKm={shownKm} durationMs={endedAt - state.startedAt} ratePerKm={ratePerKm} isCounted={isCounted} />
+      <CountedSwitch isCounted={isCounted} onChange={setIsCounted} />
+      {hasMap ? null : (
+        <View style={flowStyles.places}>
+          <Field label={strings.fromLabel} value={fromName} onChangeText={setFromName} autoCapitalize="words" />
+          <Field label={strings.toLabel} value={toName} onChangeText={setToName} autoCapitalize="words" />
+          {routeKm === null ? null : <Text style={bodyStyles.label}>{strings.getEndRouteKm(getKmText(routeKm))}</Text>}
+        </View>
+      )}
+      {isCounted ? <PurposeFields purpose={purpose} onChange={setPurpose} /> : null}
+      <OdometerFields
+        startText={odometerStartText}
+        endText={odometerEndText}
+        onStartChange={setOdometerStartText}
+        onEndChange={setOdometerEndText}
+        hint={strings.getGpsSum(getGroupedNumber(state.odometerStart), getKmText(state.distanceKm))}
+      />
+    </KeyboardScreen>
   );
 };
 
@@ -118,4 +177,5 @@ const flowStyles = StyleSheet.create({
   cancel: { alignSelf: 'flex-start', paddingVertical: 10 },
   cancelText: { fontFamily: FONTS.regular, fontSize: 15, color: COLORS.muted },
   footer: { paddingHorizontal: 22, paddingTop: 8 },
+  places: { gap: 4 },
 });

@@ -68,8 +68,14 @@ let databasePromise: Promise<SQLite.SQLiteDatabase> | undefined;
 
 const getDatabase = (): Promise<SQLite.SQLiteDatabase> => {
   databasePromise ??= SQLite.openDatabaseAsync(APP_STATE_DATABASE_NAME).then(async (database) => {
-    await database.execAsync(SCHEMA);
+    await database.execAsync(SCHEMA).catch(async (error: unknown) => {
+      await database.closeAsync();
+      throw error;
+    });
     return database;
+  }).catch((error: unknown) => {
+    databasePromise = undefined;
+    throw error;
   });
   return databasePromise;
 };
@@ -193,6 +199,12 @@ export const getTripRoute = async (tripStartedAt: number): Promise<RoutePoint[]>
 export const removeTripPoints = async (tripStartedAt: number): Promise<undefined> => {
   const database = await getDatabase();
   await database.runAsync('DELETE FROM trip_points WHERE trip_started_at = ?', tripStartedAt);
+  return undefined;
+};
+
+export const removeTripPointsAfter = async (tripStartedAt: number, recordedAt: number): Promise<undefined> => {
+  const database = await getDatabase();
+  await database.runAsync('DELETE FROM trip_points WHERE trip_started_at = ? AND recorded_at > ?', tripStartedAt, recordedAt);
   return undefined;
 };
 

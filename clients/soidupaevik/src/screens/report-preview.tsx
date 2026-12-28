@@ -3,21 +3,18 @@ import { WebView } from 'react-native-webview';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SheetModal } from '../components/sheet-modal';
-import { Button } from '../components/ui';
 import { useStrings } from '../i18n/strings-context';
 import { COLORS, FONTS } from '../theme';
 
 type ReportPreviewProps = {
   html: string | null;
   title: string;
-  isBusy: boolean;
   onClose: () => void;
-  onShare: (() => void) | null;
 };
 
 const WEB_ORIGINS = ['*'];
 
-export const ReportPreview = ({ html, title, isBusy, onClose, onShare }: ReportPreviewProps) => {
+export const ReportPreview = ({ html, title, onClose }: ReportPreviewProps) => {
   const strings = useStrings();
   const insets = useSafeAreaInsets();
   if (html === null) {
@@ -35,7 +32,7 @@ export const ReportPreview = ({ html, title, isBusy, onClose, onShare }: ReportP
         </View>
         <WebView originWhitelist={WEB_ORIGINS} source={{ html }} style={previewStyles.page} scalesPageToFit />
         <View style={[previewStyles.footer, { paddingBottom: insets.bottom + 12 }]}>
-          {onShare === null ? <Text style={previewStyles.note}>{strings.samplePreviewOnly}</Text> : <Button title={strings.send} isDisabled={isBusy} onPress={onShare} />}
+          <Text style={previewStyles.note}>{strings.samplePreviewOnly}</Text>
         </View>
       </View>
     </SheetModal>

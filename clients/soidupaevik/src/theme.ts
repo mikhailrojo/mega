@@ -17,6 +17,7 @@ export const COLORS = {
   accent: '#4C7DFF',
   accentSoft: '#E8EEFF',
   accentInk: '#FFFFFF',
+  dim: 'rgba(10,14,25,0.35)',
   danger: '#C0392B',
   white: '#FFFFFF',
 };

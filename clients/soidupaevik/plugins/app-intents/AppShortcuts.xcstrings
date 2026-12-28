@@ -1,0 +1,124 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "Start a trip in ${applicationName}": {
+      "localizations": {
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Начни поездку в ${applicationName}",
+              "Начать поездку в ${applicationName}"
+            ]
+          }
+        },
+        "et": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Alusta sõitu ${applicationName}s",
+              "Alusta sõitu rakenduses ${applicationName}"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Aloita ajo ${applicationName}ssa",
+              "Aloita ajo sovelluksessa ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Start trip with ${applicationName}": {
+      "localizations": {
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Поехали в ${applicationName}"
+            ]
+          }
+        },
+        "et": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Sõit ${applicationName}ga"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lähde ajoon sovelluksella ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "End the trip in ${applicationName}": {
+      "localizations": {
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Заверши поездку в ${applicationName}",
+              "Завершить поездку в ${applicationName}"
+            ]
+          }
+        },
+        "et": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lõpeta sõit ${applicationName}s",
+              "Lõpeta sõit rakenduses ${applicationName}"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Lopeta ajo ${applicationName}ssa",
+              "Lopeta ajo sovelluksessa ${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Finish trip with ${applicationName}": {
+      "localizations": {
+        "ru": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Закончи поездку в ${applicationName}"
+            ]
+          }
+        },
+        "et": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Sõit läbi ${applicationName}ga"
+            ]
+          }
+        },
+        "fi": {
+          "stringSet": {
+            "state": "translated",
+            "values": [
+              "Päätä ajo sovelluksessa ${applicationName}"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

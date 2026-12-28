@@ -8,11 +8,14 @@ import { Button, Title } from '../components/ui';
 import { getEventLog, type LoggedEvent } from '../diagnostics/event-log';
 import { getLastLocation, getPointsToday } from '../diagnostics/location-stats';
 import { getDateText, getKmText, getTimeText } from '../format';
+import type { DiagnosticsLabels } from '../i18n/strings';
 import { useStrings } from '../i18n/strings-context';
 import { getIsNotificationGranted } from '../notifications/notifications';
-import { getMotionAuthorization } from '../../modules/motion-activity';
+import { getDeviceUuid } from '../device/device-uuid';
+import { getLastShortcutRunAt, getPendingShortcutRequests } from '../../modules/shortcut-intents';
 import { getIsRemoteStartSent, getPushTokenState, type PushTokenState } from '../live-activity/push-to-start';
 import { COLORS, FONTS } from '../theme';
+import { getStoredLocationMode, type StoredLocationMode } from '../tracking/location-mode-store';
 import { getAccessLevel, getIsTracking } from '../tracking/tracking';
 import { getAutoTripState, getManualTripState } from '../trips/trip-service';
 
@@ -33,6 +36,14 @@ const getStampText = (timestamp: number | null, noneText: string): string => (ti
 const getPushTokenText = (state: PushTokenState | null, noneText: string): string =>
   state === null ? noneText : `${getDateText(state.sentAt)} ${getTimeText(state.sentAt)} · ${state.environment}`;
 
+const getModeText = (stored: StoredLocationMode | null, labels: DiagnosticsLabels): string => {
+  if (stored === null) {
+    return labels.modeOff;
+  }
+  const name = stored.mode === 'idle' ? labels.modeIdle : labels.modeTrip;
+  return `${name} · ${getDateText(stored.since)} ${getTimeText(stored.since)}`;
+};
+
 const TEST_KM_TEXT = '0,0';
 const TEST_EURO_TEXT = '+0 €';
 const TEST_MINUTES_TEXT = '0';
@@ -45,6 +56,11 @@ const DiagnosticsContent = ({ onClose }: { onClose: () => void }) => {
   const strings = useStrings();
   const labels = strings.diagnosticsLabels;
   const [snapshot, setSnapshot] = useState<DiagnosticsSnapshot>({ rows: [], log: [] });
+  const [deviceUuid, setDeviceUuid] = useState('');
+
+  useEffect(() => {
+    void getDeviceUuid().then(setDeviceUuid);
+  }, []);
 
   useEffect(() => {
     const load = async () => {
@@ -56,6 +72,7 @@ const DiagnosticsContent = ({ onClose }: { onClose: () => void }) => {
       const rows: DiagnosticsRow[] = [
         { label: labels.location, value: await getAccessLevel() },
         { label: labels.updates, value: (await getIsTracking()) ? labels.yes : labels.no },
+        { label: labels.locationMode, value: getModeText(await getStoredLocationMode(), labels) },
         {
           label: labels.lastPoint,
           value: lastLocation === null ? labels.none : `${getTimeText(lastLocation.at)} · ${Math.round(lastLocation.speedKmh)} km/h · ±${lastLocation.accuracyMeters} m`,
@@ -69,8 +86,8 @@ const DiagnosticsContent = ({ onClose }: { onClose: () => void }) => {
         { label: labels.carNow, value: getIsCarConnected() ? labels.yes : labels.no },
         { label: labels.carLog, value: `${getStampText(carLog.connectedAt, labels.none)} / ${getStampText(carLog.disconnectedAt, labels.none)}` },
         { label: labels.notifications, value: (await getIsNotificationGranted()) ? labels.yes : labels.no },
-        { label: labels.motion, value: getMotionAuthorization() },
         { label: labels.pushToken, value: getPushTokenText(await getPushTokenState(), labels.none) },
+        { label: labels.shortcut, value: `${getStampText(getLastShortcutRunAt(), labels.none)} · ${getPendingShortcutRequests().length}` },
       ];
       setSnapshot({ rows, log: await getEventLog() });
     };
@@ -102,6 +119,11 @@ const DiagnosticsContent = ({ onClose }: { onClose: () => void }) => {
           <Text style={diagnosticsStyles.link}>{strings.close}</Text>
         </Pressable>
         <Title>{strings.diagnosticsTitle}</Title>
+        <Pressable accessibilityRole="button" onPress={() => void Share.share({ message: deviceUuid })} style={diagnosticsStyles.device}>
+          <Text style={diagnosticsStyles.label}>{strings.deviceIdTitle}</Text>
+          <Text selectable style={diagnosticsStyles.value}>{deviceUuid}</Text>
+          <Text style={diagnosticsStyles.label}>{strings.deviceIdHint}</Text>
+        </Pressable>
         <View>
           {snapshot.rows.map((row) => (
             <View key={row.label} style={diagnosticsStyles.row}>
@@ -126,6 +148,7 @@ const DiagnosticsContent = ({ onClose }: { onClose: () => void }) => {
 };
 
 const diagnosticsStyles = StyleSheet.create({
+  device: { gap: 2 },
   content: { padding: 22, gap: 14 },
   link: { fontFamily: FONTS.regular, fontSize: 16, color: COLORS.muted },
   row: { flexDirection: 'row', justifyContent: 'space-between', gap: 12, paddingVertical: 8, borderTopWidth: 1, borderTopColor: COLORS.softLine },

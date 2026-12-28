@@ -27,6 +27,7 @@ import {
 
 export type StoreOffer = {
   price: string;
+  euroAmount: number | null;
   offerToken: string | null;
 };
 
@@ -35,6 +36,8 @@ export type StoreOffers = Partial<Record<Plan, StoreOffer>>;
 const ENTITLEMENT_KEY = 'entitlement';
 const ANDROID_PLATFORM = 'android';
 const APP_PACKAGE = 'com.firmandsteady.omaauto';
+const EURO_CURRENCY = 'EUR';
+const MICROS = 1_000_000;
 const PURCHASED_STATE = 'purchased';
 
 let connectionPromise: Promise<boolean> | undefined;
@@ -73,8 +76,15 @@ export const getRefreshedEntitlement = async (): Promise<Entitlement> => {
   }
 };
 
-const getAndroidRecurringPrice = (offer: SubscriptionOffer): string =>
-  offer.pricingPhasesAndroid?.pricingPhaseList.at(-1)?.formattedPrice ?? offer.displayPrice;
+const getEuroAmount = (amount: number | null | undefined, currency: string | null | undefined): number | null =>
+  currency === EURO_CURRENCY && typeof amount === 'number' ? amount : null;
+
+const getAndroidRecurringPrice = (offer: SubscriptionOffer): Pick<StoreOffer, 'price' | 'euroAmount'> => {
+  const phase = offer.pricingPhasesAndroid?.pricingPhaseList.at(-1);
+  return phase === undefined
+    ? { price: offer.displayPrice, euroAmount: null }
+    : { price: phase.formattedPrice, euroAmount: getEuroAmount(Number(phase.priceAmountMicros) / MICROS, phase.priceCurrencyCode) };
+};
 
 const getAndroidPlanOffer = (subscription: ProductSubscription, plan: Exclude<Plan, 'lifetime'>): StoreOffer | null => {
   const planOffers = (subscription.subscriptionOffers ?? []).filter((offer) => offer.basePlanIdAndroid === ANDROID_BASE_PLAN_IDS[plan]);
@@ -82,7 +92,7 @@ const getAndroidPlanOffer = (subscription: ProductSubscription, plan: Exclude<Pl
   if (chosenOffer === undefined) {
     return null;
   }
-  return { price: getAndroidRecurringPrice(chosenOffer), offerToken: chosenOffer.offerTokenAndroid ?? null };
+  return { ...getAndroidRecurringPrice(chosenOffer), offerToken: chosenOffer.offerTokenAndroid ?? null };
 };
 
 const getSubscriptionOffers = (subscriptions: ProductSubscription[]): StoreOffers => {
@@ -97,7 +107,7 @@ const getSubscriptionOffers = (subscriptions: ProductSubscription[]): StoreOffer
   }
   return subscriptions.reduce<StoreOffers>((offers, product) => {
     const plan = PLANS.find((planOption) => PLAN_PRODUCT_IDS[planOption] === product.id);
-    return plan === undefined ? offers : { ...offers, [plan]: { price: product.displayPrice, offerToken: null } };
+    return plan === undefined ? offers : { ...offers, [plan]: { price: product.displayPrice, euroAmount: getEuroAmount(product.price, product.currency), offerToken: null } };
   }, {});
 };
 
@@ -112,7 +122,7 @@ export const getStoreOffers = async (): Promise<StoreOffers> => {
   try {
     const subscriptions = ((await fetchProducts({ skus: getSubscriptionSkus(), type: 'subs' })) ?? []).filter(getIsSubscription);
     const lifetime = ((await fetchProducts({ skus: [PLAN_PRODUCT_IDS.lifetime], type: 'in-app' })) ?? []).find((product) => product.id === PLAN_PRODUCT_IDS.lifetime);
-    const lifetimeOffer: StoreOffers = lifetime === undefined ? {} : { lifetime: { price: lifetime.displayPrice, offerToken: null } };
+    const lifetimeOffer: StoreOffers = lifetime === undefined ? {} : { lifetime: { price: lifetime.displayPrice, euroAmount: getEuroAmount(lifetime.price, lifetime.currency), offerToken: null } };
     return { ...getSubscriptionOffers(subscriptions), ...lifetimeOffer };
   } catch {
     return {};

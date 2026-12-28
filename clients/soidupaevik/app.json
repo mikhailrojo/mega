@@ -16,8 +16,7 @@
         "ITSAppUsesNonExemptEncryption": false,
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
-        },
-        "NSMotionUsageDescription": "Oma Auto uses Motion & Fitness to tell car trips from bike rides and walks, so only drives go into your trip log."
+        }
       },
       "buildNumber": "4"
     },
@@ -40,11 +39,22 @@
           "color": "#16213A"
         }
       ],
+      "./plugins/with-app-intents",
       [
         "expo-widgets",
         {
           "groupIdentifier": "group.com.firmandsteady.omaauto",
-          "widgets": [],
+          "widgets": [
+            {
+              "name": "HomeWidget",
+              "displayName": "Oma Auto",
+              "description": "Month total and one-tap trip start",
+              "supportedFamilies": [
+                "systemSmall"
+              ],
+              "android": null
+            }
+          ],
           "enablePushNotifications": true
         }
       ],
@@ -60,7 +70,8 @@
       "expo-font",
       "expo-maps",
       "expo-iap",
-      "./plugins/with-release-signing"
+      "./plugins/with-release-signing",
+      "./plugins/with-google-maps-key"
     ],
     "android": {
       "package": "com.firmandsteady.omaauto",
@@ -87,7 +98,9 @@
     },
     "locales": {
       "ru": "./locales/ru.json",
-      "et": "./locales/et.json"
-    }
+      "et": "./locales/et.json",
+      "fi": "./locales/fi.json"
+    },
+    "scheme": "omaauto"
   }
 }

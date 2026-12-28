@@ -13,9 +13,3 @@ export const getRequestedNotifications = async (): Promise<boolean> => {
   const permission = await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true } });
   return permission.granted;
 };
-
-export const setCarConnectedNotification = (title: string, body: string): Promise<string> =>
-  Notifications.scheduleNotificationAsync({
-    content: { title, body },
-    trigger: null,
-  });

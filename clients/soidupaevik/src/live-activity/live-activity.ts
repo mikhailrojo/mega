@@ -1,5 +1,6 @@
 import TripActivity, { type TripActivityProps } from './TripActivity';
 import { setRemoteActivityRequested } from './push-to-start';
+import { setStoppedActivityProps } from '../../modules/trip-activity-guard';
 
 export { getActivityMinutesText } from './activity-minutes';
 
@@ -22,7 +23,10 @@ export const setTripActivityProps = async (props: TripActivityProps): Promise<un
   return undefined;
 };
 
+export const setStoppedActivityShown = (props: TripActivityProps): undefined => setStoppedActivityProps(JSON.stringify(props));
+
 export const setTripActivityEnded = async (): Promise<undefined> => {
+  setStoppedActivityProps(null);
   try {
     await Promise.all(TripActivity.getInstances().map((instance) => instance.end('immediate')));
   } catch {

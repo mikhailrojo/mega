@@ -25,10 +25,6 @@ export const PLAN_PRICES_EUR: Record<Plan, number> = {
   lifetime: 39.99,
 };
 
-const MONTHS_PER_YEAR = 12;
-
-export const YEAR_PRICE_PER_MONTH_EUR = Math.round((PLAN_PRICES_EUR.year / MONTHS_PER_YEAR) * 100) / 100;
-
 export const TERMS_URL = 'https://omaauto.netlify.app/terms';
 
 export const PRIVACY_URL = 'https://omaauto.netlify.app/privacy';

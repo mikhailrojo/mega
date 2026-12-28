@@ -14,15 +14,15 @@ export const getDistanceMeters = (from: Pick<GeoPoint, 'latitude' | 'longitude'>
   return 2 * EARTH_RADIUS_METERS * Math.asin(Math.sqrt(haversine));
 };
 
+export const getIsImpossibleJump = (from: GeoPoint, to: GeoPoint): boolean => {
+  const hours = (to.recordedAt - from.recordedAt) / MS_PER_HOUR;
+  return hours > 0 && getDistanceMeters(from, to) / METERS_PER_KM / hours > MAX_PLAUSIBLE_SPEED_KMH;
+};
+
 export const getSegmentKm = (from: GeoPoint, to: GeoPoint): number => {
   const meters = getDistanceMeters(from, to);
-  if (meters < MIN_SEGMENT_METERS) {
+  if (meters < MIN_SEGMENT_METERS || to.recordedAt <= from.recordedAt || getIsImpossibleJump(from, to)) {
     return 0;
   }
-  const hours = (to.recordedAt - from.recordedAt) / MS_PER_HOUR;
-  const km = meters / METERS_PER_KM;
-  if (hours > 0 && km / hours > MAX_PLAUSIBLE_SPEED_KMH) {
-    return 0;
-  }
-  return km;
+  return meters / METERS_PER_KM;
 };

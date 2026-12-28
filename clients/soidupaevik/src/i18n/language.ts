@@ -1,6 +1,7 @@
 import { getLocales } from 'expo-localization';
 
-import { LANGUAGES, STRINGS_BY_LANGUAGE, type Language, type LanguageSetting, type Strings } from './strings';
+import type { Country } from '../country/country';
+import { getCountryStrings, LANGUAGES, type Language, type LanguageSetting, type Strings } from './strings';
 
 const FALLBACK_LANGUAGE: Language = 'en';
 
@@ -13,4 +14,4 @@ export const getDeviceLanguage = (): Language => {
 
 export const getResolvedLanguage = (setting: LanguageSetting): Language => (setting === 'auto' ? getDeviceLanguage() : setting);
 
-export const getStrings = (setting: LanguageSetting): Strings => STRINGS_BY_LANGUAGE[getResolvedLanguage(setting)];
+export const getStrings = ({ language, country }: { language: LanguageSetting; country: Country }): Strings => getCountryStrings(getResolvedLanguage(language), country);

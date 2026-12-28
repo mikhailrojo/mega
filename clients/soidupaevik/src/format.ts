@@ -6,6 +6,15 @@ export const getKmText = (km: number): string => (km < 100 ? km.toFixed(1).repla
 
 export const getEuroText = (euro: number): string => (euro % 1 === 0 ? getGroupedNumber(euro) : euro.toFixed(2).replace('.', ','));
 
+export const getRateText = (ratePerKm: number): string => ratePerKm.toFixed(3).replace(/0$/, '').replace('.', ',');
+
+const CENTS = 100;
+
+export const getMoneyText = (euro: number): string => {
+  const cents = Math.round(euro * CENTS);
+  return `${getGroupedNumber(Math.floor(cents / CENTS))},${String(cents % CENTS).padStart(2, '0')}`;
+};
+
 const MONTH_NAMES_ET = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'];
 
 export const getMonthNameEt = (month: number): string => MONTH_NAMES_ET[month] ?? '';

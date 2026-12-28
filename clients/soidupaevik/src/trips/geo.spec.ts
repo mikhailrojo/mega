@@ -19,6 +19,10 @@ describe('getSegmentKm', () => {
     expect(getSegmentKm(TALLINN, { ...TARTU, recordedAt: 60000 })).toBe(0);
   });
 
+  it('does not count a point that is older than the previous one', () => {
+    expect(getSegmentKm({ ...TALLINN, recordedAt: 60000 }, { ...TALLINN, latitude: 59.446 })).toBe(0);
+  });
+
   it('counts a plausible segment', () => {
     const nextPoint = { ...TALLINN, latitude: 59.446, recordedAt: 60000 };
     expect(getSegmentKm(TALLINN, nextPoint)).toBeCloseTo(1.0, 1);

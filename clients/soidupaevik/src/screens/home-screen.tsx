@@ -1,10 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ReportIcon, SlidersIcon } from '../components/icons';
 import { Button } from '../components/ui';
-import { COUNTRY_RULES } from '../country/country';
+import { getRateAt } from '../country/country';
 import { getEuroText, getGroupedNumber, getKmText } from '../format';
 import { getActivityMinutesText } from '../live-activity/live-activity';
 import { useStrings } from '../i18n/strings-context';
@@ -19,25 +19,25 @@ const POLL_INTERVAL_MS = 2000;
 const PERCENT = 100;
 const CENTS = 100;
 
-export type HomeOffer = {
+export type HomeHint = {
   text: string;
   actionLabel: string;
-  onAccept: () => void;
-  onDismiss: () => void;
+  onAction: () => void;
+  onDismiss: (() => void) | null;
 };
 
 type HomeScreenProps = {
   trips: Trip[];
   profile: Profile;
-  offer: HomeOffer | null;
+  hint: HomeHint | null;
   offerNote: string;
   onStartTrip: () => void;
-  onFinishTrip: (state: ManualTripState) => void;
+  onFinishTrip: () => void;
   onFinishAutoTrip: () => void;
+  onTripEnded: () => void;
   odometer: number;
   onOpenReports: () => void;
   onOpenSampleReport: () => void;
-  isFirstTripHintVisible: boolean;
   onOpenSettings: () => void;
 };
 
@@ -51,7 +51,7 @@ type LiveTrip = {
 };
 
 const getLiveTrip = (manualState: ManualTripState | null, autoState: AutoTripState | null, odometer: number, now: number): LiveTrip | null => {
-  if (manualState !== null) {
+  if (manualState !== null && manualState.endedAt === undefined) {
     return { startedAt: manualState.startedAt, distanceKm: manualState.distanceKm, odometerStart: manualState.odometerStart, manualState };
   }
   if (autoState !== null && !getIsStale(autoState, now)) {
@@ -72,7 +72,9 @@ const useLiveTrip = (odometer: number): { liveTrip: LiveTrip | null; now: number
       setLiveTrip(currentLiveTrip);
       setNow(currentTime);
       if (manualState !== null) {
-        await setManualActivityRefreshed(manualState);
+        if (manualState.endedAt === undefined) {
+          await setManualActivityRefreshed(manualState);
+        }
         return;
       }
       if (autoState !== null && currentLiveTrip !== null) {
@@ -86,13 +88,21 @@ const useLiveTrip = (odometer: number): { liveTrip: LiveTrip | null; now: number
   return { liveTrip, now };
 };
 
-export const HomeScreen = ({ trips, profile, offer, offerNote, onStartTrip, onFinishTrip, onFinishAutoTrip, odometer, onOpenReports, onOpenSampleReport, onOpenSettings, isFirstTripHintVisible }: HomeScreenProps) => {
+export const HomeScreen = ({ trips, profile, hint, offerNote, onStartTrip, onFinishTrip, onFinishAutoTrip, onTripEnded, odometer, onOpenReports, onOpenSampleReport, onOpenSettings }: HomeScreenProps) => {
   const strings = useStrings();
   const insets = useSafeAreaInsets();
   const [monthKey] = useState(() => getMonthKey(Date.now()));
-  const summary = getMonthSummary(trips, monthKey, profile.ratePerKm, COUNTRY_RULES[profile.country].monthlyLimitEur);
+  const summary = getMonthSummary(trips, monthKey, profile);
   const isFirstLaunch = trips.length === 0;
   const { liveTrip, now } = useLiveTrip(odometer);
+  const isTripRunning = liveTrip !== null;
+  const wasTripRunning = useRef(false);
+  useEffect(() => {
+    if (wasTripRunning.current && !isTripRunning) {
+      onTripEnded();
+    }
+    wasTripRunning.current = isTripRunning;
+  }, [isTripRunning, onTripEnded]);
   return (
     <View style={[homeStyles.screen, { paddingTop: insets.top + 12 }]}>
       <View style={homeStyles.topBar}>
@@ -140,28 +150,31 @@ export const HomeScreen = ({ trips, profile, offer, offerNote, onStartTrip, onFi
               <View style={homeStyles.liveRow}>
                 <View>
                   <Text style={homeStyles.liveKm}>{`${getKmText(liveTrip.distanceKm)} ${strings.km}`}</Text>
-                  <Text style={homeStyles.liveEuro}>{`+${getRoundedEuro(liveTrip.distanceKm * profile.ratePerKm)} €`}</Text>
+                  <Text style={homeStyles.liveEuro}>{`+${getRoundedEuro(liveTrip.distanceKm * getRateAt(profile, liveTrip.startedAt))} €`}</Text>
                 </View>
                 <Text style={homeStyles.label}>{strings.getStartOdometer(getGroupedNumber(liveTrip.odometerStart))}</Text>
               </View>
             </View>
-            <Button title={strings.finishTrip} variant="accent" onPress={() => (liveTrip.manualState === null ? onFinishAutoTrip() : onFinishTrip(liveTrip.manualState))} />
+            <Button title={strings.finishTrip} variant="accent" onPress={() => (liveTrip.manualState === null ? onFinishAutoTrip() : onFinishTrip())} />
           </>
         ) : (
           <>
-            {offer !== null ? (
-              <View style={homeStyles.offer}>
-                <Text style={homeStyles.offerText}>{offer.text}</Text>
-                <Pressable accessibilityRole="button" onPress={offer.onAccept} hitSlop={8}>
-                  <Text style={homeStyles.offerAction}>{offer.actionLabel}</Text>
-                </Pressable>
-                <Pressable accessibilityRole="button" accessibilityLabel={strings.close} onPress={offer.onDismiss} hitSlop={12}>
-                  <Text style={homeStyles.offerClose}>×</Text>
-                </Pressable>
+            {hint !== null ? (
+              <View style={homeStyles.hint}>
+                <Text style={[homeStyles.hintText, hint.onDismiss === null && homeStyles.hintTextCentered]}>
+                  {`${hint.text} `}
+                  <Text accessibilityRole="button" onPress={hint.onAction} suppressHighlighting style={homeStyles.hintAction}>
+                    {hint.actionLabel}
+                  </Text>
+                </Text>
+                {hint.onDismiss === null ? null : (
+                  <Pressable accessibilityRole="button" accessibilityLabel={strings.close} onPress={hint.onDismiss} hitSlop={12}>
+                    <Text style={homeStyles.hintClose}>×</Text>
+                  </Pressable>
+                )}
               </View>
             ) : null}
-            {offer === null && offerNote !== '' ? <Text style={homeStyles.offerNote}>{offerNote}</Text> : null}
-            {isFirstLaunch && isFirstTripHintVisible && offer === null ? <Text style={homeStyles.offerNote}>{strings.firstTripHint}</Text> : null}
+            {hint === null && offerNote !== '' ? <Text style={homeStyles.offerNote}>{offerNote}</Text> : null}
             <Button title={strings.startTrip} onPress={onStartTrip} />
             {isFirstLaunch ? (
               <Pressable accessibilityRole="button" onPress={onOpenSampleReport} style={homeStyles.ghost}>
@@ -188,10 +201,11 @@ const homeStyles = StyleSheet.create({
   statValue: { fontFamily: FONTS.semibold, fontSize: 20, lineHeight: 26, color: COLORS.ink },
   progressTrack: { height: 4, borderRadius: 2, backgroundColor: COLORS.line, overflow: 'hidden', marginTop: 6 },
   progressFill: { height: 4, backgroundColor: COLORS.accent },
-  offer: { flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: 1, borderTopColor: COLORS.softLine, paddingTop: 12 },
-  offerText: { flex: 1, fontFamily: FONTS.regular, fontSize: 13, lineHeight: 18, color: COLORS.muted },
-  offerAction: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.ground, textDecorationLine: 'underline' },
-  offerClose: { fontFamily: FONTS.regular, fontSize: 20, lineHeight: 20, color: COLORS.faint },
+  hint: { flexDirection: 'row', alignItems: 'flex-start', gap: 8, paddingHorizontal: 2 },
+  hintText: { flex: 1, fontFamily: FONTS.regular, fontSize: 13, lineHeight: 18, color: COLORS.muted },
+  hintTextCentered: { textAlign: 'center' },
+  hintAction: { fontFamily: FONTS.medium, color: COLORS.accent },
+  hintClose: { fontFamily: FONTS.regular, fontSize: 17, lineHeight: 18, color: COLORS.faint },
   offerNote: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted, textAlign: 'center' },
   footer: { paddingHorizontal: 22, paddingTop: 8, gap: 10 },
   ghost: { height: 42, borderRadius: 13, backgroundColor: COLORS.chip, alignItems: 'center', justifyContent: 'center' },

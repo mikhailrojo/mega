@@ -1,5 +1,6 @@
 {
-  "NSMotionUsageDescription": "Oma Auto использует «Движение и фитнес», чтобы отличать поездки на машине от велосипеда и прогулок: в журнал попадают только поездки на машине.",
-  "NSLocationAlwaysAndWhenInUseUsageDescription": "Oma Auto замечает поездки на машине в фоне, чтобы вести журнал поездок. Маршруты не покидают телефон.",
-  "NSLocationWhenInUseUsageDescription": "Oma Auto считает километры поездки. Маршруты не покидают телефон."
+  "ios": {
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Oma Auto замечает поездки на машине в фоне, чтобы вести журнал поездок. Маршруты не покидают телефон.",
+    "NSLocationWhenInUseUsageDescription": "Oma Auto считает километры поездки. Маршруты не покидают телефон."
+  }
 }

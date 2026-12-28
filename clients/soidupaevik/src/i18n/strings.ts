@@ -1,21 +1,24 @@
-import type { MotionAuthorization } from '../../modules/motion-activity';
 
-import type { Country } from '../country/country';
+import { PLATE_EXAMPLES, type Country } from '../country/country';
+import { FI_STRINGS } from './strings-fi';
 import { getCapitalized } from '../format';
 import { getCommaPrice, getDotPrice } from '../subscription/prices';
-import type { AccessLevel } from '../tracking/tracking';
 
-export type Language = 'ru' | 'et' | 'en';
+export type Language = 'ru' | 'et' | 'fi' | 'en';
 
 export type LanguageSetting = Language | 'auto';
 
-export const LANGUAGES: Language[] = ['ru', 'et', 'en'];
+export const LANGUAGES: Language[] = ['et', 'fi', 'ru', 'en'];
 
-export const LANGUAGE_NAMES: Record<LanguageSetting, string> = { auto: 'Auto', ru: 'Русский', et: 'Eesti', en: 'English' };
+export const LANGUAGE_NAMES: Record<LanguageSetting, string> = { auto: 'Auto', ru: 'Русский', et: 'Eesti', fi: 'Suomi', en: 'English' };
 
 export type DiagnosticsLabels = {
   location: string;
   updates: string;
+  locationMode: string;
+  modeIdle: string;
+  modeTrip: string;
+  modeOff: string;
   lastPoint: string;
   pointsToday: string;
   autoTrip: string;
@@ -23,15 +26,33 @@ export type DiagnosticsLabels = {
   carNow: string;
   carLog: string;
   notifications: string;
-  motion: string;
   pushToken: string;
+  shortcut: string;
   log: string;
   yes: string;
   no: string;
   none: string;
 };
 
-export type Strings = {
+export type AutostartTrigger = 'carplay' | 'bluetooth' | 'focus';
+
+export const AUTOSTART_TRIGGERS: AutostartTrigger[] = ['carplay', 'bluetooth', 'focus'];
+
+export type AutostartLabels = Record<'automation' | 'runImmediately' | 'connected' | 'focusName' | 'turnsOn' | 'yourCar' | 'search' | 'actionName', string>;
+
+export type BatteryVendor = 'xiaomi' | 'huawei' | 'samsung' | 'oneplus' | 'other';
+
+export type CountryTexts = {
+  getWelcomeTitle: (ratePrice: string) => string;
+  welcomeText: string;
+  payChecks: string[];
+  companyPlaceholder: string;
+  companySearchHint: string;
+  getRegCode: (code: string) => string;
+  placePlaceholder: string;
+};
+
+export type LanguageStrings = {
   km: string;
   minutes: string;
   months: string[];
@@ -42,6 +63,9 @@ export type Strings = {
   next: string;
   back: string;
   close: string;
+  storageFailedTitle: string;
+  storageFailedText: string;
+  storageRetry: string;
   send: string;
   enable: string;
   home: string;
@@ -54,25 +78,14 @@ export type Strings = {
   finishTrip: string;
   getTripRunning: (minutes: string) => string;
   getStartOdometer: (odometer: string) => string;
-  offerAutoText: string;
-  offerAutoTextAndroid: string;
   trackingServiceTitle: string;
   trackingServiceTripTitle: string;
   trackingServiceBody: string;
-  offerAutoAction: string;
   offerDismissedNote: string;
-  previousMonth: string;
-  nextMonth: string;
-  inReport: string;
-  getTripsOf: (counted: number, all: number) => string;
-  getDayTitle: (date: Date) => string;
-  notCountedTag: string;
-  sendReport: string;
   noTripsYet: string;
   noTripsHint: string;
   showSample: string;
   sampleTag: string;
-  viewPdf: string;
   samplePreviewOnly: string;
   inReportShort: string;
   notCountedTitle: string;
@@ -94,6 +107,23 @@ export type Strings = {
   tripFinished: string;
   getGpsSum: (odometer: string, km: string) => string;
   howTitle: string;
+  howAutostart: string;
+  autostartTitle: string;
+  autostartNames: Record<AutostartTrigger, string>;
+  autostartOpenApp: string;
+  autostartAutomation: string;
+  autostartChoose: Record<AutostartTrigger, string>;
+  autostartRun: Record<AutostartTrigger, string>;
+  autostartAction: string;
+  autostartLabels: AutostartLabels;
+  getRateInvalid: (officialRate: string) => string;
+  getRateTaxable: (officialRate: string) => string;
+  getRateReset: (officialRate: string) => string;
+  periodTitle: string;
+  exportTitle: string;
+  notCountedShort: string;
+  getYearTitle: (year: number) => string;
+  getWholeYear: (year: number) => string;
   howSteps: { title: string; text: string }[];
   addTripTitle: string;
   addTripAction: string;
@@ -103,7 +133,6 @@ export type Strings = {
   timeNotSet: string;
   fromLabel: string;
   toLabel: string;
-  placePlaceholder: string;
   addModes: Record<'route' | 'km' | 'odometer', string>;
   kmFieldLabel: string;
   odometerStartShort: string;
@@ -111,11 +140,11 @@ export type Strings = {
   optionalPurpose: string;
   purposeLabel: string;
   routeCaption: string;
+  getEndRouteKm: (km: string) => string;
   routeApproxCaption: string;
   routeLoading: string;
   routeFailed: string;
   routeNeedsPlaces: string;
-  manualTag: string;
   getOverlapTitle: (km: string) => string;
   overlapText: string;
   shiftOdometerAction: string;
@@ -126,9 +155,7 @@ export type Strings = {
   payLockedText: string;
   getTrialButton: (trialDays: number) => string;
   getTrialLeft: (daysLeft: number) => string;
-  payChecks: string[];
   planYear: string;
-  getPlanYearPrice: (price: string, perMonth: string) => string;
   planYearBadge: string;
   planMonth: string;
   getPlanMonthPrice: (price: string) => string;
@@ -148,53 +175,29 @@ export type Strings = {
   driver: string;
   driverPlaceholder: string;
   company: string;
-  companyPlaceholder: string;
-  companySearchHint: string;
-  getRegCode: (code: string) => string;
   carPlate: string;
   carModel: string;
-  odometerSettingsHint: string;
-  groupApp: string;
-  accessTitle: string;
-  accessStatuses: Record<AccessLevel, string>;
+  autoHelpTitle: string;
   notificationsTitle: string;
-  notificationsOn: string;
-  notificationsOff: string;
-  motionTitle: string;
-  motionStatuses: Record<MotionAuthorization, string>;
   diagnosticsPushTest: string;
-  openSettings: string;
   restartOnboarding: string;
   unknownPlace: string;
-  welcomeTitles: Record<Country, string>;
-  welcomeTexts: Record<Country, string>;
-  firstTripHint: string;
   viewReports: string;
-  offerNotificationsText: string;
-  offerMotionText: string;
   tripTime: string;
   planLifetime: string;
   getPlanLifetimePrice: (price: string) => string;
   country: string;
   countryNames: Record<Country, string>;
-  noLimit: string;
-  getRateHint: (rate: string) => string;
   groupAutomation: string;
   groupSubscription: string;
   changePlan: string;
-  getPlanYearStorePrice: (price: string) => string;
+  getPlanYearPrice: (price: string) => string;
   payBuy: string;
   restoreNothing: string;
   subscriptionNone: string;
   getSubscriptionUntil: (plan: string, date: string) => string;
   subscriptionLifetimeActive: string;
-  manageSubscription: string;
-  subscribe: string;
   dataLocal: string;
-  carTripStartedTitle: string;
-  carTripStartedBody: string;
-  carNeverConnected: string;
-  getCarLastConnected: (dateTime: string) => string;
   feedbackTitle: string;
   deviceIdTitle: string;
   diagnosticsTitle: string;
@@ -206,13 +209,43 @@ export type Strings = {
   feedbackContact: string;
   feedbackSent: string;
   feedbackFailed: string;
+  widgetTripActive: string;
+  widgetOpenTrip: string;
+  countryAndLanguage: string;
+  languageTitle: string;
+  companyShort: string;
+  carRow: string;
+  odometerShort: string;
+  odometerRowSubtitle: string;
+  locationTitle: string;
+  locationSubtitle: string;
+  settingOn: string;
+  settingOnChecked: string;
+  settingOff: string;
+  autoHelpSubtitle: string;
+  plansAction: string;
+  manageShort: string;
+  liveStoppedTitle: string;
+  liveStoppedSubtitle: string;
+  noLocationHint: string;
+  batteryTitle: string;
+  batteryHints: Record<BatteryVendor, string>;
+  tileTitle: string;
+  tileSubtitle: string;
+  tileAdd: string;
+  tileHintText: string;
+  tileHowToAction: string;
+  tileHowTo: string;
+  alwaysDisclosureBody: string;
+  alwaysDisclosureNext: string;
+  alwaysDisclosureContinue: string;
+  alwaysDisclosureLater: string;
+  countryTexts: Record<Country, CountryTexts>;
 };
 
-const RU_MONTHS_GENITIVE = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
-const RU_WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+export type Strings = Omit<LanguageStrings, 'countryTexts'> & CountryTexts & { platePlaceholder: string };
 
-
-const RU: Strings = {
+const RU: LanguageStrings = {
   km: 'км',
   minutes: 'мин',
   months: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
@@ -223,6 +256,9 @@ const RU: Strings = {
   next: 'Дальше',
   back: 'Назад',
   close: 'Закрыть',
+  storageFailedTitle: 'Не удалось открыть журнал',
+  storageFailedText: 'Поездки не удалены. Попробуй ещё раз или перезапусти приложение.',
+  storageRetry: 'Попробовать ещё раз',
   send: 'Отправить',
   enable: 'Включить',
   home: 'Главная',
@@ -235,25 +271,14 @@ const RU: Strings = {
   finishTrip: 'Завершить поездку',
   getTripRunning: (minutes) => `Поездка идёт · ${minutes}`,
   getStartOdometer: (odometer) => `старт ${odometer}`,
-  offerAutoText: 'Разреши геолокацию «Всегда» - поездки будут записываться сами.',
-  offerAutoTextAndroid: 'Разреши геолокацию «В любом режиме» - поездки будут записываться сами.',
   trackingServiceTitle: 'Oma Auto замечает поездки',
   trackingServiceTripTitle: 'Поездка идёт',
   trackingServiceBody: 'Километры считаются, пока приложение свёрнуто.',
-  offerAutoAction: 'Разрешить',
   offerDismissedNote: 'Можно включить в настройках',
-  previousMonth: 'Предыдущий месяц',
-  nextMonth: 'Следующий месяц',
-  inReport: 'в отчёте',
-  getTripsOf: (counted, all) => `${counted} из ${all}`,
-  getDayTitle: (date) => getCapitalized(`${RU_WEEKDAYS[date.getDay()] ?? ''}, ${date.getDate()} ${RU_MONTHS_GENITIVE[date.getMonth()] ?? ''}`),
-  notCountedTag: 'не учитывается',
-  sendReport: 'Отправить отчёт',
   noTripsYet: 'Поездок пока нет',
   noTripsHint: 'Они появятся здесь, когда начнёшь поездку',
   showSample: 'Посмотреть пример отчёта',
   sampleTag: 'Пример',
-  viewPdf: 'Посмотреть PDF',
   samplePreviewOnly: 'Пример нельзя отправить - только посмотреть',
   inReportShort: 'в отчёт',
   notCountedTitle: 'Не учитывать',
@@ -274,11 +299,46 @@ const RU: Strings = {
   go: 'Поехали',
   tripFinished: 'Поездка завершена',
   getGpsSum: (odometer, km) => `${odometer} + ${km} км по GPS. Сверь с панелью.`,
-  howTitle: 'Всё в двух кнопках',
+  howAutostart: 'Старт тоже можно сделать автоматическим',
+  autostartTitle: 'Автозапуск поездки',
+  autostartNames: { carplay: 'CarPlay', bluetooth: 'Bluetooth машины', focus: 'Режим «За рулем»' },
+  autostartOpenApp: 'Открой «Команды»',
+  autostartAutomation: '**Автоматизация**, затем **+**',
+  autostartChoose: {
+    carplay: 'Выбери **CarPlay**',
+    bluetooth: 'Выбери **Bluetooth** и свою машину',
+    focus: 'Выбери **За рулем**',
+  },
+  autostartRun: {
+    carplay: '**Подключается** и **Немедленный запуск**',
+    bluetooth: '**Подключается** и **Немедленный запуск**',
+    focus: '**Включается** и **Немедленный запуск**',
+  },
+  autostartAction: 'Действие **Начать поездку в Oma Auto**',
+  autostartLabels: {
+    automation: 'Автоматизация',
+    runImmediately: 'Немедленный запуск',
+    connected: 'Подключается',
+    focusName: 'За рулем',
+    turnsOn: 'Включается',
+    yourCar: 'Твоя машина',
+    search: 'Поиск: Oma Auto',
+    actionName: 'Начать поездку в Oma Auto',
+  },
+  getRateInvalid: (official) => `Впиши ставку, например ${official}`,
+  getRateTaxable: (official) => `Всё, что выше ${official} €/км, облагается налогом`,
+  getRateReset: (official) => `Вернуть официальную, ${official} €/км`,
+  periodTitle: 'Период',
+  exportTitle: 'Экспорт',
+  notCountedShort: 'не учтена',
+  getYearTitle: (year) => `${year} год`,
+  getWholeYear: (year) => `Весь ${year} год`,
+  howTitle: 'Как это работает',
   howSteps: [
-    { title: 'Начать поездку', text: 'Километры и маршрут считаем сами.' },
-    { title: 'Отчёты', text: 'Сам решаешь, какие поездки отправить, и можешь их поправить.' },
-    { title: 'Отправить', text: 'Готовый отчёт одним тапом.' },
+    { title: 'Старт одной кнопкой', text: 'Километры посчитаем' },
+    { title: 'Финиш автоматически', text: 'Когда приедешь, поездка завершится' },
+    { title: 'Можно и вручную', text: 'Добавь забытую поездку за любой день' },
+    { title: 'Готовый отчёт всегда под рукой', text: 'За месяц или за год' },
   ],
   addTripTitle: 'Новая поездка',
   addTripAction: 'Добавить',
@@ -288,7 +348,6 @@ const RU: Strings = {
   timeNotSet: 'не указано',
   fromLabel: 'Откуда',
   toLabel: 'Куда',
-  placePlaceholder: 'Например, Tallinn',
   addModes: { route: 'По маршруту', km: 'Ввести км', odometer: 'По одометру' },
   kmFieldLabel: 'Километры',
   odometerStartShort: 'Начало',
@@ -296,11 +355,11 @@ const RU: Strings = {
   optionalPurpose: 'Цель, необязательно',
   purposeLabel: 'Цель',
   routeCaption: 'по маршруту',
+  getEndRouteKm: (km) => `≈ ${km} км примерно по маршруту`,
   routeApproxCaption: 'примерно',
   routeLoading: 'Считаем маршрут…',
   routeFailed: 'Маршрут не нашёлся - введите км',
   routeNeedsPlaces: 'Впишите, откуда и куда',
-  manualTag: 'вручную',
   getOverlapTitle: (km) => `Одометр заходит на следующую поездку на ${km} км`,
   overlapText: 'Следующая поездка начинается раньше, чем заканчивается эта.',
   shiftOdometerAction: 'Сдвинуть одометр у следующих поездок',
@@ -311,9 +370,7 @@ const RU: Strings = {
   payLockedText: 'Выбери тариф, чтобы журнал вёлся дальше. Все поездки сохранены.',
   getTrialButton: (trialDays) => (trialDays === 7 ? 'Попробовать бесплатно неделю' : `Попробовать бесплатно ${trialDays} дн.`),
   getTrialLeft: (daysLeft) => `Пробный период · осталось ${daysLeft} дн.`,
-  payChecks: ['Журнал, который примет бухгалтер и EMTA', 'Окупается с первой поездки', 'Без таблиц - одной кнопкой'],
   planYear: 'Год',
-  getPlanYearPrice: (price, perMonth) => `${price} в год · ${perMonth} в месяц`,
   planYearBadge: '−40%',
   planMonth: 'Месяц',
   getPlanMonthPrice: (price) => `${price} в месяц`,
@@ -324,7 +381,7 @@ const RU: Strings = {
   payPrivacyLink: 'Конфиденциальность',
   payRestore: 'Восстановить покупки',
   formatPrice: getCommaPrice,
-  groupMoney: 'Деньги',
+  groupMoney: 'Компенсация',
   rate: 'Ставка, €/км',
   limit: 'Лимит',
   getLimitPerMonth: (euro) => `${euro} € в месяц`,
@@ -333,66 +390,39 @@ const RU: Strings = {
   driver: 'Водитель',
   driverPlaceholder: 'Имя Фамилия',
   company: 'Фирма, которая платит компенсацию',
-  companyPlaceholder: 'Название OÜ',
-  companySearchHint: 'Начни вводить - найдём в бизнес-регистре',
-  getRegCode: (code) => `Регистрационный код ${code}`,
   carPlate: 'Номер машины',
   carModel: 'Модель',
-  odometerSettingsHint: 'Сверь с приборной панелью. Новые поездки продолжат отсюда.',
-  groupApp: 'Приложение',
-  accessTitle: 'Запись поездок',
-  accessStatuses: {
-    always: 'Сама, пока приложение свёрнуто, не закрыто',
-    whenInUse: 'Только после «Начать поездку»',
-    none: 'Геолокация выключена - км по одометру',
-  },
+  autoHelpTitle: 'Определять поездки сами',
   notificationsTitle: 'Уведомления',
-  notificationsOn: 'Включены',
-  notificationsOff: 'Выключены',
-  motionTitle: 'Распознавать машину',
-  motionStatuses: { authorized: 'Включено: велосипед и ходьба не попадут в журнал', denied: 'Выключено в настройках iOS', restricted: 'Недоступно', notDetermined: 'Не спрошено', unavailable: 'Недоступно на этом телефоне' },
   diagnosticsPushTest: 'Тест Live Activity через пуш',
-  openSettings: 'Открыть настройки iOS',
   restartOnboarding: 'Пройти знакомство заново',
   unknownPlace: 'Без адреса',
-  welcomeTitles: { ee: 'До 550 € в месяц за свою машину', fi: '0,55 € за каждый рабочий километр' },
-  welcomeTexts: {
-    ee: 'Если ездишь по работе на своей машине, можно получать компенсацию без налога. Нужен только журнал поездок - Oma Auto ведёт его за тебя.',
-    fi: 'Если ездишь по работе на своей машине, можно получать kilometrikorvaus без налога. Нужен только журнал поездок - Oma Auto ведёт его за тебя.',
-  },
-  firstTripHint: 'Нажми, когда садишься в машину - остальное посчитаем сами',
   viewReports: 'Посмотреть отчёты',
-  offerNotificationsText: 'Разреши уведомления - напомним о поездке, когда сядешь в машину.',
-  offerMotionText: 'Разреши «Движение и фитнес» - велосипед и прогулки не попадут в журнал.',
   tripTime: 'время',
   planLifetime: 'Навсегда',
   getPlanLifetimePrice: (price) => `${price} один раз`,
   country: 'Страна',
   countryNames: { ee: 'Эстония', fi: 'Финляндия' },
-  noLimit: 'без лимита',
-  getRateHint: (rate) => `Максимум без налога - ${rate} €/км`,
-  groupAutomation: 'Автоматика',
+  groupAutomation: 'Запись поездок',
   groupSubscription: 'Подписка',
   changePlan: 'Сменить тариф',
-  getPlanYearStorePrice: (price) => `${price} в год`,
+  getPlanYearPrice: (price) => `${price} в год`,
   payBuy: 'Оформить',
   restoreNothing: 'Покупки не найдены',
   subscriptionNone: 'Без подписки',
   getSubscriptionUntil: (plan, date) => `Oma Auto Pro · ${plan}, до ${date}`,
   subscriptionLifetimeActive: 'Oma Auto Pro · навсегда',
-  manageSubscription: 'Управлять подпиской',
-  subscribe: 'Оформить Oma Auto Pro',
-  dataLocal: 'Данные хранятся только на этом телефоне',
-  carTripStartedTitle: 'Поездка началась',
-  carTripStartedBody: 'Телефон подключился к машине. Поездка закончится сама, когда он отключится.',
-  carNeverConnected: 'Подключения к машине ещё не было',
-  getCarLastConnected: (dateTime) => `Последнее подключение к машине: ${dateTime}`,
+  dataLocal: 'Поездки и данные хранятся только на этом телефоне.',
   feedbackTitle: 'Написать нам',
   diagnosticsTitle: 'Диагностика',
   diagnosticsCopy: 'Скопировать',
   diagnosticsLabels: {
     location: 'Геолокация',
     updates: 'Запись геопозиции идёт',
+    locationMode: 'Режим геолокации',
+    modeIdle: 'экономный',
+    modeTrip: 'точный (поездка)',
+    modeOff: 'выключен',
     lastPoint: 'Последняя точка',
     pointsToday: 'Точек сегодня',
     autoTrip: 'Автопоездка',
@@ -400,8 +430,8 @@ const RU: Strings = {
     carNow: 'CarPlay сейчас',
     carLog: 'CarPlay подкл. / откл.',
     notifications: 'Уведомления',
-    motion: 'Движение и фитнес',
     pushToken: 'Токен Live Activity',
+    shortcut: 'Последний запуск из Команд',
     log: 'События',
     yes: 'да',
     no: 'нет',
@@ -414,12 +444,68 @@ const RU: Strings = {
   feedbackContact: 'Email или телефон, если ждёшь ответ (необязательно)',
   feedbackSent: 'Спасибо, отправили!',
   feedbackFailed: 'Не получилось отправить. Попробуй ещё раз.',
+  widgetTripActive: 'Поездка идёт',
+  widgetOpenTrip: 'Открыть',
+  countryAndLanguage: 'Страна и язык',
+  languageTitle: 'Язык',
+  companyShort: 'Фирма',
+  carRow: 'Машина',
+  odometerShort: 'Одометр',
+  odometerRowSubtitle: 'поправь, если не сходится с машиной',
+  locationTitle: 'Геолокация',
+  locationSubtitle: 'считает км и маршрут',
+  settingOn: 'Вкл',
+  settingOnChecked: 'Вкл ✓',
+  settingOff: 'Выкл',
+  autoHelpSubtitle: 'геолокация «Всегда», по желанию',
+  plansAction: 'Тарифы',
+  manageShort: 'Управлять',
+  liveStoppedTitle: 'Запись остановилась',
+  liveStoppedSubtitle: 'Открой Oma Auto, чтобы продолжить',
+  noLocationHint: 'Без геолокации км не считаются сами.',
+  batteryTitle: 'Не давать системе выключать запись',
+  batteryHints: {
+    xiaomi: 'Xiaomi: ещё включи «Автозапуск» и в батарее приложения - «Без ограничений».',
+    huawei: 'Huawei / Honor: Запуск приложений → Oma Auto → вручную, включи все три переключателя.',
+    samsung: 'Samsung: в батарее приложения - «Без ограничений», и убери Oma Auto из спящих приложений.',
+    oneplus: 'OnePlus / OPPO: в батарее приложения разреши фоновую активность.',
+    other: 'Иначе Android может остановить запись поездки в фоне.',
+  },
+  tileTitle: 'Кнопка в быстрых настройках',
+  tileSubtitle: 'начинать поездку из шторки',
+  tileAdd: 'Добавить',
+  tileHintText: 'Добавь кнопку «Начать поездку» в быстрые настройки.',
+  tileHowToAction: 'Как?',
+  tileHowTo: 'Потяни шторку вниз дважды → карандаш → перетащи «Oma Auto» наверх.',
+  alwaysDisclosureBody: 'Oma Auto будет получать геолокацию в фоне, даже когда приложение закрыто или не используется, - чтобы само замечать поездки и считать километры. Маршруты остаются на телефоне.',
+  alwaysDisclosureNext: 'На следующем экране выбери «Разрешить всегда».',
+  alwaysDisclosureContinue: 'Продолжить',
+  alwaysDisclosureLater: 'Не сейчас',
+  countryTexts: {
+    ee: {
+      getWelcomeTitle: () => 'До 550 € в месяц за свою машину',
+      welcomeText: 'Если ездишь по работе на своей машине, можно получать компенсацию без налога. Нужен только журнал поездок - Oma Auto ведёт его за тебя.',
+      payChecks: ['Журнал, который примет бухгалтер и EMTA', 'Окупается с первой поездки', 'Без таблиц - одной кнопкой'],
+      companyPlaceholder: 'Название OÜ',
+      companySearchHint: 'Начни вводить - найдём в бизнес-регистре',
+      getRegCode: (code) => `Регистрационный код ${code}`,
+      placePlaceholder: 'Например, Tallinn',
+    },
+    fi: {
+      getWelcomeTitle: (ratePrice) => `${ratePrice} за каждый рабочий километр`,
+      welcomeText: 'Если ездишь по работе на своей машине, можно получать компенсацию за километры (kilometrikorvaus) без налога. Нужен только журнал поездок - Oma Auto ведёт его за тебя.',
+      payChecks: ['Журнал, который примет бухгалтер и Vero', 'Окупается с первой поездки', 'Без таблиц - одной кнопкой'],
+      companyPlaceholder: 'Название Oy',
+      companySearchHint: 'Впиши название. Если найдём фирму в регистре, предложим её',
+      getRegCode: (code) => `Y-tunnus ${code}`,
+      placePlaceholder: 'Например, Helsinki',
+    },
+  },
 };
 
 const ET_MONTHS = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'];
-const ET_WEEKDAYS = ['pühapäev', 'esmaspäev', 'teisipäev', 'kolmapäev', 'neljapäev', 'reede', 'laupäev'];
 
-const ET: Strings = {
+const ET: LanguageStrings = {
   km: 'km',
   minutes: 'min',
   months: ET_MONTHS,
@@ -430,6 +516,9 @@ const ET: Strings = {
   next: 'Edasi',
   back: 'Tagasi',
   close: 'Sulge',
+  storageFailedTitle: 'Päevikut ei õnnestunud avada',
+  storageFailedText: 'Sõite ei ole kustutatud. Proovi uuesti või taaskäivita rakendus.',
+  storageRetry: 'Proovi uuesti',
   send: 'Saada',
   enable: 'Lülita sisse',
   home: 'Avaleht',
@@ -442,25 +531,14 @@ const ET: Strings = {
   finishTrip: 'Lõpeta sõit',
   getTripRunning: (minutes) => `Sõit käib · ${minutes}`,
   getStartOdometer: (odometer) => `algus ${odometer}`,
-  offerAutoText: 'Luba asukoht «Alati» - sõidud salvestuvad ise.',
-  offerAutoTextAndroid: 'Luba asukoht «Alati lubatud» - sõidud salvestuvad ise.',
   trackingServiceTitle: 'Oma Auto märkab sõite',
   trackingServiceTripTitle: 'Sõit käib',
   trackingServiceBody: 'Kilomeetrid loetakse, kuni äpp on taustal.',
-  offerAutoAction: 'Luba',
   offerDismissedNote: 'Saab sisse lülitada seadetes',
-  previousMonth: 'Eelmine kuu',
-  nextMonth: 'Järgmine kuu',
-  inReport: 'aruandes',
-  getTripsOf: (counted, all) => `${counted}/${all}`,
-  getDayTitle: (date) => getCapitalized(`${ET_WEEKDAYS[date.getDay()] ?? ''}, ${date.getDate()}. ${ET_MONTHS[date.getMonth()] ?? ''}`),
-  notCountedTag: 'ei arvestata',
-  sendReport: 'Saada aruanne',
   noTripsYet: 'Sõite veel pole',
   noTripsHint: 'Need ilmuvad siia, kui alustad sõitu',
   showSample: 'Vaata aruande näidist',
   sampleTag: 'Näidis',
-  viewPdf: 'Vaata PDF-i',
   samplePreviewOnly: 'Näidist ei saa saata - ainult vaadata',
   inReportShort: 'aruandesse',
   notCountedTitle: 'Ära arvesta',
@@ -481,11 +559,46 @@ const ET: Strings = {
   go: 'Sõidame',
   tripFinished: 'Sõit lõppes',
   getGpsSum: (odometer, km) => `${odometer} + ${km} km GPS järgi. Kontrolli armatuurlaualt.`,
-  howTitle: 'Kõik kahe nupuga',
+  howAutostart: 'Ka alguse saab teha automaatseks',
+  autostartTitle: 'Sõidu automaatne algus',
+  autostartNames: { carplay: 'CarPlay', bluetooth: 'Auto Bluetooth', focus: 'Režiim «Driving»' },
+  autostartOpenApp: 'Ava «Shortcuts»',
+  autostartAutomation: '**Automation**, siis **+**',
+  autostartChoose: {
+    carplay: 'Vali **CarPlay**',
+    bluetooth: 'Vali **Bluetooth** ja oma auto',
+    focus: 'Vali **Driving**',
+  },
+  autostartRun: {
+    carplay: '**Is Connected** ja **Run Immediately**',
+    bluetooth: '**Is Connected** ja **Run Immediately**',
+    focus: '**Is Turned On** ja **Run Immediately**',
+  },
+  autostartAction: 'Toiming **Alusta sõitu Oma Autos**',
+  autostartLabels: {
+    automation: 'Automation',
+    runImmediately: 'Run Immediately',
+    connected: 'Is Connected',
+    focusName: 'Driving',
+    turnsOn: 'Is Turned On',
+    yourCar: 'Sinu auto',
+    search: 'Otsing: Oma Auto',
+    actionName: 'Alusta sõitu Oma Autos',
+  },
+  getRateInvalid: (official) => `Sisesta määr, näiteks ${official}`,
+  getRateTaxable: (official) => `Üle ${official} €/km osa maksustatakse`,
+  getRateReset: (official) => `Taasta ametlik määr ${official} €/km`,
+  periodTitle: 'Periood',
+  exportTitle: 'Eksport',
+  notCountedShort: 'ei arvestata',
+  getYearTitle: (year) => `${year}. aasta`,
+  getWholeYear: (year) => `Kogu ${year}. aasta`,
+  howTitle: 'Kuidas see töötab',
   howSteps: [
-    { title: 'Alusta sõitu', text: 'Kilomeetrid ja marsruudi loeme ise.' },
-    { title: 'Aruanded', text: 'Sina otsustad, milliseid sõite saata, ja saad neid parandada.' },
-    { title: 'Saada', text: 'Valmis aruanne ühe puudutusega.' },
+    { title: 'Start ühe nupuga', text: 'Kilomeetrid loeme meie' },
+    { title: 'Lõpp automaatselt', text: 'Kui jõuad kohale, sõit lõpeb' },
+    { title: 'Saab ka käsitsi', text: 'Lisa ununenud sõit ükskõik mis päeva kohta' },
+    { title: 'Valmis aruanne alati käepärast', text: 'Kuu või aasta kohta' },
   ],
   addTripTitle: 'Uus sõit',
   addTripAction: 'Lisa',
@@ -495,7 +608,6 @@ const ET: Strings = {
   timeNotSet: 'määramata',
   fromLabel: 'Kust',
   toLabel: 'Kuhu',
-  placePlaceholder: 'Näiteks Tallinn',
   addModes: { route: 'Marsruudi järgi', km: 'Sisesta km', odometer: 'Odomeetri järgi' },
   kmFieldLabel: 'Kilomeetrid',
   odometerStartShort: 'Algus',
@@ -503,11 +615,11 @@ const ET: Strings = {
   optionalPurpose: 'Eesmärk, valikuline',
   purposeLabel: 'Eesmärk',
   routeCaption: 'marsruudi järgi',
+  getEndRouteKm: (km) => `≈ ${km} km umbes marsruudi järgi`,
   routeApproxCaption: 'ligikaudu',
   routeLoading: 'Arvutame marsruuti…',
   routeFailed: 'Marsruuti ei leitud - sisesta km',
   routeNeedsPlaces: 'Kirjuta, kust ja kuhu',
-  manualTag: 'käsitsi',
   getOverlapTitle: (km) => `Odomeeter kattub järgmise sõiduga ${km} km`,
   overlapText: 'Järgmine sõit algab varem, kui see lõpeb.',
   shiftOdometerAction: 'Nihuta järgmiste sõitude odomeetrit',
@@ -518,9 +630,7 @@ const ET: Strings = {
   payLockedText: 'Vali pakett, et päevik edasi peetaks. Kõik sõidud on alles.',
   getTrialButton: (trialDays) => (trialDays === 7 ? 'Proovi nädal tasuta' : `Proovi ${trialDays} päeva tasuta`),
   getTrialLeft: (daysLeft) => `Prooviperiood · jäänud ${daysLeft} p`,
-  payChecks: ['Päevik, mille raamatupidaja ja EMTA aktsepteerivad', 'Tasub end ära esimese sõiduga', 'Ilma tabeliteta - ühe nupuga'],
   planYear: 'Aasta',
-  getPlanYearPrice: (price, perMonth) => `${price} aastas · ${perMonth} kuus`,
   planYearBadge: '−40%',
   planMonth: 'Kuu',
   getPlanMonthPrice: (price) => `${price} kuus`,
@@ -531,7 +641,7 @@ const ET: Strings = {
   payPrivacyLink: 'Privaatsus',
   payRestore: 'Taasta ostud',
   formatPrice: getCommaPrice,
-  groupMoney: 'Raha',
+  groupMoney: 'Hüvitis',
   rate: 'Määr, €/km',
   limit: 'Piir',
   getLimitPerMonth: (euro) => `${euro} € kuus`,
@@ -540,66 +650,39 @@ const ET: Strings = {
   driver: 'Juht',
   driverPlaceholder: 'Ees- ja perekonnanimi',
   company: 'Firma, mis maksab hüvitist',
-  companyPlaceholder: 'OÜ nimi',
-  companySearchHint: 'Hakka kirjutama - leiame äriregistrist',
-  getRegCode: (code) => `Registrikood ${code}`,
   carPlate: 'Auto number',
   carModel: 'Mudel',
-  odometerSettingsHint: 'Kontrolli armatuurlaualt. Uued sõidud jätkavad siit.',
-  groupApp: 'Rakendus',
-  accessTitle: 'Sõitude salvestamine',
-  accessStatuses: {
-    always: 'Ise, kui äpp on taustal, mitte suletud',
-    whenInUse: 'Ainult pärast «Alusta sõitu»',
-    none: 'Asukoht on väljas - km odomeetri järgi',
-  },
+  autoHelpTitle: 'Tuvasta sõidud ise',
   notificationsTitle: 'Teavitused',
-  notificationsOn: 'Sees',
-  notificationsOff: 'Väljas',
-  motionTitle: 'Tunne auto ära',
-  motionStatuses: { authorized: 'Sees: ratta- ja jalgsikäigud päevikusse ei lähe', denied: 'iOS-i seadetes välja lülitatud', restricted: 'Pole saadaval', notDetermined: 'Pole küsitud', unavailable: 'Selles telefonis pole saadaval' },
   diagnosticsPushTest: 'Live Activity testimine pushiga',
-  openSettings: 'Ava iOS-i seaded',
   restartOnboarding: 'Läbi tutvustus uuesti',
   unknownPlace: 'Aadressita',
-  welcomeTitles: { ee: 'Kuni 550 € kuus oma auto eest', fi: '0,55 € iga töökilomeetri eest' },
-  welcomeTexts: {
-    ee: 'Kui sõidad tööasjus oma autoga, saad hüvitist maksuvabalt. Vaja on ainult sõidupäevikut - Oma Auto peab seda sinu eest.',
-    fi: 'Kui sõidad tööasjus oma autoga, saad kilometrikorvaus’t maksuvabalt. Vaja on ainult sõidupäevikut - Oma Auto peab seda sinu eest.',
-  },
-  firstTripHint: 'Vajuta, kui istud autosse - ülejäänu arvutame ise',
   viewReports: 'Vaata aruandeid',
-  offerNotificationsText: 'Luba teavitused - tuletame sõitu meelde, kui istud autosse.',
-  offerMotionText: 'Luba «Liikumine ja treening» - rattasõidud ja jalutuskäigud päevikusse ei lähe.',
   tripTime: 'aeg',
   planLifetime: 'Igaveseks',
   getPlanLifetimePrice: (price) => `${price} ühekordselt`,
   country: 'Riik',
   countryNames: { ee: 'Eesti', fi: 'Soome' },
-  noLimit: 'piiranguta',
-  getRateHint: (rate) => `Maksuvaba maksimum - ${rate} €/km`,
-  groupAutomation: 'Automaatika',
+  groupAutomation: 'Sõitude salvestamine',
   groupSubscription: 'Tellimus',
   changePlan: 'Muuda paketti',
-  getPlanYearStorePrice: (price) => `${price} aastas`,
+  getPlanYearPrice: (price) => `${price} aastas`,
   payBuy: 'Telli',
   restoreNothing: 'Oste ei leitud',
   subscriptionNone: 'Tellimust pole',
   getSubscriptionUntil: (plan, date) => `Oma Auto Pro · ${plan}, kuni ${date}`,
   subscriptionLifetimeActive: 'Oma Auto Pro · igaveseks',
-  manageSubscription: 'Halda tellimust',
-  subscribe: 'Telli Oma Auto Pro',
-  dataLocal: 'Andmed on ainult selles telefonis',
-  carTripStartedTitle: 'Sõit algas',
-  carTripStartedBody: 'Telefon ühendus autoga. Sõit lõpeb ise, kui ühendus katkeb.',
-  carNeverConnected: 'Autoga pole veel ühendatud',
-  getCarLastConnected: (dateTime) => `Viimane ühendus autoga: ${dateTime}`,
+  dataLocal: 'Sõidud ja andmed on ainult selles telefonis.',
   feedbackTitle: 'Kirjuta meile',
   diagnosticsTitle: 'Diagnostika',
   diagnosticsCopy: 'Kopeeri',
   diagnosticsLabels: {
     location: 'Asukoht',
     updates: 'Asukoha salvestamine käib',
+    locationMode: 'Asukoharežiim',
+    modeIdle: 'säästlik',
+    modeTrip: 'täpne (sõit)',
+    modeOff: 'väljas',
     lastPoint: 'Viimane punkt',
     pointsToday: 'Punkte täna',
     autoTrip: 'Automaatne sõit',
@@ -607,8 +690,8 @@ const ET: Strings = {
     carNow: 'CarPlay praegu',
     carLog: 'CarPlay ühend. / lahut.',
     notifications: 'Teavitused',
-    motion: 'Liikumine ja treening',
     pushToken: 'Live Activity token',
+    shortcut: 'Viimane käivitus Shortcutsist',
     log: 'Sündmused',
     yes: 'jah',
     no: 'ei',
@@ -621,12 +704,68 @@ const ET: Strings = {
   feedbackContact: 'E-post või telefon, kui ootad vastust (valikuline)',
   feedbackSent: 'Aitäh, saadetud!',
   feedbackFailed: 'Saatmine ebaõnnestus. Proovi uuesti.',
+  widgetTripActive: 'Sõit käib',
+  widgetOpenTrip: 'Ava',
+  countryAndLanguage: 'Riik ja keel',
+  languageTitle: 'Keel',
+  companyShort: 'Ettevõte',
+  carRow: 'Auto',
+  odometerShort: 'Odomeeter',
+  odometerRowSubtitle: 'paranda, kui ei klapi autoga',
+  locationTitle: 'Asukoht',
+  locationSubtitle: 'arvutab km ja marsruudi',
+  settingOn: 'Sees',
+  settingOnChecked: 'Sees ✓',
+  settingOff: 'Väljas',
+  autoHelpSubtitle: 'asukoht «Alati», soovi korral',
+  plansAction: 'Paketid',
+  manageShort: 'Halda',
+  liveStoppedTitle: 'Salvestamine peatus',
+  liveStoppedSubtitle: 'Ava Oma Auto, et jätkata',
+  noLocationHint: 'Ilma asukohata km ise ei arvutata.',
+  batteryTitle: 'Ära lase süsteemil salvestust peatada',
+  batteryHints: {
+    xiaomi: 'Xiaomi: lülita sisse ka «Autostart» ja äpi aku all «Piiranguteta».',
+    huawei: 'Huawei / Honor: Rakenduste käivitus → Oma Auto → käsitsi, lülita kõik kolm sisse.',
+    samsung: 'Samsung: äpi aku all «Piiranguteta» ja eemalda Oma Auto unerežiimis äppidest.',
+    oneplus: 'OnePlus / OPPO: luba äpi aku all taustategevus.',
+    other: 'Muidu võib Android sõidu salvestamise taustal peatada.',
+  },
+  tileTitle: 'Nupp kiirseadetes',
+  tileSubtitle: 'alusta sõitu teavituspaneelist',
+  tileAdd: 'Lisa',
+  tileHintText: 'Lisa nupp «Alusta sõitu» kiirseadetesse.',
+  tileHowToAction: 'Kuidas?',
+  tileHowTo: 'Tõmba paneel kaks korda alla → pliiats → lohista «Oma Auto» üles.',
+  alwaysDisclosureBody: 'Oma Auto kasutab asukohta taustal ka siis, kui äpp on suletud või kasutusel pole, et sõite ise märgata ja kilomeetreid arvutada. Marsruudid jäävad telefoni.',
+  alwaysDisclosureNext: 'Järgmisel ekraanil vali «Luba alati».',
+  alwaysDisclosureContinue: 'Jätka',
+  alwaysDisclosureLater: 'Mitte praegu',
+  countryTexts: {
+    ee: {
+      getWelcomeTitle: () => 'Kuni 550 € kuus oma auto eest',
+      welcomeText: 'Kui sõidad tööasjus oma autoga, saad hüvitist maksuvabalt. Vaja on ainult sõidupäevikut - Oma Auto peab seda sinu eest.',
+      payChecks: ['Päevik, mille raamatupidaja ja EMTA aktsepteerivad', 'Tasub end ära esimese sõiduga', 'Ilma tabeliteta - ühe nupuga'],
+      companyPlaceholder: 'OÜ nimi',
+      companySearchHint: 'Hakka kirjutama - leiame äriregistrist',
+      getRegCode: (code) => `Registrikood ${code}`,
+      placePlaceholder: 'Näiteks Tallinn',
+    },
+    fi: {
+      getWelcomeTitle: (ratePrice) => `${ratePrice} iga töökilomeetri eest`,
+      welcomeText: 'Kui sõidad tööasjus oma autoga, saad kilomeetrihüvitist (kilometrikorvaus) maksuvabalt. Vaja on ainult sõidupäevikut - Oma Auto peab seda sinu eest.',
+      payChecks: ['Päevik, mille raamatupidaja ja Vero aktsepteerivad', 'Tasub end ära esimese sõiduga', 'Ilma tabeliteta - ühe nupuga'],
+      companyPlaceholder: 'Oy nimi',
+      companySearchHint: 'Kirjuta nimi. Kui leiame firma registrist, pakume seda',
+      getRegCode: (code) => `Y-tunnus ${code}`,
+      placePlaceholder: 'Näiteks Helsinki',
+    },
+  },
 };
 
 const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-const EN_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 
-const EN: Strings = {
+const EN: LanguageStrings = {
   km: 'km',
   minutes: 'min',
   months: EN_MONTHS,
@@ -637,6 +776,9 @@ const EN: Strings = {
   next: 'Next',
   back: 'Back',
   close: 'Close',
+  storageFailedTitle: 'Couldn’t open the log',
+  storageFailedText: 'Your trips haven’t been deleted. Try again or restart the app.',
+  storageRetry: 'Try again',
   send: 'Send',
   enable: 'Turn on',
   home: 'Home',
@@ -649,25 +791,14 @@ const EN: Strings = {
   finishTrip: 'Finish the trip',
   getTripRunning: (minutes) => `Trip in progress · ${minutes}`,
   getStartOdometer: (odometer) => `start ${odometer}`,
-  offerAutoText: 'Allow location «Always» - trips will record themselves.',
-  offerAutoTextAndroid: 'Allow location «All the time» - trips will record themselves.',
   trackingServiceTitle: 'Oma Auto notices your trips',
   trackingServiceTripTitle: 'Trip in progress',
   trackingServiceBody: 'Kilometres are counted while the app is in the background.',
-  offerAutoAction: 'Allow',
   offerDismissedNote: 'You can turn it on in settings',
-  previousMonth: 'Previous month',
-  nextMonth: 'Next month',
-  inReport: 'in the report',
-  getTripsOf: (counted, all) => `${counted} of ${all}`,
-  getDayTitle: (date) => `${EN_WEEKDAYS[date.getDay()] ?? ''}, ${date.getDate()} ${EN_MONTHS[date.getMonth()] ?? ''}`,
-  notCountedTag: 'not counted',
-  sendReport: 'Send the report',
   noTripsYet: 'No trips yet',
   noTripsHint: 'They will show up here once you start a trip',
   showSample: 'See a sample report',
   sampleTag: 'Sample',
-  viewPdf: 'View PDF',
   samplePreviewOnly: 'A sample can’t be sent - only viewed',
   inReportShort: 'in the report',
   notCountedTitle: 'Don’t count',
@@ -688,11 +819,46 @@ const EN: Strings = {
   go: 'Let’s go',
   tripFinished: 'Trip finished',
   getGpsSum: (odometer, km) => `${odometer} + ${km} km by GPS. Check the dashboard.`,
-  howTitle: 'Everything in two buttons',
+  howAutostart: 'Starting can be automatic too',
+  autostartTitle: 'Start trips automatically',
+  autostartNames: { carplay: 'CarPlay', bluetooth: 'Car Bluetooth', focus: 'Driving Focus' },
+  autostartOpenApp: 'Open Shortcuts',
+  autostartAutomation: '**Automation**, then **+**',
+  autostartChoose: {
+    carplay: 'Choose **CarPlay**',
+    bluetooth: 'Choose **Bluetooth** and your car',
+    focus: 'Choose **Driving**',
+  },
+  autostartRun: {
+    carplay: '**Is Connected** and **Run Immediately**',
+    bluetooth: '**Is Connected** and **Run Immediately**',
+    focus: '**Is Turned On** and **Run Immediately**',
+  },
+  autostartAction: 'Action **Start trip in Oma Auto**',
+  autostartLabels: {
+    automation: 'Automation',
+    runImmediately: 'Run Immediately',
+    connected: 'Is Connected',
+    focusName: 'Driving',
+    turnsOn: 'Is Turned On',
+    yourCar: 'Your car',
+    search: 'Search: Oma Auto',
+    actionName: 'Start trip in Oma Auto',
+  },
+  getRateInvalid: (official) => `Enter a rate, for example ${official}`,
+  getRateTaxable: (official) => `Anything above ${official} €/km is taxable`,
+  getRateReset: (official) => `Back to the official ${official} €/km`,
+  periodTitle: 'Period',
+  exportTitle: 'Export',
+  notCountedShort: 'not counted',
+  getYearTitle: (year) => String(year),
+  getWholeYear: (year) => `All of ${year}`,
+  howTitle: 'How it works',
   howSteps: [
-    { title: 'Start a trip', text: 'We count the kilometres and the route.' },
-    { title: 'Reports', text: 'You decide which trips to send and can correct them.' },
-    { title: 'Send', text: 'A ready report in one tap.' },
+    { title: 'Start with one button', text: 'We count the kilometres' },
+    { title: 'Finishes automatically', text: 'The trip ends when you arrive' },
+    { title: 'By hand too', text: 'Add a forgotten trip for any day' },
+    { title: 'A ready report, always at hand', text: 'For a month or a year' },
   ],
   addTripTitle: 'New trip',
   addTripAction: 'Add',
@@ -702,7 +868,6 @@ const EN: Strings = {
   timeNotSet: 'not set',
   fromLabel: 'From',
   toLabel: 'To',
-  placePlaceholder: 'E.g. Tallinn',
   addModes: { route: 'By route', km: 'Enter km', odometer: 'By odometer' },
   kmFieldLabel: 'Kilometres',
   odometerStartShort: 'Start',
@@ -710,11 +875,11 @@ const EN: Strings = {
   optionalPurpose: 'Purpose, optional',
   purposeLabel: 'Purpose',
   routeCaption: 'by route',
+  getEndRouteKm: (km) => `≈ ${km} km approximately by route`,
   routeApproxCaption: 'approximately',
   routeLoading: 'Finding the route…',
   routeFailed: 'No route found - enter the km',
   routeNeedsPlaces: 'Enter where from and where to',
-  manualTag: 'added',
   getOverlapTitle: (km) => `The odometer overlaps the next trip by ${km} km`,
   overlapText: 'The next trip starts before this one ends.',
   shiftOdometerAction: 'Shift the odometer of later trips',
@@ -725,9 +890,7 @@ const EN: Strings = {
   payLockedText: 'Pick a plan to keep the log going. All your trips are kept.',
   getTrialButton: (trialDays) => (trialDays === 7 ? 'Try free for a week' : `Try free for ${trialDays} days`),
   getTrialLeft: (daysLeft) => `Free trial · ${daysLeft} days left`,
-  payChecks: ['A log your accountant and the tax office accept', 'Pays for itself with the first trip', 'No spreadsheets - one button'],
   planYear: 'Year',
-  getPlanYearPrice: (price, perMonth) => `${price} a year · ${perMonth} a month`,
   planYearBadge: '−40%',
   planMonth: 'Month',
   getPlanMonthPrice: (price) => `${price} a month`,
@@ -738,7 +901,7 @@ const EN: Strings = {
   payPrivacyLink: 'Privacy',
   payRestore: 'Restore purchases',
   formatPrice: getDotPrice,
-  groupMoney: 'Money',
+  groupMoney: 'Compensation',
   rate: 'Rate, €/km',
   limit: 'Limit',
   getLimitPerMonth: (euro) => `${euro} € a month`,
@@ -747,66 +910,39 @@ const EN: Strings = {
   driver: 'Driver',
   driverPlaceholder: 'First and last name',
   company: 'Company paying the compensation',
-  companyPlaceholder: 'Company name',
-  companySearchHint: 'Start typing - we search the business register',
-  getRegCode: (code) => `Registry code ${code}`,
   carPlate: 'Plate number',
   carModel: 'Model',
-  odometerSettingsHint: 'Check it against the dashboard. New trips continue from here.',
-  groupApp: 'App',
-  accessTitle: 'Trip recording',
-  accessStatuses: {
-    always: 'Automatic while the app is in the background, not closed',
-    whenInUse: 'Only after «Start a trip»',
-    none: 'Location is off - km from the odometer',
-  },
+  autoHelpTitle: 'Detect trips on its own',
   notificationsTitle: 'Notifications',
-  notificationsOn: 'On',
-  notificationsOff: 'Off',
-  motionTitle: 'Recognise the car',
-  motionStatuses: { authorized: 'On: bike rides and walks stay out of the log', denied: 'Turned off in iOS settings', restricted: 'Not available', notDetermined: 'Not asked yet', unavailable: 'Not available on this phone' },
   diagnosticsPushTest: 'Test Live Activity via push',
-  openSettings: 'Open iOS settings',
   restartOnboarding: 'Show the introduction again',
   unknownPlace: 'No address',
-  welcomeTitles: { ee: 'Up to 550 € a month for your own car', fi: '0.55 € for every work kilometre' },
-  welcomeTexts: {
-    ee: 'If you drive your own car for work, you can get compensation tax-free. All it takes is a trip log - Oma Auto keeps it for you.',
-    fi: 'If you drive your own car for work, you can get kilometrikorvaus tax-free. All it takes is a trip log - Oma Auto keeps it for you.',
-  },
-  firstTripHint: 'Tap when you get in the car - we count the rest',
   viewReports: 'See reports',
-  offerNotificationsText: 'Allow notifications - we remind you about the trip when you get in the car.',
-  offerMotionText: 'Allow Motion & Fitness - bike rides and walks stay out of the log.',
   tripTime: 'time',
   planLifetime: 'Lifetime',
   getPlanLifetimePrice: (price) => `${price} once`,
   country: 'Country',
   countryNames: { ee: 'Estonia', fi: 'Finland' },
-  noLimit: 'no limit',
-  getRateHint: (rate) => `Tax-free maximum - ${rate} €/km`,
-  groupAutomation: 'Automation',
+  groupAutomation: 'Trip recording',
   groupSubscription: 'Subscription',
   changePlan: 'Change plan',
-  getPlanYearStorePrice: (price) => `${price} a year`,
+  getPlanYearPrice: (price) => `${price} a year`,
   payBuy: 'Subscribe',
   restoreNothing: 'No purchases found',
   subscriptionNone: 'No subscription',
   getSubscriptionUntil: (plan, date) => `Oma Auto Pro · ${plan}, until ${date}`,
   subscriptionLifetimeActive: 'Oma Auto Pro · lifetime',
-  manageSubscription: 'Manage subscription',
-  subscribe: 'Get Oma Auto Pro',
-  dataLocal: 'Data is stored only on this phone',
-  carTripStartedTitle: 'Trip started',
-  carTripStartedBody: 'Your phone connected to the car. The trip ends by itself when it disconnects.',
-  carNeverConnected: 'No car connection yet',
-  getCarLastConnected: (dateTime) => `Last car connection: ${dateTime}`,
+  dataLocal: 'Trips and data are stored only on this phone.',
   feedbackTitle: 'Write to us',
   diagnosticsTitle: 'Diagnostics',
   diagnosticsCopy: 'Copy',
   diagnosticsLabels: {
     location: 'Location',
     updates: 'Location updates running',
+    locationMode: 'Location mode',
+    modeIdle: 'battery saving',
+    modeTrip: 'precise (trip)',
+    modeOff: 'off',
     lastPoint: 'Last point',
     pointsToday: 'Points today',
     autoTrip: 'Auto trip',
@@ -814,8 +950,8 @@ const EN: Strings = {
     carNow: 'CarPlay now',
     carLog: 'CarPlay connect / disconnect',
     notifications: 'Notifications',
-    motion: 'Motion & Fitness',
     pushToken: 'Live Activity token',
+    shortcut: 'Last run from Shortcuts',
     log: 'Events',
     yes: 'yes',
     no: 'no',
@@ -828,6 +964,68 @@ const EN: Strings = {
   feedbackContact: 'Email or phone if you want a reply (optional)',
   feedbackSent: 'Thanks, sent!',
   feedbackFailed: 'Could not send. Please try again.',
+  widgetTripActive: 'Trip in progress',
+  widgetOpenTrip: 'Open',
+  countryAndLanguage: 'Country and language',
+  languageTitle: 'Language',
+  companyShort: 'Company',
+  carRow: 'Car',
+  odometerShort: 'Odometer',
+  odometerRowSubtitle: 'fix it if it differs from the car',
+  locationTitle: 'Location',
+  locationSubtitle: 'counts km and the route',
+  settingOn: 'On',
+  settingOnChecked: 'On ✓',
+  settingOff: 'Off',
+  autoHelpSubtitle: 'location “Always”, optional',
+  plansAction: 'Plans',
+  manageShort: 'Manage',
+  liveStoppedTitle: 'Recording stopped',
+  liveStoppedSubtitle: 'Open Oma Auto to continue',
+  noLocationHint: 'Without location, km aren’t counted.',
+  batteryTitle: 'Don’t let the system stop recording',
+  batteryHints: {
+    xiaomi: 'Xiaomi: also turn on “Autostart” and set the app’s battery to “No restrictions”.',
+    huawei: 'Huawei / Honor: App launch → Oma Auto → manage manually, turn on all three.',
+    samsung: 'Samsung: set the app’s battery to “Unrestricted” and remove Oma Auto from sleeping apps.',
+    oneplus: 'OnePlus / OPPO: allow background activity in the app’s battery settings.',
+    other: 'Otherwise Android may stop recording a trip in the background.',
+  },
+  tileTitle: 'Quick Settings button',
+  tileSubtitle: 'start a trip from the shade',
+  tileAdd: 'Add',
+  tileHintText: 'Add a “Start trip” button to Quick Settings.',
+  tileHowToAction: 'How?',
+  tileHowTo: 'Pull the shade down twice → pencil → drag “Oma Auto” up.',
+  alwaysDisclosureBody: 'Oma Auto will use your location in the background, even when the app is closed or not in use, to notice trips and count kilometres on its own. Routes stay on your phone.',
+  alwaysDisclosureNext: 'On the next screen choose “Allow all the time”.',
+  alwaysDisclosureContinue: 'Continue',
+  alwaysDisclosureLater: 'Not now',
+  countryTexts: {
+    ee: {
+      getWelcomeTitle: () => 'Up to 550 € a month for your own car',
+      welcomeText: 'If you drive your own car for work, you can get compensation tax-free. All it takes is a trip log - Oma Auto keeps it for you.',
+      payChecks: ['A log your accountant and EMTA accept', 'Pays for itself with the first trip', 'No spreadsheets - one button'],
+      companyPlaceholder: 'OÜ name',
+      companySearchHint: 'Start typing - we search the business register',
+      getRegCode: (code) => `Registry code ${code}`,
+      placePlaceholder: 'E.g. Tallinn',
+    },
+    fi: {
+      getWelcomeTitle: (ratePrice) => `${ratePrice} for every work kilometre`,
+      welcomeText: 'If you drive your own car for work, you can get a kilometre allowance (kilometrikorvaus) tax-free. All it takes is a trip log - Oma Auto keeps it for you.',
+      payChecks: ['A log your accountant and Vero accept', 'Pays for itself with the first trip', 'No spreadsheets - one button'],
+      companyPlaceholder: 'Oy name',
+      companySearchHint: 'Enter the name. If we find the company in the register, we’ll suggest it',
+      getRegCode: (code) => `Y-tunnus ${code}`,
+      placePlaceholder: 'E.g. Helsinki',
+    },
+  },
 };
 
-export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = { ru: RU, et: ET, en: EN };
+const STRINGS_BY_LANGUAGE: Record<Language, LanguageStrings> = { ru: RU, et: ET, fi: FI_STRINGS, en: EN };
+
+export const getCountryStrings = (language: Language, country: Country): Strings => {
+  const { countryTexts, ...languageStrings } = STRINGS_BY_LANGUAGE[language];
+  return { ...languageStrings, ...countryTexts[country], platePlaceholder: PLATE_EXAMPLES[country] };
+};

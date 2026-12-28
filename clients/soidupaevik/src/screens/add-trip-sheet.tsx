@@ -1,20 +1,23 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Platform, Pressable, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { DateTimePicker } from '@expo/ui/community/datetime-picker';
 
 import { SheetModal } from '../components/sheet-modal';
+import { getRateAt, type PayRule } from '../country/country';
 import { getEuroText, getFullDateText, getKmText, getTimeText } from '../format';
 import { useStrings } from '../i18n/strings-context';
 import { COLORS, FONTS } from '../theme';
 import { getAddedTripKm, getOdometerConflict, getPreviousOdometerEnd, type AddedTripMode, type OdometerConflict } from '../trips/added-trip';
 import { getAddedTripRoute, type AddedTripRoute } from '../trips/added-trip-route';
 import type { Trip } from '../trips/trip';
+import { ANALYTICS_EVENTS, track } from '../analytics/track';
 import { setAddedTrip } from '../trips/trip-service';
+import { KeyboardScreen, useKeyboardReveal } from '../components/keyboard-screen';
 
 type AddTripSheetProps = {
   trips: Trip[];
   odometer: number;
-  ratePerKm: number;
+  payRule: PayRule;
   defaultDay: number;
   onClose: () => void;
   onSaved: () => void;
@@ -49,10 +52,13 @@ const FormRow = ({ label, children, isLast = false }: { label: string; children:
   </View>
 );
 
-const RowInput = ({ value, onChangeText, placeholder, isNumeric = false }: { value: string; onChangeText: (value: string) => void; placeholder: string; isNumeric?: boolean }) => (
+const RowInput = ({ value, onChangeText, placeholder, isNumeric = false }: { value: string; onChangeText: (value: string) => void; placeholder: string; isNumeric?: boolean }) => {
+  const reveal = useKeyboardReveal();
+  return (
   <TextInput
     value={value}
     onChangeText={onChangeText}
+    onFocus={() => reveal(0)}
     placeholder={placeholder}
     placeholderTextColor={COLORS.faint}
     keyboardType={isNumeric ? 'decimal-pad' : 'default'}
@@ -60,7 +66,8 @@ const RowInput = ({ value, onChangeText, placeholder, isNumeric = false }: { val
     autoCorrect={false}
     style={formStyles.input}
   />
-);
+  );
+};
 
 const PickerValue = ({ value, mode, onChange, emptyLabel }: { value: Date | null; mode: 'date' | 'time'; onChange: (date: Date) => void; emptyLabel?: string }) => {
   const [isAndroidPickerOpen, setIsAndroidPickerOpen] = useState(false);
@@ -89,7 +96,7 @@ const PickerValue = ({ value, mode, onChange, emptyLabel }: { value: Date | null
   return <DateTimePicker value={value} mode={mode} display="compact" accentColor={COLORS.accent} onValueChange={(_, date) => onChange(date)} />;
 };
 
-export const AddTripSheet = ({ trips, odometer, ratePerKm, defaultDay, onClose, onSaved }: AddTripSheetProps) => {
+export const AddTripSheet = ({ trips, odometer, payRule, defaultDay, onClose, onSaved }: AddTripSheetProps) => {
   const strings = useStrings();
   const [day, setDay] = useState(() => new Date(defaultDay));
   const [time, setTime] = useState<Date | null>(null);
@@ -147,6 +154,7 @@ export const AddTripSheet = ({ trips, odometer, ratePerKm, defaultDay, onClose, 
       route: mode === 'route' ? route : null,
       isOdometerShifted,
     });
+    track(ANALYTICS_EVENTS.tripAdded, { km: Math.round(km), counted: isCounted });
     setIsBusy(false);
     onSaved();
   };
@@ -175,99 +183,102 @@ export const AddTripSheet = ({ trips, odometer, ratePerKm, defaultDay, onClose, 
     }
     return route?.isApproximate ? strings.routeApproxCaption : strings.routeCaption;
   };
-  const euroText = isCounted && km > 0 ? ` · +${getEuroText(Math.round(km * ratePerKm * CENTS) / CENTS)} €` : '';
+  const euroText = isCounted && km > 0 ? ` · +${getEuroText(Math.round(km * getRateAt(payRule, startedAt) * CENTS) / CENTS)} €` : '';
   const isAddDisabled = isBusy || km <= 0 || routeStatus === 'loading';
 
   return (
     <SheetModal onClose={onClose}>
-      <KeyboardAvoidingView behavior="padding" style={formStyles.screen}>
-        <View style={formStyles.header}>
-          <Pressable accessibilityRole="button" onPress={onClose} hitSlop={12}>
-            <Text style={formStyles.headerLink}>{strings.cancel}</Text>
-          </Pressable>
-          <Text style={formStyles.headerTitle}>{strings.addTripTitle}</Text>
-          <Pressable accessibilityRole="button" onPress={askSave} hitSlop={12} disabled={isAddDisabled}>
-            <Text style={[formStyles.headerLink, formStyles.headerAction, isAddDisabled ? formStyles.disabled : null]}>{strings.addTripAction}</Text>
-          </Pressable>
+      <KeyboardScreen
+        style={formStyles.screen}
+        contentContainerStyle={formStyles.content}
+        header={
+          <View style={formStyles.header}>
+            <Pressable accessibilityRole="button" onPress={onClose} hitSlop={12}>
+              <Text style={formStyles.headerLink}>{strings.cancel}</Text>
+            </Pressable>
+            <Text style={formStyles.headerTitle}>{strings.addTripTitle}</Text>
+            <Pressable accessibilityRole="button" onPress={askSave} hitSlop={12} disabled={isAddDisabled}>
+              <Text style={[formStyles.headerLink, formStyles.headerAction, isAddDisabled ? formStyles.disabled : null]}>{strings.addTripAction}</Text>
+            </Pressable>
+          </View>
+        }
+      >
+        <View style={formStyles.group}>
+          <FormRow label={strings.dayLabel}>
+            <PickerValue value={day} mode="date" onChange={setDay} />
+          </FormRow>
+          <FormRow label={strings.timeLabel} isLast>
+            <PickerValue value={time} mode="time" onChange={setTime} emptyLabel={strings.timeNotSet} />
+          </FormRow>
         </View>
-        <ScrollView contentContainerStyle={formStyles.content} keyboardShouldPersistTaps="handled">
+        <View style={formStyles.group}>
+          <FormRow label={strings.fromLabel}>
+            <RowInput value={fromName} onChangeText={setFromName} placeholder={strings.placePlaceholder} />
+          </FormRow>
+          <FormRow label={strings.toLabel} isLast>
+            <RowInput value={toName} onChangeText={setToName} placeholder={strings.placePlaceholder} />
+          </FormRow>
+        </View>
+        <View style={formStyles.summary}>
+          <Text style={formStyles.summaryKm}>{`${getKmText(km)} ${strings.km}`}</Text>
+          <View style={formStyles.captionRow}>
+            {routeStatus === 'loading' && mode === 'route' ? <ActivityIndicator size="small" color={COLORS.muted} /> : null}
+            <Text style={formStyles.caption}>{`${getCaption()}${euroText}`}</Text>
+          </View>
+        </View>
+        <View style={formStyles.segments}>
+          {MODES.map((modeOption) => (
+            <Pressable
+              key={modeOption}
+              accessibilityRole="button"
+              accessibilityState={{ selected: mode === modeOption }}
+              onPress={() => setMode(modeOption)}
+              style={[formStyles.segment, mode === modeOption ? formStyles.segmentActive : null]}
+            >
+              <Text style={[formStyles.segmentText, mode === modeOption ? formStyles.segmentTextActive : null]} numberOfLines={1}>
+                {strings.addModes[modeOption]}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+        {mode === 'km' ? (
           <View style={formStyles.group}>
-            <FormRow label={strings.dayLabel}>
-              <PickerValue value={day} mode="date" onChange={setDay} />
-            </FormRow>
-            <FormRow label={strings.timeLabel} isLast>
-              <PickerValue value={time} mode="time" onChange={setTime} emptyLabel={strings.timeNotSet} />
+            <FormRow label={strings.kmFieldLabel} isLast>
+              <RowInput value={kmText} onChangeText={setKmText} placeholder="0" isNumeric />
             </FormRow>
           </View>
+        ) : null}
+        {mode === 'odometer' ? (
           <View style={formStyles.group}>
-            <FormRow label={strings.fromLabel}>
-              <RowInput value={fromName} onChangeText={setFromName} placeholder={strings.placePlaceholder} />
+            <FormRow label={strings.odometerStartShort}>
+              <RowInput value={odometerStartText} onChangeText={setOdometerStartText} placeholder={String(Math.round(previousEnd))} isNumeric />
             </FormRow>
-            <FormRow label={strings.toLabel} isLast>
-              <RowInput value={toName} onChangeText={setToName} placeholder={strings.placePlaceholder} />
-            </FormRow>
-          </View>
-          <View style={formStyles.summary}>
-            <Text style={formStyles.summaryKm}>{`${getKmText(km)} ${strings.km}`}</Text>
-            <View style={formStyles.captionRow}>
-              {routeStatus === 'loading' && mode === 'route' ? <ActivityIndicator size="small" color={COLORS.muted} /> : null}
-              <Text style={formStyles.caption}>{`${getCaption()}${euroText}`}</Text>
-            </View>
-          </View>
-          <View style={formStyles.segments}>
-            {MODES.map((modeOption) => (
-              <Pressable
-                key={modeOption}
-                accessibilityRole="button"
-                accessibilityState={{ selected: mode === modeOption }}
-                onPress={() => setMode(modeOption)}
-                style={[formStyles.segment, mode === modeOption ? formStyles.segmentActive : null]}
-              >
-                <Text style={[formStyles.segmentText, mode === modeOption ? formStyles.segmentTextActive : null]} numberOfLines={1}>
-                  {strings.addModes[modeOption]}
-                </Text>
-              </Pressable>
-            ))}
-          </View>
-          {mode === 'km' ? (
-            <View style={formStyles.group}>
-              <FormRow label={strings.kmFieldLabel} isLast>
-                <RowInput value={kmText} onChangeText={setKmText} placeholder="0" isNumeric />
-              </FormRow>
-            </View>
-          ) : null}
-          {mode === 'odometer' ? (
-            <View style={formStyles.group}>
-              <FormRow label={strings.odometerStartShort}>
-                <RowInput value={odometerStartText} onChangeText={setOdometerStartText} placeholder={String(Math.round(previousEnd))} isNumeric />
-              </FormRow>
-              <FormRow label={strings.odometerEndShort} isLast>
-                <RowInput value={odometerEndText} onChangeText={setOdometerEndText} placeholder={String(Math.round(odometerStart))} isNumeric />
-              </FormRow>
-            </View>
-          ) : null}
-          <View style={formStyles.group}>
-            <FormRow label={strings.purposeLabel}>
-              <RowInput value={purpose} onChangeText={setPurpose} placeholder={strings.timeNotSet} />
-            </FormRow>
-            <FormRow label={strings.notCountedTitle} isLast>
-              <Switch value={!isCounted} onValueChange={(isOn) => setIsCounted(!isOn)} trackColor={{ true: COLORS.accent, false: COLORS.line }} />
+            <FormRow label={strings.odometerEndShort} isLast>
+              <RowInput value={odometerEndText} onChangeText={setOdometerEndText} placeholder={String(Math.round(odometerStart))} isNumeric />
             </FormRow>
           </View>
-          {conflict !== null ? (
-            <View style={formStyles.warning}>
-              <Text style={formStyles.warningTitle}>{strings.getOverlapTitle(getKmText(conflict.overlapKm))}</Text>
-              <Text style={formStyles.caption}>{strings.overlapText}</Text>
-              <Pressable accessibilityRole="button" onPress={() => void save(true)} disabled={isBusy} style={formStyles.warningPrimary}>
-                <Text style={formStyles.warningPrimaryText}>{strings.shiftOdometerAction}</Text>
-              </Pressable>
-              <Pressable accessibilityRole="button" onPress={() => void save(false)} disabled={isBusy} style={formStyles.warningSecondary}>
-                <Text style={formStyles.warningSecondaryText}>{strings.keepOdometerAction}</Text>
-              </Pressable>
-            </View>
-          ) : null}
-        </ScrollView>
-      </KeyboardAvoidingView>
+        ) : null}
+        <View style={formStyles.group}>
+          <FormRow label={strings.purposeLabel}>
+            <RowInput value={purpose} onChangeText={setPurpose} placeholder={strings.timeNotSet} />
+          </FormRow>
+          <FormRow label={strings.notCountedTitle} isLast>
+            <Switch value={!isCounted} onValueChange={(isOn) => setIsCounted(!isOn)} trackColor={{ true: COLORS.accent, false: COLORS.line }} />
+          </FormRow>
+        </View>
+        {conflict !== null ? (
+          <View style={formStyles.warning}>
+            <Text style={formStyles.warningTitle}>{strings.getOverlapTitle(getKmText(conflict.overlapKm))}</Text>
+            <Text style={formStyles.caption}>{strings.overlapText}</Text>
+            <Pressable accessibilityRole="button" onPress={() => void save(true)} disabled={isBusy} style={formStyles.warningPrimary}>
+              <Text style={formStyles.warningPrimaryText}>{strings.shiftOdometerAction}</Text>
+            </Pressable>
+            <Pressable accessibilityRole="button" onPress={() => void save(false)} disabled={isBusy} style={formStyles.warningSecondary}>
+              <Text style={formStyles.warningSecondaryText}>{strings.keepOdometerAction}</Text>
+            </Pressable>
+          </View>
+        ) : null}
+      </KeyboardScreen>
     </SheetModal>
   );
 };

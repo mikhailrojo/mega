@@ -27,6 +27,14 @@ describe('getAutoStep', () => {
     expect(step.nextState?.lastMovingAt).toBe(60000);
   });
 
+  it('keeps counting after a GPS jump instead of getting stuck', () => {
+    const started = getAutoStep(null, getPoint(0, 59.4, 40)).nextState;
+    const jumped = getAutoStep(started, getPoint(0.05, 59.5, 50)).nextState;
+    const step = getAutoStep(jumped, getPoint(1, 59.51, 50));
+    expect(jumped?.distanceKm).toBe(0);
+    expect(step.nextState?.distanceKm).toBeCloseTo(1.11, 1);
+  });
+
   it('finishes the trip after five minutes without movement and starts a new one', () => {
     const started = getAutoStep(null, getPoint(0, 59.4, 40)).nextState;
     const step = getAutoStep(started, getPoint(20, 59.5, 30));
@@ -60,16 +68,22 @@ describe('getAutoTripVerdict', () => {
     lastLongitude: 24.75,
   };
 
-  it('keeps a trip of at least 1 km that went fast enough', () => {
-    expect(getAutoTripVerdict(DRIVEN)).toBe('real');
+  it('counts a trip of at least 2 km that reached 35 km/h', () => {
+    expect(getAutoTripVerdict(DRIVEN)).toBe('counted');
+    expect(getAutoTripVerdict({ ...DRIVEN, distanceKm: 2, maxSpeedKmh: 35 })).toBe('counted');
   });
 
-  it('drops a detected trip that never went fast', () => {
-    expect(getAutoTripVerdict({ ...DRIVEN, maxSpeedKmh: 12 })).toBe('tooSlow');
+  it('saves a borderline-speed trip as not counted', () => {
+    expect(getAutoTripVerdict({ ...DRIVEN, maxSpeedKmh: 30 })).toBe('notCounted');
+    expect(getAutoTripVerdict({ ...DRIVEN, maxSpeedKmh: 25 })).toBe('notCounted');
   });
 
-  it('drops a trip shorter than 1 km', () => {
-    expect(getAutoTripVerdict({ ...DRIVEN, distanceKm: 0.4 })).toBe('tooShort');
+  it('drops a detected trip that never went faster than a bike', () => {
+    expect(getAutoTripVerdict({ ...DRIVEN, maxSpeedKmh: 24 })).toBe('tooSlow');
+  });
+
+  it('drops a trip shorter than 2 km', () => {
+    expect(getAutoTripVerdict({ ...DRIVEN, distanceKm: 1.9 })).toBe('tooShort');
   });
 });
 

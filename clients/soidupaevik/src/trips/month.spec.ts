@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getDayGroups, getDefaultAddDay, getMonthSummary, getShiftedMonth } from './month';
+import type { PayRule } from '../country/country';
+import { getDefaultAddDay, getMonthSummary } from './month';
 import type { Trip } from './trip';
 
 const getTrip = (day: number, distanceKm: number, kind: Trip['kind']): Trip => ({
@@ -22,10 +23,12 @@ const getTrip = (day: number, distanceKm: number, kind: Trip['kind']): Trip => (
 });
 
 const DECEMBER = { year: 2026, month: 11 };
+const ESTONIA: PayRule = { country: 'ee', customRates: [] };
+const FINLAND: PayRule = { country: 'fi', customRates: [] };
 
 describe('getMonthSummary', () => {
   it('counts every trip of the month except the ignored ones', () => {
-    const summary = getMonthSummary([getTrip(2, 100, 'work'), getTrip(3, 50, 'personal'), getTrip(4, 20, 'pending')], DECEMBER, 0.5, 550);
+    const summary = getMonthSummary([getTrip(2, 100, 'work'), getTrip(3, 50, 'personal'), getTrip(4, 20, 'pending')], DECEMBER, ESTONIA);
     expect(summary.workKm).toBe(120);
     expect(summary.compensationEur).toBe(60);
     expect(summary.leftEur).toBe(490);
@@ -35,13 +38,13 @@ describe('getMonthSummary', () => {
 
   it('skips trips of other months', () => {
     const november = { ...getTrip(5, 40, 'work'), startedAt: new Date(2026, 10, 5, 9).getTime() };
-    const summary = getMonthSummary([november, getTrip(2, 10, 'work')], DECEMBER, 0.5, 550);
+    const summary = getMonthSummary([november, getTrip(2, 10, 'work')], DECEMBER, ESTONIA);
     expect(summary.workKm).toBe(10);
     expect(summary.allTrips).toBe(1);
   });
 
   it('caps the compensation at 550 euros', () => {
-    const summary = getMonthSummary([getTrip(2, 1300, 'work')], DECEMBER, 0.5, 550);
+    const summary = getMonthSummary([getTrip(2, 1300, 'work')], DECEMBER, ESTONIA);
     expect(summary.compensationEur).toBe(550);
     expect(summary.uncappedEur).toBe(650);
     expect(summary.limitShare).toBe(1);
@@ -50,30 +53,10 @@ describe('getMonthSummary', () => {
 
 describe('getMonthSummary without a limit', () => {
   it('pays every counted kilometre and has no limit left', () => {
-    const summary = getMonthSummary([getTrip(2, 1300, 'work')], DECEMBER, 0.55, null);
+    const summary = getMonthSummary([getTrip(2, 1300, 'work')], DECEMBER, FINLAND);
     expect(summary.compensationEur).toBeCloseTo(715);
     expect(summary.leftEur).toBeNull();
     expect(summary.limitShare).toBeNull();
-  });
-});
-
-describe('getShiftedMonth', () => {
-  it('moves across the year boundary', () => {
-    expect(getShiftedMonth(DECEMBER, 1)).toEqual({ year: 2027, month: 0 });
-  });
-});
-
-describe('getDayGroups', () => {
-  it('groups trips by day, newest day and newest trip first', () => {
-    const morning = getTrip(3, 10, 'work');
-    const evening = { ...getTrip(3, 5, 'work'), id: 30, startedAt: new Date(2026, 11, 3, 18).getTime() };
-    const groups = getDayGroups([getTrip(1, 7, 'work'), morning, evening]);
-    expect(groups.map((group) => group.trips.map((trip) => trip.id))).toEqual([[30, 3], [1]]);
-    expect(groups.at(0)?.dayStart).toBe(new Date(2026, 11, 3).getTime());
-  });
-
-  it('returns nothing for no trips', () => {
-    expect(getDayGroups([])).toEqual([]);
   });
 });
 

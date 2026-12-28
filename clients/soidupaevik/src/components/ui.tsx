@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
 
 import { COLORS, FONTS } from '../theme';
+import { useKeyboardReveal } from './keyboard-screen';
 
 type ButtonVariant = 'dark' | 'accent' | 'outline' | 'text';
 
@@ -59,15 +60,20 @@ type FieldProps = {
   hint?: string;
   autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters';
   isMultiline?: boolean;
+  onBlur?: () => void;
 };
 
-export const Field = ({ label, value, onChangeText, placeholder, keyboardType, hint, autoCapitalize, isMultiline = false }: FieldProps) => (
+export const Field = ({ label, value, onChangeText, placeholder, keyboardType, hint, autoCapitalize, isMultiline = false, onBlur }: FieldProps) => {
+  const reveal = useKeyboardReveal();
+  return (
   <View style={styles.field}>
     <Text style={styles.label}>{label}</Text>
     <TextInput
       accessibilityLabel={label}
       value={value}
       onChangeText={onChangeText}
+      onFocus={() => reveal(0)}
+      onBlur={onBlur}
       placeholder={placeholder}
       placeholderTextColor={COLORS.faint}
       keyboardType={keyboardType}
@@ -77,7 +83,8 @@ export const Field = ({ label, value, onChangeText, placeholder, keyboardType, h
     />
     {hint ? <Text style={styles.hint}>{hint}</Text> : null}
   </View>
-);
+  );
+};
 
 type BigNumberInputProps = {
   label: string;
@@ -86,19 +93,23 @@ type BigNumberInputProps = {
   hint?: string;
 };
 
-export const BigNumberInput = ({ label, value, onChangeText, hint }: BigNumberInputProps) => (
+export const BigNumberInput = ({ label, value, onChangeText, hint }: BigNumberInputProps) => {
+  const reveal = useKeyboardReveal();
+  return (
   <View style={styles.field}>
     <Text style={styles.label}>{label}</Text>
     <TextInput
       accessibilityLabel={label}
       value={value}
       onChangeText={(text) => onChangeText(text.replace(/[^0-9]/g, ''))}
+      onFocus={() => reveal(0)}
       keyboardType="number-pad"
       style={styles.bigInput}
     />
     {hint ? <Text style={styles.hint}>{hint}</Text> : null}
   </View>
-);
+  );
+};
 
 export const Label = ({ children }: { children: ReactNode }) => <Text style={styles.label}>{children}</Text>;
 

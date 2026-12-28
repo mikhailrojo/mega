@@ -10,12 +10,14 @@ import { LANGUAGES, type Language } from '../i18n/strings';
 import { useStrings } from '../i18n/strings-context';
 import { setProfile, type Profile } from '../storage/profile';
 import { ANALYTICS_EVENTS, track } from '../analytics/track';
-import { COUNTRIES, COUNTRY_RULES, type Country } from '../country/country';
-import { DEFAULT_PLAN, PLAN_PRICES_EUR, PLANS, PRIVACY_URL, TERMS_URL, YEAR_PRICE_PER_MONTH_EUR, type Plan } from '../subscription/plans';
+import { COUNTRIES, getRateAt, type Country } from '../country/country';
+import { DEFAULT_PLAN, PLAN_PRICES_EUR, PRIVACY_URL, TERMS_URL, type Plan } from '../subscription/plans';
 import { getIsEntitled, type Entitlement } from '../subscription/entitlement';
-import { getRestoredEntitlement, getStoreOffers, setPlanRequested, setPurchaseListeners, type StoreOffers } from '../subscription/store';
+import { getRestoredEntitlement, setPlanRequested, setPurchaseListeners, type StoreOffers } from '../subscription/store';
 import { setTrialStarted } from '../subscription/trial-store';
-import { getChosenPlan, getVisiblePlans } from '../subscription/visible-plans';
+import { getPreloadedOffers } from '../subscription/offers-cache';
+import { usePlanOffers } from '../subscription/use-plan-offers';
+import { getChosenPlan } from '../subscription/visible-plans';
 import { COLORS, FONTS } from '../theme';
 
 type OnboardingScreenProps = {
@@ -29,7 +31,6 @@ type Step = 'welcome' | 'how' | 'paywall';
 
 const INTRO_STEPS: Step[] = ['welcome', 'how'];
 const ANDROID_PLATFORM = 'android';
-const LAST_HOW_STEP_INDEX = 2;
 
 export type PaywallMode = 'onboarding' | 'closable' | 'locked';
 
@@ -45,13 +46,13 @@ export const PaywallScreen = ({ mode, trialDays, onEntitled, onTrial, onClose }:
   const strings = useStrings();
   const insets = useSafeAreaInsets();
   const [chosenPlan, setChosenPlan] = useState<Plan>(DEFAULT_PLAN);
-  const [offers, setOffers] = useState<StoreOffers>({});
+  const { offers, visiblePlans, isReady, setOffers } = usePlanOffers();
   const [isBusy, setIsBusy] = useState(false);
   const [isNothingRestored, setIsNothingRestored] = useState(false);
 
   useEffect(() => {
-    void getStoreOffers().then(setOffers);
-  }, []);
+    track(ANALYTICS_EVENTS.paywallShown, { mode });
+  }, [mode]);
 
   useEffect(
     () =>
@@ -59,6 +60,7 @@ export const PaywallScreen = ({ mode, trialDays, onEntitled, onTrial, onClose }:
         (entitlement) => {
           setIsBusy(false);
           if (getIsEntitled(entitlement, Date.now()) && entitlement.plan !== null) {
+            track(ANALYTICS_EVENTS.purchaseDone, { plan: entitlement.plan });
             onEntitled(entitlement.plan);
           }
         },
@@ -67,12 +69,23 @@ export const PaywallScreen = ({ mode, trialDays, onEntitled, onTrial, onClose }:
     [onEntitled],
   );
 
-  const visiblePlans = getVisiblePlans(PLANS.filter((planOption) => offers[planOption] !== undefined));
   const plan = getChosenPlan(visiblePlans, chosenPlan);
+
+  const getPlanPrice = (planOption: Plan, planOffers: StoreOffers): string => {
+    const offer = planOffers[planOption];
+    return offer === undefined || offer.euroAmount !== null ? strings.formatPrice(offer?.euroAmount ?? PLAN_PRICES_EUR[planOption]) : offer.price;
+  };
 
   const buy = async () => {
     setIsBusy(true);
-    await setPlanRequested(plan, offers).catch(() => setIsBusy(false));
+    const currentOffers = await getPreloadedOffers();
+    if (getPlanPrice(plan, currentOffers) !== getPlanPrice(plan, offers)) {
+      setOffers(currentOffers);
+      setIsBusy(false);
+      return;
+    }
+    track(ANALYTICS_EVENTS.purchaseStarted, { plan });
+    await setPlanRequested(plan, currentOffers).catch(() => setIsBusy(false));
   };
 
   const restore = async () => {
@@ -86,12 +99,11 @@ export const PaywallScreen = ({ mode, trialDays, onEntitled, onTrial, onClose }:
     setIsNothingRestored(true);
   };
 
-  const yearPrice = offers.year?.price ?? strings.formatPrice(PLAN_PRICES_EUR.year);
-  const monthPrice = offers.month?.price ?? strings.formatPrice(PLAN_PRICES_EUR.month);
-  const lifetimePrice = offers.lifetime?.price ?? strings.formatPrice(PLAN_PRICES_EUR.lifetime);
-  const yearPriceText = offers.year === undefined ? strings.getPlanYearPrice(yearPrice, strings.formatPrice(YEAR_PRICE_PER_MONTH_EUR)) : strings.getPlanYearStorePrice(yearPrice);
+  const yearPrice = getPlanPrice('year', offers);
+  const monthPrice = getPlanPrice('month', offers);
+  const lifetimePrice = getPlanPrice('lifetime', offers);
   const planTexts: Record<Plan, { title: string; price: string; badge: string }> = {
-    year: { title: strings.planYear, price: yearPriceText, badge: strings.planYearBadge },
+    year: { title: strings.planYear, price: strings.getPlanYearPrice(yearPrice), badge: strings.planYearBadge },
     month: { title: strings.planMonth, price: strings.getPlanMonthPrice(monthPrice), badge: '' },
     lifetime: { title: strings.planLifetime, price: strings.getPlanLifetimePrice(lifetimePrice), badge: '' },
   };
@@ -103,7 +115,7 @@ export const PaywallScreen = ({ mode, trialDays, onEntitled, onTrial, onClose }:
   return (
     <View style={[payStyles.screen, { paddingTop: insets.top + 12 }]}>
       <StatusBar style="light" />
-      {mode === 'closable' && onClose !== undefined ? (
+      {mode !== 'locked' && onClose !== undefined ? (
         <Pressable accessibilityRole="button" accessibilityLabel={strings.close} onPress={onClose} style={payStyles.close}>
           <Text style={payStyles.closeText}>×</Text>
         </Pressable>
@@ -128,26 +140,28 @@ export const PaywallScreen = ({ mode, trialDays, onEntitled, onTrial, onClose }:
         </View>
       </ScrollView>
       <View style={[payStyles.footer, { paddingBottom: insets.bottom + 12 }]}>
-        {plans.map((planOption) => (
-          <Pressable
-            key={planOption.plan}
-            accessibilityRole="radio"
-            accessibilityState={{ selected: plan === planOption.plan }}
-            onPress={() => setChosenPlan(planOption.plan)}
-            style={[payStyles.plan, plan === planOption.plan ? payStyles.planSelected : null]}
-          >
-            <View>
-              <Text style={payStyles.planTitle}>{planOption.title}</Text>
-              <Text style={payStyles.muted}>{planOption.price}</Text>
-            </View>
-            {planOption.badge ? <Text style={payStyles.badge}>{planOption.badge}</Text> : null}
-          </Pressable>
-        ))}
-        <Button title={strings.payBuy} variant={mode === 'onboarding' ? 'outline' : 'accent'} onPress={() => void buy()} isDisabled={isBusy} />
+        <View style={[payStyles.plans, isReady ? null : payStyles.hidden]}>
+          {plans.map((planOption) => (
+            <Pressable
+              key={planOption.plan}
+              accessibilityRole="radio"
+              accessibilityState={{ selected: plan === planOption.plan }}
+              onPress={() => setChosenPlan(planOption.plan)}
+              style={[payStyles.plan, plan === planOption.plan ? payStyles.planSelected : null]}
+            >
+              <View>
+                <Text style={payStyles.planTitle}>{planOption.title}</Text>
+                <Text style={payStyles.muted}>{planOption.price}</Text>
+              </View>
+              {planOption.badge ? <Text style={payStyles.badge}>{planOption.badge}</Text> : null}
+            </Pressable>
+          ))}
+        </View>
+        <Button title={strings.payBuy} variant={mode === 'onboarding' ? 'outline' : 'accent'} onPress={() => void buy()} isDisabled={isBusy || !isReady} />
         {mode === 'onboarding' && onTrial !== undefined ? <Button title={strings.getTrialButton(trialDays)} variant="accent" onPress={onTrial} isDisabled={isBusy} /> : null}
         {isNothingRestored ? <Text style={payStyles.note}>{strings.restoreNothing}</Text> : null}
         {isSubscriptionShown ? (
-          <Text style={payStyles.note}>{`${strings.getPayTerms(yearPrice, monthPrice)} ${Platform.OS === ANDROID_PLATFORM ? strings.payCancelAndroid : strings.payCancelIos}`}</Text>
+          <Text style={[payStyles.note, isReady ? null : payStyles.hidden]}>{`${strings.getPayTerms(yearPrice, monthPrice)} ${Platform.OS === ANDROID_PLATFORM ? strings.payCancelAndroid : strings.payCancelIos}`}</Text>
         ) : null}
         <View style={payStyles.links}>
           <Pressable accessibilityRole="link" onPress={() => void Linking.openURL(TERMS_URL)} hitSlop={8}>
@@ -169,6 +183,7 @@ export const OnboardingScreen = ({ profile, trialDays, onDone, onLanguageChanged
   const strings = useStrings();
   const insets = useSafeAreaInsets();
   const [step, setStep] = useState<Step>('welcome');
+  const [openedAt] = useState(() => Date.now());
   const activeLanguage = getResolvedLanguage(profile.language);
 
   const pickLanguage = async (language: Language) => {
@@ -178,7 +193,7 @@ export const OnboardingScreen = ({ profile, trialDays, onDone, onLanguageChanged
   };
 
   const pickCountry = async (country: Country) => {
-    await setProfile({ ...profile, country, ratePerKm: COUNTRY_RULES[country].ratePerKm, isOnboarded: false });
+    await setProfile({ ...profile, country, customRates: [], isOnboarded: false });
     track(ANALYTICS_EVENTS.countryChanged, { country });
     onLanguageChanged();
   };
@@ -191,7 +206,7 @@ export const OnboardingScreen = ({ profile, trialDays, onDone, onLanguageChanged
   };
 
   if (step === 'paywall') {
-    return <PaywallScreen mode="onboarding" trialDays={trialDays} onEntitled={(plan) => void finish(plan)} onTrial={() => void finish('trial')} />;
+    return <PaywallScreen mode="onboarding" trialDays={trialDays} onEntitled={(plan) => void finish(plan)} onTrial={() => void finish('trial')} onClose={() => void finish('trial')} />;
   }
 
   const stepIndex = INTRO_STEPS.indexOf(step);
@@ -244,17 +259,17 @@ export const OnboardingScreen = ({ profile, trialDays, onDone, onLanguageChanged
       <ScrollView contentContainerStyle={screenStyles.content}>
         {step === 'welcome' ? (
           <View style={screenStyles.block}>
-            <Text style={screenStyles.hero}>{strings.welcomeTitles[profile.country]}</Text>
-            <Muted>{strings.welcomeTexts[profile.country]}</Muted>
+            <Text style={screenStyles.hero}>{strings.getWelcomeTitle(strings.formatPrice(getRateAt(profile, openedAt)))}</Text>
+            <Muted>{strings.welcomeText}</Muted>
           </View>
         ) : (
           <View style={screenStyles.block}>
             <Title>{strings.howTitle}</Title>
             <View style={screenStyles.steps}>
-              <View style={screenStyles.stepLine} />
               {strings.howSteps.map((howStep, index) => (
                 <View key={howStep.title} style={screenStyles.step}>
-                  <View style={[screenStyles.stepCircle, index === LAST_HOW_STEP_INDEX ? screenStyles.stepCircleAccent : null]}>
+                  {index < strings.howSteps.length - 1 ? <View style={screenStyles.stepLine} /> : null}
+                  <View style={screenStyles.stepCircle}>
                     <Text style={screenStyles.stepNumber}>{index + 1}</Text>
                   </View>
                   <View style={screenStyles.stepText}>
@@ -268,6 +283,7 @@ export const OnboardingScreen = ({ profile, trialDays, onDone, onLanguageChanged
         )}
       </ScrollView>
       <View style={[screenStyles.footer, { paddingBottom: insets.bottom + 12 }]}>
+        {step === 'how' && Platform.OS !== ANDROID_PLATFORM ? <Text style={screenStyles.footnote}>{strings.howAutostart}</Text> : null}
         <Button title={strings.next} onPress={() => setStep(step === 'welcome' ? 'how' : 'paywall')} />
       </View>
     </View>
@@ -280,7 +296,7 @@ const screenStyles = StyleSheet.create({
   back: { minWidth: 80, paddingVertical: 6 },
   backText: { fontFamily: FONTS.medium, fontSize: 16, color: COLORS.ink },
   languages: { flexDirection: 'row', gap: 4, backgroundColor: COLORS.chip, borderRadius: 18, padding: 3 },
-  languagePill: { minWidth: 44, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
+  languagePill: { minWidth: 38, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8 },
   languagePillActive: { backgroundColor: COLORS.ground },
   languageText: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.muted },
   countryContent: { flexDirection: 'row', alignItems: 'center', gap: 6 },
@@ -290,15 +306,15 @@ const screenStyles = StyleSheet.create({
   content: { flexGrow: 1, justifyContent: 'center', paddingHorizontal: 22, paddingVertical: 24 },
   block: { gap: 18 },
   hero: { fontFamily: FONTS.number, fontSize: 42, lineHeight: 48, letterSpacing: -1.4, color: COLORS.ink },
-  steps: { gap: 26, paddingTop: 6 },
-  stepLine: { position: 'absolute', left: 19, top: 34, bottom: 34, width: 2, backgroundColor: COLORS.line },
-  step: { flexDirection: 'row', gap: 14, alignItems: 'center' },
-  stepCircle: { width: 40, height: 40, borderRadius: 20, backgroundColor: COLORS.ground, alignItems: 'center', justifyContent: 'center' },
-  stepCircleAccent: { backgroundColor: COLORS.accent },
-  stepNumber: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.groundInk },
-  stepText: { flex: 1, gap: 2 },
+  steps: { paddingTop: 6 },
+  stepLine: { position: 'absolute', left: 15, top: 32, bottom: 0, width: 2, backgroundColor: COLORS.accentSoft },
+  step: { flexDirection: 'row', gap: 14, paddingBottom: 24 },
+  stepCircle: { width: 32, height: 32, borderRadius: 16, backgroundColor: COLORS.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  stepNumber: { fontFamily: FONTS.semibold, fontSize: 15, color: COLORS.ground },
+  stepText: { flex: 1, gap: 2, paddingTop: 4 },
   stepTitle: { fontFamily: FONTS.semibold, fontSize: 17, color: COLORS.ink },
-  footer: { paddingHorizontal: 22, paddingTop: 8 },
+  footer: { paddingHorizontal: 22, paddingTop: 8, gap: 12 },
+  footnote: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted, textAlign: 'center' },
 });
 
 const payStyles = StyleSheet.create({
@@ -316,6 +332,8 @@ const payStyles = StyleSheet.create({
   stepLine: { width: 2, height: 16, marginLeft: 13, backgroundColor: COLORS.groundLine },
   checkText: { flex: 1, fontFamily: FONTS.regular, fontSize: 16, lineHeight: 22, color: COLORS.groundInk },
   footer: { paddingHorizontal: 22, paddingTop: 8, gap: 10 },
+  plans: { gap: 10 },
+  hidden: { opacity: 0 },
   plan: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', borderWidth: 1.5, borderColor: COLORS.groundLine, borderRadius: 16, padding: 14 },
   planSelected: { borderColor: COLORS.accent, backgroundColor: COLORS.accentGlass },
   planTitle: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.groundInk },

@@ -1,8 +1,8 @@
 import { createContext, useContext, type ReactNode } from 'react';
 
-import { STRINGS_BY_LANGUAGE, type Strings } from './strings';
+import { getCountryStrings, type Strings } from './strings';
 
-const StringsContext = createContext<Strings>(STRINGS_BY_LANGUAGE.en);
+const StringsContext = createContext<Strings>(getCountryStrings('en', 'ee'));
 
 export const StringsProvider = ({ strings, children }: { strings: Strings; children: ReactNode }) => (
   <StringsContext.Provider value={strings}>{children}</StringsContext.Provider>

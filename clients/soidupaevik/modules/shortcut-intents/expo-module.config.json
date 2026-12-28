@@ -1,0 +1,17 @@
+{
+  "platforms": [
+    "apple",
+    "android"
+  ],
+  "apple": {
+    "modules": [
+      "ShortcutIntentsModule"
+    ]
+  },
+  "android": {
+    "modules": [
+      "expo.modules.shortcutintents.ShortcutIntentsModule",
+      "expo.modules.shortcutintents.ShortcutTileModule"
+    ]
+  }
+}

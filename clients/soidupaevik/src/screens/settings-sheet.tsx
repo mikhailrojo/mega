@@ -1,29 +1,34 @@
-import { useEffect, useState, type ReactNode } from 'react';
-import { KeyboardAvoidingView, Linking, Modal, Pressable, ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Linking, Modal, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { nativeApplicationVersion, nativeBuildVersion } from 'expo-application';
 
+import { CarModelField } from '../components/car-model-field';
 import { SheetModal } from '../components/sheet-modal';
 import { getCompanySuggestions, type CompanySuggestion } from '../api/companies';
-import { Button, Chip, Field, Muted } from '../components/ui';
+import { Chip } from '../components/ui';
+import { InputRow, SettingsGroup, SettingsRow } from '../components/settings-rows';
 import { ANALYTICS_EVENTS, track } from '../analytics/track';
-import { COUNTRIES, COUNTRY_RULES, getCountryRate, type Country } from '../country/country';
-import { getCarConnectionLog, type CarConnectionLog } from '../car/car-diagnostics';
-import { getEuroText, getFullDateText, getTimeText } from '../format';
+import { COUNTRIES, getEnteredRate, getOfficialRate, getRateAt, getRatesWithChange, MONTHLY_LIMITS_EUR, type Country } from '../country/country';
+import { getFullDateText, getRateText } from '../format';
 import { EMPTY_ENTITLEMENT, getIsEntitled, type Entitlement } from '../subscription/entitlement';
 import type { Plan } from '../subscription/plans';
 import { getRefreshedEntitlement, getStoredEntitlement, setSubscriptionsManaged } from '../subscription/store';
-import { getResolvedLanguage } from '../i18n/language';
-import { LANGUAGE_NAMES, type LanguageSetting } from '../i18n/strings';
+import { getResolvedLanguage, getStrings } from '../i18n/language';
+import { LANGUAGE_NAMES, LANGUAGES, type LanguageSetting } from '../i18n/strings';
 import { useStrings } from '../i18n/strings-context';
 import { getOdometer, setOdometer, setProfile, type Profile } from '../storage/profile';
 import { COLORS, FONTS } from '../theme';
 import type { AccessLevel } from '../tracking/tracking';
-import { getDeviceUuid } from '../device/device-uuid';
-import { getMotionAuthorization, getRequestedMotionAuthorization, type MotionAuthorization } from '../../modules/motion-activity';
+import { getIsShortcutSupported, getLastShortcutRunAt } from '../../modules/shortcut-intents';
 import { DiagnosticsSheet } from './diagnostics-sheet';
+import { AutostartSheet } from './autostart-sheet';
 import { FeedbackSheet } from './feedback-sheet';
 import { PaywallScreen } from './onboarding-screen';
 import { DEFAULT_TRIAL_DAYS, getTrialDaysLeft } from '../subscription/trial';
 import { getStoredTrialDays, getTrialStartedAt } from '../subscription/trial-store';
+import { KeyboardScreen } from '../components/keyboard-screen';
+import { BackgroundLocationDisclosure } from '../components/background-location-disclosure';
+import { AndroidRecordingRows } from './android-recording-rows';
 
 type SettingsSheetProps = {
   isVisible: boolean;
@@ -32,76 +37,94 @@ type SettingsSheetProps = {
   isNotificationGranted: boolean;
   onClose: () => void;
   onChanged: () => void;
-  onRequestAccess: () => void;
+  onRequestLocation: () => void;
+  onRequestAlways: () => void;
   onRequestNotifications: () => void;
 };
 
-const LANGUAGE_SETTINGS: LanguageSetting[] = ['auto', 'ru', 'et', 'en'];
+const LANGUAGE_SETTINGS: LanguageSetting[] = ['auto', ...LANGUAGES];
 const SEARCH_DELAY_MS = 350;
+const ANDROID_PLATFORM = 'android';
 
-const Group = ({ title, children }: { title: string; children: ReactNode }) => (
-  <View style={settingsStyles.groupBlock}>
-    <Text style={settingsStyles.groupTitle}>{title}</Text>
-    <View style={settingsStyles.group}>{children}</View>
-  </View>
-);
-
-type StatusRowProps = {
-  title: string;
-  status: string;
-  actionLabel: string;
-  isOn: boolean;
-  onAction: () => void;
+type CountryLanguageSheetProps = {
+  country: Country;
+  language: LanguageSetting;
+  onCountryPicked: (country: Country) => void;
+  onLanguagePicked: (language: LanguageSetting) => void;
+  onClose: () => void;
 };
 
-const StatusRow = ({ title, status, actionLabel, isOn, onAction }: StatusRowProps) => (
-  <View style={settingsStyles.statusRow}>
-    <View style={settingsStyles.statusText}>
-      <Text style={settingsStyles.rowTitle}>{title}</Text>
-      <Muted>{status}</Muted>
-    </View>
-    {isOn ? null : (
-      <Pressable accessibilityRole="button" onPress={onAction} hitSlop={8} style={settingsStyles.statusButton}>
-        <Text style={settingsStyles.statusButtonText}>{actionLabel}</Text>
-      </Pressable>
-    )}
-  </View>
-);
+const CountryLanguageSheet = ({ country, language, onCountryPicked, onLanguagePicked, onClose }: CountryLanguageSheetProps) => {
+  const strings = useStrings();
+  return (
+    <SheetModal onClose={onClose}>
+      <View style={settingsStyles.content}>
+        <View style={settingsStyles.header}>
+          <View style={settingsStyles.headerSide} />
+          <Text style={settingsStyles.title}>{strings.countryAndLanguage}</Text>
+          <Pressable accessibilityRole="button" onPress={onClose} hitSlop={12} style={settingsStyles.headerSide}>
+            <Text style={[settingsStyles.link, settingsStyles.linkStrong]}>{strings.done}</Text>
+          </Pressable>
+        </View>
+        <Text style={settingsStyles.pickerTitle}>{strings.country}</Text>
+        <View style={settingsStyles.chips}>
+          {COUNTRIES.map((option) => (
+            <Chip key={option} label={strings.countryNames[option]} isSelected={country === option} onPress={() => onCountryPicked(option)} />
+          ))}
+        </View>
+        <Text style={settingsStyles.pickerTitle}>{strings.languageTitle}</Text>
+        <View style={settingsStyles.chips}>
+          {LANGUAGE_SETTINGS.map((option) => (
+            <Chip key={option} label={LANGUAGE_NAMES[option]} isSelected={language === option} onPress={() => onLanguagePicked(option)} />
+          ))}
+        </View>
+      </View>
+    </SheetModal>
+  );
+};
 
 export const SettingsSheet = ({ isVisible, ...props }: SettingsSheetProps) => (isVisible ? <SettingsContent {...props} /> : null);
 
-const SettingsContent = ({ profile, accessLevel, isNotificationGranted, onClose, onChanged, onRequestAccess, onRequestNotifications }: Omit<SettingsSheetProps, 'isVisible'>) => {
+const SettingsContent = ({ profile, accessLevel, isNotificationGranted, onClose, onChanged, onRequestLocation, onRequestAlways, onRequestNotifications }: Omit<SettingsSheetProps, 'isVisible'>) => {
   const strings = useStrings();
   const [draft, setDraft] = useState<Profile>(profile);
-  const [rateText, setRateText] = useState(getEuroText(profile.ratePerKm));
+  const draftStrings = getStrings({ language: profile.language, country: draft.country });
+  const [openedAt] = useState(() => Date.now());
+  const [rateText, setRateText] = useState(() => getRateText(getRateAt(profile, openedAt)));
   const [odometerText, setOdometerText] = useState('');
   const [suggestions, setSuggestions] = useState<CompanySuggestion[]>([]);
   const [isFeedbackVisible, setIsFeedbackVisible] = useState(false);
-  const [deviceUuid, setDeviceUuid] = useState('');
   const [isDiagnosticsVisible, setIsDiagnosticsVisible] = useState(false);
-  const [carLog, setCarLog] = useState<CarConnectionLog>({ connectedAt: null, disconnectedAt: null });
+  const [isCountryLanguageVisible, setIsCountryLanguageVisible] = useState(false);
   const [entitlement, setEntitlement] = useState<Entitlement>(EMPTY_ENTITLEMENT);
   const [isPaywallVisible, setIsPaywallVisible] = useState(false);
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [trialDays, setTrialDays] = useState(DEFAULT_TRIAL_DAYS);
   const [trialDaysLeft, setTrialDaysLeft] = useState(0);
-  const [motionAuthorization, setMotionAuthorization] = useState<MotionAuthorization>(getMotionAuthorization);
-  const requestMotion = async () => {
-    if (motionAuthorization !== 'notDetermined') {
-      await Linking.openSettings();
-      return;
-    }
-    setMotionAuthorization(await getRequestedMotionAuthorization());
+  const [isAutostartVisible, setIsAutostartVisible] = useState(false);
+  const [isAlwaysDisclosureVisible, setIsAlwaysDisclosureVisible] = useState(false);
+  const [lastShortcutRunAt, setLastShortcutRunAt] = useState<number | null>(getLastShortcutRunAt);
+  const closeAutostart = () => {
+    setIsAutostartVisible(false);
+    setLastShortcutRunAt(getLastShortcutRunAt());
   };
   const applyEntitlement = (value: Entitlement) => {
     setEntitlement(value);
     setIsSubscribed(getIsEntitled(value, Date.now()));
   };
-  const countryRules = COUNTRY_RULES[draft.country];
+  const monthlyLimitEur = MONTHLY_LIMITS_EUR[draft.country];
+  const officialRate = getOfficialRate(draft.country, openedAt);
+  const officialRateText = getRateText(officialRate);
+  const enteredRate = getEnteredRate(rateText);
+  const getRateNote = (): string | null => {
+    if (enteredRate === null) {
+      return strings.getRateInvalid(officialRateText);
+    }
+    return enteredRate > officialRate ? strings.getRateTaxable(officialRateText) : null;
+  };
+  const rateNote = getRateNote();
 
   useEffect(() => {
-    void getDeviceUuid().then(setDeviceUuid);
-    void getCarConnectionLog().then(setCarLog);
     void getStoredEntitlement().then(applyEntitlement);
     void getRefreshedEntitlement().then(applyEntitlement);
     void Promise.all([getStoredTrialDays(), getTrialStartedAt()]).then(([storedTrialDays, trialStartedAt]) => {
@@ -119,10 +142,10 @@ const SettingsContent = ({ profile, accessLevel, isNotificationGranted, onClose,
       return undefined;
     }
     const timer = setTimeout(() => {
-      void getCompanySuggestions(draft.companyName).then(setSuggestions);
+      void getCompanySuggestions(draft.companyName, draft.country).then(setSuggestions);
     }, SEARCH_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [draft.companyName, draft.companyRegCode]);
+  }, [draft.companyName, draft.companyRegCode, draft.country]);
 
   const setField = (field: keyof Profile) => (value: string) => setDraft((current) => ({ ...current, [field]: value }));
 
@@ -143,14 +166,28 @@ const SettingsContent = ({ profile, accessLevel, isNotificationGranted, onClose,
     return strings.getSubscriptionUntil(planNames[currentEntitlement.plan].toLowerCase(), getFullDateText(currentEntitlement.expiresAt));
   };
 
+  const getSubscriptionAction = (): { label: string; onPress: () => void } | null => {
+    if (!isSubscribed) {
+      return { label: strings.plansAction, onPress: () => setIsPaywallVisible(true) };
+    }
+    if (entitlement.plan === 'lifetime') {
+      return null;
+    }
+    return { label: strings.manageShort, onPress: () => void setSubscriptionsManaged() };
+  };
+  const subscriptionAction = getSubscriptionAction();
+
   const pickCountry = (country: Country) => {
-    setDraft((current) => ({ ...current, country }));
-    setRateText(getEuroText(COUNTRY_RULES[country].ratePerKm));
+    if (country === draft.country) {
+      return;
+    }
+    setDraft((current) => ({ ...current, country, companyRegCode: '', customRates: [] }));
+    setRateText(getRateText(getOfficialRate(country, openedAt)));
   };
 
   const save = async () => {
-    const ratePerKm = getCountryRate(draft.country, Number(rateText.replace(',', '.')) || countryRules.ratePerKm);
-    await setProfile({ ...draft, ratePerKm });
+    const customRates = enteredRate === null ? draft.customRates : getRatesWithChange(draft, enteredRate, openedAt);
+    await setProfile({ ...draft, customRates });
     if (draft.country !== profile.country) {
       track(ANALYTICS_EVENTS.countryChanged, { country: draft.country });
     }
@@ -164,40 +201,48 @@ const SettingsContent = ({ profile, accessLevel, isNotificationGranted, onClose,
     onClose();
   };
 
+  const isLocationOn = accessLevel !== 'none';
+  const isAlwaysOn = accessLevel === 'always';
+  const isAndroid = Platform.OS === ANDROID_PLATFORM;
+  const requestAlways = isAndroid ? () => setIsAlwaysDisclosureVisible(true) : onRequestAlways;
+  const continueAlways = () => {
+    setIsAlwaysDisclosureVisible(false);
+    onRequestAlways();
+  };
+  const countryLanguageText = `${strings.countryNames[draft.country]} · ${getResolvedLanguage(draft.language).toUpperCase()}`;
+
   return (
     <SheetModal onClose={onClose}>
-      <KeyboardAvoidingView behavior="padding" style={settingsStyles.screen}>
-        <ScrollView contentContainerStyle={settingsStyles.content} keyboardShouldPersistTaps="handled">
-          <View style={settingsStyles.header}>
-            <Pressable accessibilityRole="button" onPress={onClose} hitSlop={12}>
-              <Text style={settingsStyles.link}>{strings.cancel}</Text>
-            </Pressable>
-            <Text style={settingsStyles.title}>{strings.settings}</Text>
-            <Pressable accessibilityRole="button" onPress={() => void save()} hitSlop={12}>
-              <Text style={[settingsStyles.link, settingsStyles.linkStrong]}>{strings.done}</Text>
-            </Pressable>
-          </View>
-          <Group title={strings.groupMoney}>
-            <Text style={settingsStyles.small}>{strings.country}</Text>
-            <View style={settingsStyles.chips}>
-              {COUNTRIES.map((country) => (
-                <Chip key={country} label={strings.countryNames[country]} isSelected={draft.country === country} onPress={() => pickCountry(country)} />
-              ))}
-            </View>
-            <Field label={strings.rate} value={rateText} onChangeText={setRateText} keyboardType="decimal-pad" hint={strings.getRateHint(getEuroText(countryRules.ratePerKm))} />
-            <View style={settingsStyles.readRow}>
-              <Text style={settingsStyles.rowTitle}>{strings.limit}</Text>
-              <Muted>{countryRules.monthlyLimitEur === null ? strings.noLimit : strings.getLimitPerMonth(String(countryRules.monthlyLimitEur))}</Muted>
-            </View>
-          </Group>
-          <Group title={strings.groupReport}>
-            <Field label={strings.driver} value={draft.driverName} onChangeText={setField('driverName')} placeholder={strings.driverPlaceholder} autoCapitalize="words" />
-            <Field
-              label={strings.company}
+      <KeyboardScreen style={settingsStyles.screen} contentContainerStyle={settingsStyles.content}>
+        <View style={settingsStyles.header}>
+          <Pressable accessibilityRole="button" onPress={onClose} hitSlop={12} style={settingsStyles.headerSide}>
+            <Text style={settingsStyles.link}>{strings.cancel}</Text>
+          </Pressable>
+          <Text style={settingsStyles.title}>{strings.settings}</Text>
+          <Pressable accessibilityRole="button" onPress={() => void save()} hitSlop={12} style={[settingsStyles.headerSide, settingsStyles.headerEnd]}>
+            <Text style={[settingsStyles.link, settingsStyles.linkStrong]}>{strings.done}</Text>
+          </Pressable>
+        </View>
+        <SettingsGroup title={strings.groupMoney}>
+          <SettingsRow label={strings.countryAndLanguage} value={`${countryLanguageText} ›`} onPress={() => setIsCountryLanguageVisible(true)} />
+          <InputRow label={strings.rate} {...(rateNote === null ? {} : { subtitle: rateNote })} value={rateText} onChangeText={setRateText} keyboardType="decimal-pad" />
+          {enteredRate === officialRate ? null : <SettingsRow label={strings.getRateReset(officialRateText)} tone="accent" value="↺" onPress={() => setRateText(officialRateText)} />}
+          {monthlyLimitEur === null ? null : <SettingsRow label={strings.limit} value={strings.getLimitPerMonth(String(monthlyLimitEur))} />}
+        </SettingsGroup>
+        {getIsShortcutSupported() && !isAndroid ? (
+          <SettingsGroup isHighlighted={lastShortcutRunAt === null}>
+            <SettingsRow label={strings.autostartTitle} value={`${lastShortcutRunAt === null ? strings.settingOff : strings.settingOn} ›`} onPress={() => setIsAutostartVisible(true)} />
+          </SettingsGroup>
+        ) : null}
+        <SettingsGroup title={strings.groupReport} footnote={strings.dataLocal}>
+          <InputRow label={strings.driver} value={draft.driverName} onChangeText={setField('driverName')} placeholder={strings.driverPlaceholder} autoCapitalize="words" />
+          <View>
+            <InputRow
+              label={strings.companyShort}
+              {...(draft.companyRegCode === '' ? {} : { subtitle: draftStrings.getRegCode(draft.companyRegCode) })}
               value={draft.companyName}
               onChangeText={(value) => setDraft((current) => ({ ...current, companyName: value, companyRegCode: '' }))}
-              placeholder={strings.companyPlaceholder}
-              hint={draft.companyRegCode ? strings.getRegCode(draft.companyRegCode) : strings.companySearchHint}
+              placeholder={draftStrings.companyPlaceholder}
             />
             {suggestions.map((company) => (
               <Pressable
@@ -209,80 +254,73 @@ const SettingsContent = ({ profile, accessLevel, isNotificationGranted, onClose,
                 }}
                 style={settingsStyles.suggestion}
               >
-                <Text style={settingsStyles.rowTitle}>{company.name}</Text>
+                <Text style={settingsStyles.suggestionTitle}>{company.name}</Text>
                 <Text style={settingsStyles.small} numberOfLines={1}>{`${company.regCode} · ${company.address}`}</Text>
               </Pressable>
             ))}
-            <Field label={strings.carPlate} value={draft.carPlate} onChangeText={setField('carPlate')} placeholder="123 ABC" autoCapitalize="characters" />
-            <Field label={strings.carModel} value={draft.carModel} onChangeText={setField('carModel')} />
-            <Field label={strings.odometerNowKm} value={odometerText} onChangeText={setOdometerText} keyboardType="number-pad" hint={strings.odometerSettingsHint} />
-          </Group>
-          <Group title={strings.groupAutomation}>
-            <StatusRow title={strings.accessTitle} status={strings.accessStatuses[accessLevel]} actionLabel={strings.enable} isOn={accessLevel === 'always'} onAction={onRequestAccess} />
-            <StatusRow
-              title={strings.notificationsTitle}
-              status={isNotificationGranted ? strings.notificationsOn : strings.notificationsOff}
-              actionLabel={strings.enable}
-              isOn={isNotificationGranted}
-              onAction={onRequestNotifications}
+          </View>
+          <InputRow label={strings.carRow} value={draft.carPlate} onChangeText={setField('carPlate')} placeholder={draftStrings.platePlaceholder} autoCapitalize="characters" />
+          <CarModelField variant="row" label={strings.carModel} value={draft.carModel} onChangeText={setField('carModel')} placeholder="Toyota Corolla" />
+          <InputRow label={strings.odometerShort} subtitle={strings.odometerRowSubtitle} value={odometerText} onChangeText={setOdometerText} keyboardType="number-pad" placeholder="0" />
+        </SettingsGroup>
+        <SettingsGroup title={strings.groupAutomation}>
+          <SettingsRow
+            label={strings.locationTitle}
+            subtitle={strings.locationSubtitle}
+            value={isLocationOn ? strings.settingOnChecked : strings.settingOff}
+            tone={isLocationOn ? 'muted' : 'accent'}
+            {...(isLocationOn ? {} : { onPress: onRequestLocation })}
+          />
+          <SettingsRow
+            label={strings.autoHelpTitle}
+            subtitle={strings.autoHelpSubtitle}
+            value={isAlwaysOn ? strings.settingOn : strings.settingOff}
+            tone={isAlwaysOn ? 'muted' : 'accent'}
+            onPress={isAlwaysOn ? () => void Linking.openSettings() : requestAlways}
+          />
+          {isAndroid ? <AndroidRecordingRows /> : null}
+          {isAndroid ? (
+            <SettingsRow
+              label={strings.notificationsTitle}
+              value={isNotificationGranted ? strings.settingOnChecked : strings.settingOff}
+              tone={isNotificationGranted ? 'muted' : 'accent'}
+              {...(isNotificationGranted ? {} : { onPress: onRequestNotifications })}
             />
-            {motionAuthorization === 'unavailable' ? null : (
-              <StatusRow
-                title={strings.motionTitle}
-                status={strings.motionStatuses[motionAuthorization]}
-                actionLabel={strings.enable}
-                isOn={motionAuthorization === 'authorized'}
-                onAction={() => void requestMotion()}
-              />
-            )}
-            <Text style={settingsStyles.small}>
-              {carLog.connectedAt === null ? strings.carNeverConnected : strings.getCarLastConnected(`${getFullDateText(carLog.connectedAt)} ${getTimeText(carLog.connectedAt)}`)}
-            </Text>
-            <Pressable accessibilityRole="button" onPress={() => void Linking.openSettings()} hitSlop={8}>
-              <Text style={settingsStyles.small}>{strings.openSettings}</Text>
-            </Pressable>
-          </Group>
-          <Group title={strings.groupSubscription}>
-            <Muted>{getSubscriptionText(entitlement)}</Muted>
-            {isSubscribed && entitlement.plan !== 'lifetime' ? (
-              <Pressable accessibilityRole="button" onPress={() => void setSubscriptionsManaged()} style={settingsStyles.readRow}>
-                <Text style={settingsStyles.rowTitle}>{strings.manageSubscription}</Text>
-                <Text style={settingsStyles.chevron}>›</Text>
-              </Pressable>
-            ) : null}
-            {isSubscribed ? null : (
-              <Pressable accessibilityRole="button" onPress={() => setIsPaywallVisible(true)} style={settingsStyles.readRow}>
-                <Text style={settingsStyles.rowTitle}>{strings.subscribe}</Text>
-                <Text style={settingsStyles.chevron}>›</Text>
-              </Pressable>
-            )}
-          </Group>
-          <Group title={strings.groupApp}>
-            <View style={settingsStyles.chips}>
-              {LANGUAGE_SETTINGS.map((language) => (
-                <Chip key={language} label={LANGUAGE_NAMES[language]} isSelected={draft.language === language} onPress={() => setDraft((current) => ({ ...current, language }))} />
-              ))}
-            </View>
-            <Pressable accessibilityRole="button" onPress={() => setIsFeedbackVisible(true)} style={settingsStyles.readRow}>
-              <Text style={settingsStyles.rowTitle}>{strings.feedbackTitle}</Text>
-              <Text style={settingsStyles.chevron}>›</Text>
-            </Pressable>
-            <Pressable accessibilityRole="button" onPress={() => void Share.share({ message: deviceUuid })} style={settingsStyles.deviceRow}>
-              <Text style={settingsStyles.rowTitle}>{strings.deviceIdTitle}</Text>
-              <Text selectable style={settingsStyles.deviceId} numberOfLines={1}>{deviceUuid}</Text>
-              <Muted>{strings.deviceIdHint}</Muted>
-            </Pressable>
-            <Muted>{strings.dataLocal}</Muted>
-          </Group>
-          <Button title={strings.restartOnboarding} variant="outline" onPress={() => void restartOnboarding()} />
-          <Pressable accessibilityRole="button" onPress={() => setIsDiagnosticsVisible(true)} style={settingsStyles.readRow}>
-            <Text style={settingsStyles.small}>{strings.diagnosticsTitle}</Text>
-            <Text style={settingsStyles.small}>›</Text>
+          ) : null}
+        </SettingsGroup>
+        <SettingsGroup title={strings.groupSubscription}>
+          <SettingsRow
+            label={getSubscriptionText(entitlement)}
+            {...(subscriptionAction === null ? {} : { value: subscriptionAction.label, tone: 'accent' as const, onPress: subscriptionAction.onPress })}
+          />
+        </SettingsGroup>
+        <SettingsGroup>
+          <SettingsRow label={strings.restartOnboarding} onPress={() => void restartOnboarding()} />
+        </SettingsGroup>
+        <View style={settingsStyles.quietLinks}>
+          <Pressable accessibilityRole="button" onPress={() => setIsFeedbackVisible(true)} hitSlop={10}>
+            <Text style={settingsStyles.quietLink}>{strings.feedbackTitle}</Text>
           </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          <Text style={settingsStyles.quietLink}>·</Text>
+          <Pressable accessibilityRole="button" onPress={() => setIsDiagnosticsVisible(true)} hitSlop={10}>
+            <Text style={settingsStyles.quietLink}>{strings.diagnosticsTitle}</Text>
+          </Pressable>
+        </View>
+        <Text style={settingsStyles.version}>{`Oma Auto ${nativeApplicationVersion ?? ''} (${nativeBuildVersion ?? ''})`}</Text>
+      </KeyboardScreen>
+      {isCountryLanguageVisible ? (
+        <CountryLanguageSheet
+          country={draft.country}
+          language={draft.language}
+          onCountryPicked={pickCountry}
+          onLanguagePicked={(language) => setDraft((current) => ({ ...current, language }))}
+          onClose={() => setIsCountryLanguageVisible(false)}
+        />
+      ) : null}
       <FeedbackSheet isVisible={isFeedbackVisible} locale={getResolvedLanguage(profile.language)} onClose={() => setIsFeedbackVisible(false)} />
       <DiagnosticsSheet isVisible={isDiagnosticsVisible} onClose={() => setIsDiagnosticsVisible(false)} />
+      {isAutostartVisible ? <AutostartSheet onClose={closeAutostart} /> : null}
+      {isAlwaysDisclosureVisible ? <BackgroundLocationDisclosure onContinue={continueAlways} onClose={() => setIsAlwaysDisclosureVisible(false)} /> : null}
       <Modal visible={isPaywallVisible} animationType="slide" presentationStyle="fullScreen" onRequestClose={() => setIsPaywallVisible(false)}>
         <PaywallScreen
           mode="closable"
@@ -300,24 +338,19 @@ const SettingsContent = ({ profile, accessLevel, isNotificationGranted, onClose,
 
 const settingsStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.background },
-  content: { padding: 22, gap: 20, paddingBottom: 48 },
+  content: { padding: 22, gap: 22, paddingBottom: 48 },
   header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  headerSide: { minWidth: 70 },
+  headerEnd: { alignItems: 'flex-end' },
   title: { fontFamily: FONTS.medium, fontSize: 17, color: COLORS.ink },
   link: { fontFamily: FONTS.regular, fontSize: 16, color: COLORS.muted },
   linkStrong: { fontFamily: FONTS.semibold, color: COLORS.ink },
-  groupBlock: { gap: 6 },
-  groupTitle: { fontFamily: FONTS.medium, fontSize: 13, color: COLORS.muted, paddingHorizontal: 4 },
-  group: { backgroundColor: COLORS.card, borderRadius: 16, borderWidth: 1, borderColor: COLORS.softLine, padding: 14, gap: 14 },
-  readRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  deviceRow: { gap: 2 },
-  deviceId: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted },
-  rowTitle: { fontFamily: FONTS.medium, fontSize: 16, color: COLORS.ink },
-  small: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted },
+  pickerTitle: { fontFamily: FONTS.medium, fontSize: 13, color: COLORS.muted, marginBottom: -12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  statusRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  statusText: { flex: 1, gap: 2 },
-  statusButton: { height: 34, borderRadius: 17, backgroundColor: COLORS.ground, paddingHorizontal: 14, justifyContent: 'center' },
-  statusButtonText: { fontFamily: FONTS.medium, fontSize: 14, color: COLORS.groundInk },
-  chevron: { fontFamily: FONTS.regular, fontSize: 20, color: COLORS.faint },
-  suggestion: { paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: COLORS.softLine },
+  small: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted },
+  suggestion: { paddingVertical: 8, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: COLORS.softLine },
+  suggestionTitle: { fontFamily: FONTS.regular, fontSize: 15, color: COLORS.ink },
+  quietLinks: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
+  version: { fontFamily: FONTS.regular, fontSize: 12, color: COLORS.faint, textAlign: 'center', marginTop: -10 },
+  quietLink: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted },
 });

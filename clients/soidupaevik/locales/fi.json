@@ -1,0 +1,6 @@
+{
+  "ios": {
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Oma Auto huomaa autoajot taustalla ja pitää niistä ajopäiväkirjaa. Reitit eivät poistu puhelimesta.",
+    "NSLocationWhenInUseUsageDescription": "Oma Auto laskee ajon kilometrit. Reitit eivät poistu puhelimesta."
+  }
+}

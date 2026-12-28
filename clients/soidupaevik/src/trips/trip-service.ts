@@ -1,46 +1,43 @@
 import * as Location from 'expo-location';
 
-import { getEuroText, getGroupedNumber, getKmText } from '../format';
-import { getActivityMinutesText, setTripActivityEnded, setTripActivityShown } from '../live-activity/live-activity';
+import { getEuroText, getGroupedNumber, getKmText, getTimeText } from '../format';
+import { getActivityMinutesText, setStoppedActivityShown, setTripActivityEnded, setTripActivityShown } from '../live-activity/live-activity';
+import { setHomeWidgetMonthShown, setHomeWidgetTripShown } from '../home-widget/home-widget';
 import { setEventLogged } from '../diagnostics/event-log';
-import { getStoredValue, getTrips, removeTripPoints, setNewTrip, setStoredValue, setTripChanges, setTripPointAdded, setTripRouteThinned } from '../storage/database';
+import { getStoredValue, getTrips, removeTripPoints, removeTripPointsAfter, setNewTrip, setStoredValue, setTripChanges, setTripPointAdded, setTripRouteThinned } from '../storage/database';
 import { getOdometer, getProfile, setOdometer, type Profile } from '../storage/profile';
+import { getRateAt } from '../country/country';
 import { getStrings } from '../i18n/language';
 import { ANALYTICS_EVENTS, track } from '../analytics/track';
 import { MIN_AUTO_TRIP_KM } from '../constants';
 import { getAutoTripVerdict, getIsStale } from './auto-detection';
-import { getMotionActivities } from '../../modules/motion-activity';
-import { getTripMotion, type TripMotion } from '../motion/trip-motion';
+import { getBackdatedState } from './standstill';
+import { getPlaceLabels, type PlaceAddress } from './place-label';
 import { getOdometerShifts } from './added-trip';
 import type { AddedTripRoute } from './added-trip-route';
 import { ADDED_SOURCE, type AutoTripState, type ManualTripFinish, type ManualTripState } from './trip';
 
 export const AUTO_TRIP_KEY = 'auto-trip';
 export const MANUAL_TRIP_KEY = 'manual-trip';
+const ROUTE_POINT_STEP_MS = 1000;
+
+const setHomeWidgetMonthRefreshed = async (): Promise<undefined> => setHomeWidgetMonthShown(await getTrips(), await getProfile(), Date.now());
 
 export const getAutoTripState = (): Promise<AutoTripState | null> => getStoredValue<AutoTripState>(AUTO_TRIP_KEY);
 
 export const getManualTripState = (): Promise<ManualTripState | null> => getStoredValue<ManualTripState>(MANUAL_TRIP_KEY);
 
-const getAutoTripMotion = async (state: AutoTripState): Promise<TripMotion> =>
-  getTripMotion(await getMotionActivities(state.startedAt, state.lastMovingAt), state.startedAt, state.lastMovingAt);
-
 export const setFinishedAutoTrip = async (state: AutoTripState): Promise<undefined> => {
   await setTripActivityEnded();
   const verdict = getAutoTripVerdict(state);
-  if (verdict !== 'real') {
+  if (verdict === 'tooShort' || verdict === 'tooSlow') {
     await setEventLogged(`auto trip finished: ${getKmText(state.distanceKm)} km, dropped (${verdict})`);
     await removeTripPoints(state.startedAt);
+    await setHomeWidgetMonthRefreshed();
     return undefined;
   }
-  const motion = await getAutoTripMotion(state);
-  if (motion === 'bicycle' || motion === 'foot') {
-    await setEventLogged(`auto trip finished: ${getKmText(state.distanceKm)} km, dropped (not a car: ${motion})`);
-    await removeTripPoints(state.startedAt);
-    return undefined;
-  }
-  const isCounted = motion === 'car';
-  await setEventLogged(`auto trip finished: ${getKmText(state.distanceKm)} km, saved${isCounted ? '' : ' as not counted (motion unknown)'}`);
+  const isCounted = verdict === 'counted';
+  await setEventLogged(`auto trip finished: ${getKmText(state.distanceKm)} km, max ${Math.round(state.maxSpeedKmh)} km/h, saved${isCounted ? '' : ' as not counted (borderline speed)'}`);
   await setTripRouteThinned(state.startedAt);
   const odometer = await getOdometer();
   await setNewTrip({
@@ -62,6 +59,7 @@ export const setFinishedAutoTrip = async (state: AutoTripState): Promise<undefin
   });
   await setOdometer(odometer + state.distanceKm);
   track(ANALYTICS_EVENTS.tripSaved, { source: 'auto', km: Math.round(state.distanceKm), counted: isCounted });
+  await setHomeWidgetMonthRefreshed();
   return undefined;
 };
 
@@ -75,7 +73,9 @@ export const setStaleAutoTripClosed = async (now: number): Promise<undefined> =>
   return undefined;
 };
 
-export const setCarTripStarted = async (): Promise<undefined> => {
+export type CarTripSource = 'carplay' | 'shortcut' | 'widget';
+
+export const setCarTripStarted = async (source: CarTripSource = 'carplay'): Promise<undefined> => {
   if ((await getManualTripState()) !== null) {
     return undefined;
   }
@@ -98,33 +98,72 @@ export const setCarTripStarted = async (): Promise<undefined> => {
   };
   await setStoredValue(AUTO_TRIP_KEY, null);
   await setStoredValue(MANUAL_TRIP_KEY, state);
-  track(ANALYTICS_EVENTS.tripStarted, { source: 'carplay' });
-  await setEventLogged(`car trip started${autoState === null ? '' : ' (merged auto trip)'}${position === null ? ' (no position yet)' : ''}`);
+  track(ANALYTICS_EVENTS.tripStarted, { source });
+  await setEventLogged(`${source} trip started${autoState === null ? '' : ' (merged auto trip)'}${position === null ? ' (no position yet)' : ''}`);
   const profile = await getProfile();
-  await setTripActivityShown(getActivityProps(state, profile, now), state.startedAt);
+  await setActivityFor(state, profile, now);
   return undefined;
 };
 
-export const setCarTripFinished = async (): Promise<undefined> => {
+export type TripFinishReason = 'standstill' | 'carplay' | 'shortcut';
+
+const setTripEndPending = async (state: ManualTripState, endedAt: number): Promise<ManualTripState> => {
+  const pendingState = { ...state, endedAt };
+  await setTripActivityEnded();
+  await setStoredValue(MANUAL_TRIP_KEY, pendingState);
+  await setHomeWidgetMonthRefreshed();
+  return pendingState;
+};
+
+export const getManualTripEndPending = async (): Promise<ManualTripState | null> => {
   const state = await getManualTripState();
-  if (state === null || state.isCarTrip !== true) {
-    return undefined;
+  return state === null || state.endedAt !== undefined ? state : setTripEndPending(state, Date.now());
+};
+
+const setShortTripDropped = async (state: ManualTripState): Promise<undefined> => {
+  await setTripActivityEnded();
+  await setStoredValue(MANUAL_TRIP_KEY, null);
+  await removeTripPoints(state.startedAt);
+  await setEventLogged(`car trip dropped (tooShort): ${getKmText(state.distanceKm)} km`);
+  return setHomeWidgetMonthRefreshed();
+};
+
+export const setManualTripAutoFinished = async (runningState: ManualTripState, reason: TripFinishReason): Promise<undefined> => {
+  const state = getBackdatedState(runningState);
+  if (state.isCarTrip && state.distanceKm < MIN_AUTO_TRIP_KM) {
+    return setShortTripDropped(state);
   }
-  if (state.distanceKm < MIN_AUTO_TRIP_KM) {
-    await setTripActivityEnded();
-    await setStoredValue(MANUAL_TRIP_KEY, null);
-    await removeTripPoints(state.startedAt);
-    await setEventLogged(`car trip dropped (tooShort): ${getKmText(state.distanceKm)} km`);
-    return undefined;
-  }
+  const endedAt = state.lastMove?.at ?? Date.now();
+  await setStoredValue(MANUAL_TRIP_KEY, state);
+  await removeTripPointsAfter(state.startedAt, endedAt);
+  await setEventLogged(`trip finished automatically (${reason}), ended at ${getTimeText(endedAt)}`);
   await setManualTripFinished({
     odometerStart: state.odometerStart,
     odometerEnd: state.odometerStart + state.distanceKm,
-    purpose: '',
+    purpose: state.purpose,
     isCounted: true,
-    endedAt: Date.now(),
+    endedAt,
+    places: null,
   });
+  track(ANALYTICS_EVENTS.tripSaved, { source: reason, km: Math.round(state.distanceKm), counted: true });
   return undefined;
+};
+
+export const setCarTripFinished = async (reason: 'carplay' | 'shortcut'): Promise<undefined> => {
+  const state = await getManualTripState();
+  if (state === null || state.endedAt !== undefined) {
+    return undefined;
+  }
+  const isLocationGranted = (await Location.getForegroundPermissionsAsync()).status === Location.PermissionStatus.GRANTED;
+  const isButtonTripKept = !state.isCarTrip && reason === 'carplay' && (!isLocationGranted || getBackdatedState(state).distanceKm < MIN_AUTO_TRIP_KM);
+  if (isButtonTripKept) {
+    return undefined;
+  }
+  if (!isLocationGranted) {
+    await setTripEndPending(state, Date.now());
+    return setEventLogged('car trip ended without location: waiting for odometer');
+  }
+  return setManualTripAutoFinished(state, reason);
 };
 
 export const setAutoTripFinishedNow = async (): Promise<undefined> => {
@@ -147,21 +186,29 @@ type ActivityTrip = {
 const CENTS = 100;
 
 const getActivityProps = (trip: ActivityTrip, profile: Profile, now: number) => {
-  const strings = getStrings(profile.language);
+  const strings = getStrings(profile);
   return {
     title: trip.purpose === '' ? strings.liveTitle : `${strings.liveTitle} · ${trip.purpose.toLowerCase()}`,
     subtitle: strings.getStartOdometer(getGroupedNumber(trip.odometerStart)),
     kmLabel: strings.km,
     kmText: getKmText(trip.distanceKm),
-    euroText: `+${getEuroText(Math.round(trip.distanceKm * profile.ratePerKm * CENTS) / CENTS)} €`,
+    euroText: `+${getEuroText(Math.round(trip.distanceKm * getRateAt(profile, trip.startedAt) * CENTS) / CENTS)} €`,
     minutesText: getActivityMinutesText(trip.startedAt, now, strings.minutes),
   };
+};
+
+const setActivityFor = async (trip: ActivityTrip, profile: Profile, now: number): Promise<undefined> => {
+  const strings = getStrings(profile);
+  const props = getActivityProps(trip, profile, now);
+  setHomeWidgetTripShown(trip.distanceKm, props.euroText, profile);
+  setStoppedActivityShown({ ...props, title: strings.liveStoppedTitle, subtitle: strings.liveStoppedSubtitle });
+  return setTripActivityShown(props, trip.startedAt);
 };
 
 export const setAutoActivityRefreshed = async (state: AutoTripState): Promise<undefined> => {
   const profile = await getProfile();
   const odometer = await getOdometer();
-  await setTripActivityShown(getActivityProps({ startedAt: state.startedAt, distanceKm: state.distanceKm, odometerStart: odometer, purpose: '' }, profile, Date.now()), state.startedAt);
+  await setActivityFor({ startedAt: state.startedAt, distanceKm: state.distanceKm, odometerStart: odometer, purpose: '' }, profile, Date.now());
   return undefined;
 };
 
@@ -186,14 +233,14 @@ export const setManualTripStarted = async (odometerStart: number, purpose: strin
   await setStoredValue(MANUAL_TRIP_KEY, state);
   await setOdometer(odometerStart);
   const profile = await getProfile();
-  await setTripActivityShown(getActivityProps(state, profile, now), state.startedAt);
+  await setActivityFor(state, profile, now);
   await setEventLogged('manual trip started');
   return undefined;
 };
 
 export const setManualActivityRefreshed = async (state: ManualTripState): Promise<undefined> => {
   const profile = await getProfile();
-  await setTripActivityShown(getActivityProps(state, profile, Date.now()), state.startedAt);
+  await setActivityFor(state, profile, Date.now());
   return undefined;
 };
 
@@ -203,7 +250,7 @@ export const setManualTripFinished = async (finish: ManualTripFinish): Promise<u
   if (state === null) {
     return undefined;
   }
-  const { odometerStart, odometerEnd } = finish;
+  const { odometerStart, odometerEnd, places } = finish;
   const odometerKm = odometerEnd - odometerStart;
   await setNewTrip({
     startedAt: state.startedAt,
@@ -213,44 +260,51 @@ export const setManualTripFinished = async (finish: ManualTripFinish): Promise<u
     source: 'manual',
     purpose: finish.purpose,
     comment: '',
-    startLabel: '',
-    endLabel: '',
-    startLatitude: state.startLatitude,
-    startLongitude: state.startLongitude,
-    endLatitude: state.lastLatitude,
-    endLongitude: state.lastLongitude,
+    startLabel: places?.startLabel ?? '',
+    endLabel: places?.endLabel ?? '',
+    startLatitude: places?.startLatitude ?? state.startLatitude,
+    startLongitude: places?.startLongitude ?? state.startLongitude,
+    endLatitude: places?.endLatitude ?? state.lastLatitude,
+    endLongitude: places?.endLongitude ?? state.lastLongitude,
     odometerStart,
     odometerEnd,
   });
+  await (places?.points ?? []).reduce<Promise<undefined>>(async (previous, point, index) => {
+    await previous;
+    return setTripPointAdded(state.startedAt, { ...point, recordedAt: state.startedAt + index * ROUTE_POINT_STEP_MS });
+  }, Promise.resolve(undefined));
   await setOdometer(odometerEnd);
   await setStoredValue(MANUAL_TRIP_KEY, null);
   await setTripRouteThinned(state.startedAt);
   await setEventLogged(`manual trip saved: ${getKmText(odometerKm > 0 ? odometerKm : state.distanceKm)} km`);
+  await setHomeWidgetMonthRefreshed();
   return undefined;
 };
 
-const getPlaceLabel = async (latitude: number, longitude: number, unknownPlace: string): Promise<string> => {
+const UNKNOWN_ADDRESS: PlaceAddress = { district: null, street: null, city: null };
+
+const getPlaceAddress = async (latitude: number, longitude: number): Promise<PlaceAddress | null> => {
   if (latitude === 0 && longitude === 0) {
-    return unknownPlace;
+    return UNKNOWN_ADDRESS;
   }
   try {
     const addresses = await Location.reverseGeocodeAsync({ latitude, longitude });
-    const address = addresses.at(0);
-    return address?.district ?? address?.street ?? address?.city ?? unknownPlace;
+    return addresses.at(0) ?? UNKNOWN_ADDRESS;
   } catch {
-    return '';
+    return null;
   }
 };
 
 export const setMissingPlaceLabels = async (): Promise<undefined> => {
   const trips = await getTrips();
-  const { unknownPlace } = getStrings((await getProfile()).language);
+  const { unknownPlace } = getStrings(await getProfile());
   const unlabeledTrips = trips.filter((trip) => trip.startLabel === '' || trip.endLabel === '').slice(0, 10);
   await unlabeledTrips.reduce<Promise<undefined>>(async (previous, trip) => {
     await previous;
-    const startLabel = trip.startLabel === '' ? await getPlaceLabel(trip.startLatitude, trip.startLongitude, unknownPlace) : trip.startLabel;
-    const endLabel = trip.endLabel === '' ? await getPlaceLabel(trip.endLatitude, trip.endLongitude, unknownPlace) : trip.endLabel;
-    await setTripChanges(trip, { startLabel, endLabel });
+    const startAddress = await getPlaceAddress(trip.startLatitude, trip.startLongitude);
+    const endAddress = await getPlaceAddress(trip.endLatitude, trip.endLongitude);
+    const { startLabel, endLabel } = getPlaceLabels(startAddress, endAddress, unknownPlace);
+    await setTripChanges(trip, { startLabel: trip.startLabel || startLabel, endLabel: trip.endLabel || endLabel });
     return undefined;
   }, Promise.resolve(undefined));
   return undefined;
@@ -269,7 +323,6 @@ export type AddedTripInput = {
   isOdometerShifted: boolean;
 };
 
-const ROUTE_POINT_STEP_MS = 1000;
 
 export const setAddedTrip = async (input: AddedTripInput): Promise<undefined> => {
   const trips = await getTrips();
@@ -311,5 +364,6 @@ export const setAddedTrip = async (input: AddedTripInput): Promise<undefined> =>
     await setOdometer((await getOdometer()) + input.km);
   }
   await setEventLogged(`trip added by hand: ${getKmText(input.km)} km${shifts.length > 0 ? `, ${shifts.length} later trips shifted` : ''}`);
+  await setHomeWidgetMonthRefreshed();
   return undefined;
 };

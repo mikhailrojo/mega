@@ -1,9 +1,10 @@
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { SheetModal } from '../components/sheet-modal';
 import { bodyStyles, CountedSwitch, OdometerFields, PurposeFields, TripStats } from '../components/trip-body';
 import { TripMap } from '../components/trip-map';
+import { getRateAt, type PayRule } from '../country/country';
 import { getFullDateText, getTimeText } from '../format';
 import { useStrings } from '../i18n/strings-context';
 import type { TripChanges } from '../storage/database';
@@ -11,10 +12,11 @@ import { COLORS, FONTS } from '../theme';
 import { getHasCoordinates } from '../trips/map-camera';
 import { getIsCounted } from '../trips/month';
 import type { Trip } from '../trips/trip';
+import { KeyboardScreen } from '../components/keyboard-screen';
 
 type TripDetailSheetProps = {
   trip: Trip | null;
-  ratePerKm: number;
+  payRule: PayRule;
   isSample: boolean;
   onClose: () => void;
   onChange: (trip: Trip, changes: TripChanges) => Promise<undefined>;
@@ -25,7 +27,7 @@ export const TripDetailSheet = ({ trip, ...props }: TripDetailSheetProps) => (tr
 
 type TripDetailContentProps = Omit<TripDetailSheetProps, 'trip'> & { trip: Trip };
 
-const TripDetailContent = ({ trip, ratePerKm, isSample, onClose, onChange, onRemove }: TripDetailContentProps) => {
+const TripDetailContent = ({ trip, payRule, isSample, onClose, onChange, onRemove }: TripDetailContentProps) => {
   const strings = useStrings();
   const [isCounted, setIsCounted] = useState(getIsCounted(trip));
   const [purpose, setPurpose] = useState(trip.purpose);
@@ -59,31 +61,29 @@ const TripDetailContent = ({ trip, ratePerKm, isSample, onClose, onChange, onRem
 
   return (
     <SheetModal onClose={onClose}>
-      <KeyboardAvoidingView behavior="padding" style={sheetStyles.screen}>
-        <ScrollView contentContainerStyle={sheetStyles.content} keyboardShouldPersistTaps="handled">
-          <View style={sheetStyles.header}>
-            <Pressable accessibilityRole="button" onPress={onClose} hitSlop={12}>
-              <Text style={sheetStyles.link}>{strings.cancel}</Text>
-            </Pressable>
-            {isSample ? <Text style={sheetStyles.sampleTag}>{strings.sampleTag}</Text> : null}
-            <Pressable accessibilityRole="button" onPress={() => void save()} hitSlop={12}>
-              <Text style={[sheetStyles.link, sheetStyles.linkStrong]}>{strings.done}</Text>
-            </Pressable>
-          </View>
-          {getHasCoordinates(trip) ? <TripMap trip={trip} tripStartedAt={trip.startedAt} /> : null}
-          <View>
-            <Text style={[bodyStyles.title, isCounted ? null : bodyStyles.faint]}>{`${trip.startLabel || '…'} → ${trip.endLabel || '…'}`}</Text>
-            <Text style={bodyStyles.muted}>{`${getFullDateText(trip.startedAt)} · ${getTimeText(trip.startedAt)}-${getTimeText(trip.endedAt)}`}</Text>
-          </View>
-          <TripStats distanceKm={trip.distanceKm} durationMs={trip.endedAt - trip.startedAt} ratePerKm={ratePerKm} isCounted={isCounted} />
-          <CountedSwitch isCounted={isCounted} onChange={setIsCounted} />
-          {isCounted ? <PurposeFields purpose={purpose} onChange={setPurpose} /> : null}
-          <OdometerFields startText={odometerStartText} endText={odometerEndText} onStartChange={setOdometerStartText} onEndChange={setOdometerEndText} />
-          <Pressable accessibilityRole="button" onPress={remove} hitSlop={8} style={sheetStyles.delete}>
-            <Text style={sheetStyles.deleteText}>{strings.deleteTrip}</Text>
+      <KeyboardScreen style={sheetStyles.screen} contentContainerStyle={sheetStyles.content}>
+        <View style={sheetStyles.header}>
+          <Pressable accessibilityRole="button" onPress={onClose} hitSlop={12}>
+            <Text style={sheetStyles.link}>{strings.cancel}</Text>
           </Pressable>
-        </ScrollView>
-      </KeyboardAvoidingView>
+          {isSample ? <Text style={sheetStyles.sampleTag}>{strings.sampleTag}</Text> : null}
+          <Pressable accessibilityRole="button" onPress={() => void save()} hitSlop={12}>
+            <Text style={[sheetStyles.link, sheetStyles.linkStrong]}>{strings.done}</Text>
+          </Pressable>
+        </View>
+        {getHasCoordinates(trip) ? <TripMap trip={trip} tripStartedAt={trip.startedAt} /> : null}
+        <View>
+          <Text style={[bodyStyles.title, isCounted ? null : bodyStyles.faint]}>{`${trip.startLabel || '…'} → ${trip.endLabel || '…'}`}</Text>
+          <Text style={bodyStyles.muted}>{`${getFullDateText(trip.startedAt)} · ${getTimeText(trip.startedAt)}-${getTimeText(trip.endedAt)}`}</Text>
+        </View>
+        <TripStats distanceKm={trip.distanceKm} durationMs={trip.endedAt - trip.startedAt} ratePerKm={getRateAt(payRule, trip.startedAt)} isCounted={isCounted} />
+        <CountedSwitch isCounted={isCounted} onChange={setIsCounted} />
+        {isCounted ? <PurposeFields purpose={purpose} onChange={setPurpose} /> : null}
+        <OdometerFields startText={odometerStartText} endText={odometerEndText} onStartChange={setOdometerStartText} onEndChange={setOdometerEndText} />
+        <Pressable accessibilityRole="button" onPress={remove} hitSlop={8} style={sheetStyles.delete}>
+          <Text style={sheetStyles.deleteText}>{strings.deleteTrip}</Text>
+        </Pressable>
+      </KeyboardScreen>
     </SheetModal>
   );
 };

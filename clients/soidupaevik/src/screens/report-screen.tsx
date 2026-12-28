@@ -3,19 +3,21 @@ import { Alert, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ANALYTICS_EVENTS, track } from '../analytics/track';
+import { BottomSheet, setAfterSheetClosed } from '../components/bottom-sheet';
+import { ChevronDownIcon, ExportIcon, PlusIcon } from '../components/icons';
 import { SwipeRow } from '../components/swipe-row';
-import { Button } from '../components/ui';
-import { getCapitalized, getEuroText, getKmText, getTimeText } from '../format';
+import { getCapitalized, getEuroText, getMoneyText } from '../format';
 import { useStrings } from '../i18n/strings-context';
-import { getReportHtml } from '../report/report-html';
+import { getReportHtml, type ReportFormat } from '../report/report-html';
 import { getSampleProfile, getSampleTrips } from '../report/sample-report';
 import { setReportShared } from '../report/share-report';
 import type { TripChanges } from '../storage/database';
-import { COUNTRY_RULES } from '../country/country';
+import { getRateAt } from '../country/country';
 import type { Profile } from '../storage/profile';
 import { COLORS, FONTS } from '../theme';
-import { getDayGroups, getDefaultAddDay, getIsCounted, getMonthKey, getMonthSummary, getMonthTrips, getShiftedMonth } from '../trips/month';
-import { ADDED_SOURCE, type Trip } from '../trips/trip';
+import { getDefaultAddDay, getIsCounted, getMonthKey } from '../trips/month';
+import { getMonthPeriod, getMonthReports, getPeriodId, getPeriodOptions, getPeriodTotals, getPeriodTrips, getRoundedCents, type ReportPeriod } from '../trips/report-period';
+import type { Trip } from '../trips/trip';
 import { AddTripSheet } from './add-trip-sheet';
 import { getIsReportProfileMissing, ReportDetailsSheet } from './report-details-sheet';
 import { ReportPreview } from './report-preview';
@@ -33,65 +35,91 @@ type ReportScreenProps = {
   odometer: number;
 };
 
-const CENTS = 100;
+const PDF_LABEL = 'PDF';
+const CSV_LABEL = 'Excel (CSV)';
 
-const getRoundedEuro = (euro: number): string => getEuroText(Math.round(euro * CENTS) / CENTS);
+const getPeriodAddDay = (period: ReportPeriod, now: number): number => {
+  if (period.kind === 'month') {
+    return getDefaultAddDay(period, now);
+  }
+  return getMonthPeriod(now).year === period.year ? now : new Date(period.year, LAST_MONTH, 1, NOON_HOUR).getTime();
+};
 
-const getCurrentReportHtml = (...args: Parameters<typeof getReportHtml> extends [...infer Head, number] ? Head : never): string => getReportHtml(...args, Date.now());
+const LAST_MONTH = 11;
+const NOON_HOUR = 12;
 
 export const ReportScreen = ({ trips, profile, onBack, onTripChanged, onTripRemoved, onProfileChanged, onTripAdded, isSampleOpened, odometer }: ReportScreenProps) => {
   const strings = useStrings();
   const insets = useSafeAreaInsets();
-  const [monthKey, setMonthKey] = useState(() => getMonthKey(Date.now()));
-  const [sampleTrips, setSampleTrips] = useState<Trip[] | null>(() => (isSampleOpened ? getSampleTrips(getMonthKey(Date.now()), strings.purposes) : null));
+  const [openedAt] = useState(() => Date.now());
+  const [period, setPeriod] = useState<ReportPeriod>(() => getMonthPeriod(Date.now()));
+  const [sampleTrips, setSampleTrips] = useState<Trip[] | null>(() => (isSampleOpened ? getSampleTrips(getMonthKey(Date.now()), strings.purposes, profile.country) : null));
   const [openTripId, setOpenTripId] = useState<number | null>(null);
   const [previewHtml, setPreviewHtml] = useState<string | null>(null);
-  const [isDetailsAsked, setIsDetailsAsked] = useState(false);
+  const [openSheet, setOpenSheet] = useState<'period' | 'export' | null>(null);
+  const [detailsFormat, setDetailsFormat] = useState<ReportFormat | null>(null);
   const [isBusy, setIsBusy] = useState(false);
   const [addDay, setAddDay] = useState<number | null>(null);
   const isSample = sampleTrips !== null;
-  const shownTrips = sampleTrips ?? getMonthTrips(trips, monthKey);
+  const shownTrips = [...(sampleTrips ?? getPeriodTrips(trips, period))].sort((left, right) => right.startedAt - left.startedAt);
   const openTrip = shownTrips.find((trip) => trip.id === openTripId) ?? null;
-  const reportProfile = isSample ? getSampleProfile(profile) : profile;
-  const summary = getMonthSummary(shownTrips, monthKey, profile.ratePerKm, COUNTRY_RULES[profile.country].monthlyLimitEur);
+  const reports = getMonthReports(shownTrips, period, profile);
+  const totals = getPeriodTotals(reports);
   const countedTrips = shownTrips.filter(getIsCounted);
-  const totals = { workKm: summary.workKm, compensationEur: summary.compensationEur };
-  const monthTitle = `${getCapitalized(strings.months[monthKey.month] ?? '')} ${monthKey.year}`;
+  const getMonthName = (month: number): string => getCapitalized(strings.months[month] ?? '');
+  const periodTitle = period.kind === 'year' ? strings.getYearTitle(period.year) : `${getMonthName(period.month)} ${period.year}`;
 
-  const openPreview = (previewProfile: Profile) => setPreviewHtml(getCurrentReportHtml(countedTrips, previewProfile, monthKey, totals));
-
-  const askSend = () => {
-    if (!isSample && getIsReportProfileMissing(profile)) {
-      setIsDetailsAsked(true);
-      return;
-    }
-    openPreview(reportProfile);
-  };
-
-  const share = async () => {
+  const share = async (reportProfile: Profile, format: ReportFormat) => {
     setIsBusy(true);
     try {
-      await setReportShared(countedTrips, reportProfile, monthKey, totals);
-      track(ANALYTICS_EVENTS.reportSent, { trips: countedTrips.length, km: Math.round(summary.workKm) });
+      await setReportShared(shownTrips, reportProfile, period, format);
+      track(ANALYTICS_EVENTS.reportSent, { trips: countedTrips.length, km: Math.round(totals.workKm), format, period: period.kind });
     } finally {
       setIsBusy(false);
     }
   };
 
-  const saveDetails = (savedProfile: Profile) => {
-    setIsDetailsAsked(false);
-    onProfileChanged();
-    openPreview(savedProfile);
+  const exportReport = (format: ReportFormat) => {
+    if (getIsReportProfileMissing(profile)) {
+      setDetailsFormat(format);
+      return;
+    }
+    void share(profile, format);
   };
+
+  const openExport = () => {
+    if (isSample) {
+      setPreviewHtml(getReportHtml(shownTrips, getSampleProfile(profile), period, openedAt));
+      return;
+    }
+    setOpenSheet('export');
+  };
+
+  const saveDetails = (savedProfile: Profile, format: ReportFormat) => {
+    setDetailsFormat(null);
+    onProfileChanged();
+    setAfterSheetClosed(() => void share(savedProfile, format));
+  };
+
+  const getPeriodLabel = (option: ReportPeriod): string => {
+    if (option.kind === 'year') {
+      return strings.getWholeYear(option.year);
+    }
+    return option.year === getMonthKey(openedAt).year ? getMonthName(option.month) : `${getMonthName(option.month)} ${option.year}`;
+  };
+
+  const periodOptions = getPeriodOptions(trips, openedAt).map((option) => ({
+    key: getPeriodId(option),
+    label: getPeriodLabel(option),
+    isSelected: getPeriodId(option) === getPeriodId(period),
+    onSelect: () => setPeriod(option),
+  }));
 
   const openSample = () => {
     track(ANALYTICS_EVENTS.sampleReportOpened);
-    setSampleTrips(getSampleTrips(monthKey, strings.purposes));
-  };
-
-  const shiftMonth = (shift: number) => {
-    setSampleTrips(null);
-    setMonthKey(getShiftedMonth(monthKey, shift));
+    if (period.kind === 'month') {
+      setSampleTrips(getSampleTrips(period, strings.purposes, profile.country));
+    }
   };
 
   const changeTrip = async (trip: Trip, changes: TripChanges): Promise<undefined> => {
@@ -116,6 +144,8 @@ export const ReportScreen = ({ trips, profile, onBack, onTripChanged, onTripRemo
       { text: strings.deleteAction, style: 'destructive', onPress: () => void removeTrip(trip) },
     ]);
 
+  const isExportDisabled = isBusy || countedTrips.length === 0;
+
   const goBack = () => {
     if (isSample && !isSampleOpened) {
       setSampleTrips(null);
@@ -128,38 +158,32 @@ export const ReportScreen = ({ trips, profile, onBack, onTripChanged, onTripRemo
     <View style={[reportStyles.screen, { paddingTop: insets.top + 12 }]}>
       <ScrollView contentContainerStyle={reportStyles.content}>
         <View style={reportStyles.topRow}>
-          <Pressable accessibilityRole="button" onPress={goBack} hitSlop={12} style={reportStyles.back}>
-            <Text style={reportStyles.backText}>{`‹ ${isSample ? strings.close : strings.home}`}</Text>
+          <Pressable accessibilityRole="button" accessibilityLabel={isSample ? strings.close : strings.home} onPress={goBack} hitSlop={12} style={reportStyles.back}>
+            <Text style={reportStyles.backText}>‹</Text>
           </Pressable>
-          {isSample ? null : (
-            <Pressable accessibilityRole="button" accessibilityLabel={strings.addTripButton} onPress={() => setAddDay(getDefaultAddDay(monthKey, Date.now()))} style={reportStyles.add}>
-              <Text style={reportStyles.addText}>+</Text>
+          <View style={[reportStyles.actions, isSample ? reportStyles.sampleActions : null]}>
+            {isSample ? null : (
+              <Pressable accessibilityRole="button" accessibilityLabel={strings.addTripButton} onPress={() => setAddDay(getPeriodAddDay(period, Date.now()))} style={reportStyles.action}>
+                <PlusIcon />
+              </Pressable>
+            )}
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={strings.exportTitle}
+              accessibilityState={{ disabled: isExportDisabled }}
+              disabled={isExportDisabled}
+              onPress={openExport}
+              style={[reportStyles.action, isExportDisabled ? reportStyles.disabled : null]}
+            >
+              <ExportIcon />
             </Pressable>
-          )}
-        </View>
-        <View style={reportStyles.monthRow}>
-          <Pressable accessibilityRole="button" accessibilityLabel={strings.previousMonth} onPress={() => shiftMonth(-1)} hitSlop={12}>
-            <Text style={reportStyles.arrow}>‹</Text>
-          </Pressable>
-          <Text style={reportStyles.month}>{monthTitle}</Text>
-          <Pressable accessibilityRole="button" accessibilityLabel={strings.nextMonth} onPress={() => shiftMonth(1)} hitSlop={12}>
-            <Text style={reportStyles.arrow}>›</Text>
-          </Pressable>
-        </View>
-        <View style={reportStyles.stats}>
-          <View style={reportStyles.statCell}>
-            <Text style={reportStyles.small}>{strings.inReport}</Text>
-            <Text style={reportStyles.statValue} numberOfLines={1} adjustsFontSizeToFit>{`${getRoundedEuro(summary.compensationEur)} €`}</Text>
-          </View>
-          <View style={reportStyles.statCell}>
-            <Text style={reportStyles.small}>{strings.km}</Text>
-            <Text style={reportStyles.statValue} numberOfLines={1} adjustsFontSizeToFit>{getKmText(summary.workKm)}</Text>
-          </View>
-          <View style={reportStyles.statCell}>
-            <Text style={reportStyles.small}>{strings.tripsLabel}</Text>
-            <Text style={reportStyles.statValue} numberOfLines={1} adjustsFontSizeToFit>{strings.getTripsOf(summary.workTrips, summary.allTrips)}</Text>
           </View>
         </View>
+        <Pressable accessibilityRole="button" disabled={isSample} onPress={() => setOpenSheet('period')} hitSlop={10} style={reportStyles.periodRow}>
+          <Text style={reportStyles.period}>{periodTitle}</Text>
+          {isSample ? null : <ChevronDownIcon />}
+        </Pressable>
+        <Text style={reportStyles.sum} numberOfLines={1} adjustsFontSizeToFit>{`${getEuroText(totals.compensationEur)} €`}</Text>
         {shownTrips.length === 0 ? (
           <View style={reportStyles.empty}>
             <Text style={reportStyles.emptyTitle}>{strings.noTripsYet}</Text>
@@ -169,62 +193,61 @@ export const ReportScreen = ({ trips, profile, onBack, onTripChanged, onTripRemo
             </Pressable>
           </View>
         ) : null}
-        {getDayGroups(shownTrips).map((group) => (
-          <View key={group.dayStart}>
-            <Text style={reportStyles.day}>{strings.getDayTitle(new Date(group.dayStart))}</Text>
-            {group.trips.map((trip) => {
-              const isCounted = getIsCounted(trip);
-              return (
-                <SwipeRow
-                  key={trip.id}
-                  rightSwipeLabel={strings.deleteAction}
-                  leftSwipeLabel={isCounted ? strings.notCountedTitle : strings.countTitle}
-                  onRightSwipe={() => confirmRemove(trip)}
-                  onLeftSwipe={() => void changeTrip(trip, { kind: isCounted ? 'personal' : 'work' })}
-                  onPress={() => setOpenTripId(trip.id)}
-                >
-                <View style={reportStyles.trip}>
-                  <View style={reportStyles.tripText}>
-                    <View style={reportStyles.routeRow}>
-                      <Text style={[reportStyles.route, isCounted ? null : reportStyles.faint]} numberOfLines={1}>{`${trip.startLabel || '…'} → ${trip.endLabel || '…'}`}</Text>
-                      {trip.source === ADDED_SOURCE ? <Text style={reportStyles.tag}>{strings.manualTag}</Text> : null}
-                      {isCounted ? null : <Text style={reportStyles.tag}>{strings.notCountedTag}</Text>}
-                    </View>
-                    <Text style={reportStyles.small}>{`${getTimeText(trip.startedAt)}-${getTimeText(trip.endedAt)}${trip.purpose && isCounted ? ` · ${trip.purpose.toLowerCase()}` : ''}`}</Text>
-                  </View>
-                  <View style={reportStyles.tripRight}>
-                    <Text style={[reportStyles.tripKm, isCounted ? null : reportStyles.faint]}>{`${getKmText(trip.distanceKm)} ${strings.km}`}</Text>
-                    <Text style={reportStyles.small}>{isCounted ? `${getRoundedEuro(trip.distanceKm * profile.ratePerKm)} €` : '-'}</Text>
-                  </View>
+        <View style={reportStyles.rows}>
+          {period.kind === 'year' ? reports.map((report) => (
+            <Pressable key={getPeriodId(report.period)} accessibilityRole="button" onPress={() => setPeriod(report.period)} style={reportStyles.row}>
+              <Text style={reportStyles.route}>{getMonthName(report.period.month)}</Text>
+              <Text style={reportStyles.amount}>{`${getMoneyText(getRoundedCents(report.summary.compensationEur))} €`}</Text>
+            </Pressable>
+          )) : shownTrips.map((trip) => {
+            const isCounted = getIsCounted(trip);
+            return (
+              <SwipeRow
+                key={trip.id}
+                rightSwipeLabel={strings.deleteAction}
+                leftSwipeLabel={isCounted ? strings.notCountedTitle : strings.countTitle}
+                onRightSwipe={() => confirmRemove(trip)}
+                onLeftSwipe={() => void changeTrip(trip, { kind: isCounted ? 'personal' : 'work' })}
+                onPress={() => setOpenTripId(trip.id)}
+              >
+                <View style={reportStyles.row}>
+                  <Text style={[reportStyles.route, isCounted ? null : reportStyles.faint]} numberOfLines={1}>{`${trip.startLabel || '…'} → ${trip.endLabel || '…'}`}</Text>
+                  <Text style={isCounted ? reportStyles.amount : reportStyles.notCounted}>{isCounted ? `${getMoneyText(getRoundedCents(trip.distanceKm * getRateAt(profile, trip.startedAt)))} €` : strings.notCountedShort}</Text>
                 </View>
-                </SwipeRow>
-              );
-            })}
-          </View>
-        ))}
-      </ScrollView>
-      {shownTrips.length > 0 ? (
-        <View style={[reportStyles.footer, { paddingBottom: insets.bottom + 12 }]}>
-          {isSample ? (
-            <Button title={strings.viewPdf} variant="outline" onPress={() => openPreview(reportProfile)} />
-          ) : (
-            <Button title={strings.sendReport} isDisabled={isBusy || countedTrips.length === 0} onPress={askSend} />
-          )}
+              </SwipeRow>
+            );
+          })}
         </View>
-      ) : null}
+      </ScrollView>
       {isSample ? (
         <View style={[reportStyles.ribbonFrame, { top: insets.top }]}>
           <Text style={reportStyles.ribbon}>{strings.sampleTag}</Text>
         </View>
       ) : null}
-      <TripDetailSheet trip={openTrip} ratePerKm={profile.ratePerKm} isSample={isSample} onClose={() => setOpenTripId(null)} onChange={changeTrip} onRemove={removeTrip} />
-      <ReportPreview html={previewHtml} title={monthTitle} isBusy={isBusy} onClose={() => setPreviewHtml(null)} onShare={isSample ? null : () => void share()} />
-      <ReportDetailsSheet profile={isDetailsAsked ? profile : null} onClose={() => setIsDetailsAsked(false)} onSaved={saveDetails} />
+      <TripDetailSheet trip={openTrip} payRule={profile} isSample={isSample} onClose={() => setOpenTripId(null)} onChange={changeTrip} onRemove={removeTrip} />
+      <ReportPreview html={previewHtml} title={periodTitle} onClose={() => setPreviewHtml(null)} />
+      <ReportDetailsSheet
+        profile={detailsFormat === null ? null : profile}
+        onClose={() => setDetailsFormat(null)}
+        onSaved={(savedProfile) => (detailsFormat === null ? undefined : saveDetails(savedProfile, detailsFormat))}
+      />
+      {openSheet === 'period' ? <BottomSheet title={strings.periodTitle} closeLabel={strings.close} options={periodOptions} onClose={() => setOpenSheet(null)} /> : null}
+      {openSheet === 'export' ? (
+        <BottomSheet
+          title={strings.exportTitle}
+          closeLabel={strings.close}
+          onClose={() => setOpenSheet(null)}
+          options={[
+            { key: 'pdf', label: PDF_LABEL, onSelect: () => exportReport('pdf') },
+            { key: 'csv', label: CSV_LABEL, onSelect: () => exportReport('csv') },
+          ]}
+        />
+      ) : null}
       {addDay !== null ? (
         <AddTripSheet
           trips={trips}
           odometer={odometer}
-          ratePerKm={profile.ratePerKm}
+          payRule={profile}
           defaultDay={addDay}
           onClose={() => setAddDay(null)}
           onSaved={() => {
@@ -241,17 +264,16 @@ const reportStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.background },
   content: { paddingHorizontal: 22, gap: 14, paddingBottom: 24 },
   topRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  back: { alignSelf: 'flex-start', paddingVertical: 4 },
-  add: { width: 44, height: 44, alignItems: 'flex-end', justifyContent: 'center' },
-  addText: { fontFamily: FONTS.regular, fontSize: 28, lineHeight: 32, color: COLORS.muted },
-  backText: { fontFamily: FONTS.regular, fontSize: 16, color: COLORS.muted },
-  monthRow: { flexDirection: 'row', alignItems: 'center', gap: 14, marginTop: 6 },
-  arrow: { fontFamily: FONTS.regular, fontSize: 30, color: COLORS.faint, paddingHorizontal: 2 },
-  month: { fontFamily: FONTS.semibold, fontSize: 22, color: COLORS.ink },
-  stats: { flexDirection: 'row', gap: 22, flexWrap: 'nowrap' },
-  statCell: { flexShrink: 1 },
+  back: { width: 44, height: 44, justifyContent: 'center' },
+  backText: { fontFamily: FONTS.regular, fontSize: 32, lineHeight: 36, color: COLORS.muted },
+  actions: { flexDirection: 'row' },
+  sampleActions: { marginRight: 84 },
+  action: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  disabled: { opacity: 0.3 },
+  periodRow: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6 },
+  period: { fontFamily: FONTS.regular, fontSize: 16, color: COLORS.muted },
+  sum: { fontFamily: FONTS.number, fontSize: 48, lineHeight: 56, letterSpacing: -1.6, color: COLORS.ink },
   small: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted },
-  statValue: { fontFamily: FONTS.number, fontSize: 23, lineHeight: 29, letterSpacing: -0.6, color: COLORS.ink },
   ribbonFrame: { position: 'absolute', right: 0, pointerEvents: 'none', width: 120, height: 120, overflow: 'hidden' },
   ribbon: {
     position: 'absolute',
@@ -270,14 +292,10 @@ const reportStyles = StyleSheet.create({
   empty: { paddingVertical: 48, alignItems: 'center', gap: 6 },
   emptyTitle: { fontFamily: FONTS.medium, fontSize: 17, color: COLORS.ink },
   link: { fontFamily: FONTS.medium, fontSize: 15, color: COLORS.ground, textDecorationLine: 'underline', marginTop: 12 },
-  day: { fontFamily: FONTS.medium, fontSize: 13, color: COLORS.muted, paddingTop: 10, paddingBottom: 2 },
-  trip: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, borderTopWidth: 1, borderTopColor: COLORS.softLine },
-  tripText: { flex: 1, gap: 2 },
-  routeRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  route: { flexShrink: 1, fontFamily: FONTS.medium, fontSize: 16, color: COLORS.ink },
+  rows: { marginTop: 6 },
+  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12, minHeight: 56, borderTopWidth: 1, borderTopColor: COLORS.softLine },
+  route: { flexShrink: 1, fontFamily: FONTS.regular, fontSize: 17, color: COLORS.ink },
+  amount: { fontFamily: FONTS.semibold, fontSize: 17, color: COLORS.ink },
+  notCounted: { fontFamily: FONTS.regular, fontSize: 15, color: COLORS.faint },
   faint: { color: COLORS.faint },
-  tag: { fontFamily: FONTS.medium, fontSize: 11, color: COLORS.muted, backgroundColor: COLORS.chip, borderRadius: 6, paddingHorizontal: 6, paddingVertical: 1, overflow: 'hidden' },
-  tripRight: { alignItems: 'flex-end', gap: 2 },
-  tripKm: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.ink },
-  footer: { paddingHorizontal: 22, paddingTop: 8 },
 });

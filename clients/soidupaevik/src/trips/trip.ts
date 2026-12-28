@@ -53,6 +53,13 @@ export type AutoTripState = {
   lastLongitude: number;
 };
 
+export type TripMove = {
+  at: number;
+  distanceKm: number;
+  latitude: number;
+  longitude: number;
+};
+
 export type ManualTripState = {
   startedAt: number;
   odometerStart: number;
@@ -64,6 +71,18 @@ export type ManualTripState = {
   lastLongitude: number;
   lastPointAt: number;
   isCarTrip: boolean;
+  lastMove?: TripMove;
+  endedAt?: number;
+};
+
+export type ManualTripPlaces = {
+  startLabel: string;
+  endLabel: string;
+  startLatitude: number;
+  startLongitude: number;
+  endLatitude: number;
+  endLongitude: number;
+  points: { latitude: number; longitude: number }[];
 };
 
 export type ManualTripFinish = {
@@ -72,6 +91,7 @@ export type ManualTripFinish = {
   purpose: string;
   isCounted: boolean;
   endedAt: number;
+  places: ManualTripPlaces | null;
 };
 
 export type MonthSummary = {

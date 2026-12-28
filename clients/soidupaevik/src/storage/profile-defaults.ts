@@ -1,4 +1,4 @@
-import { COUNTRY_RULES, type Country } from '../country/country';
+import type { Country, CustomRate } from '../country/country';
 import type { LanguageSetting } from '../i18n/strings';
 
 export type Profile = {
@@ -7,7 +7,7 @@ export type Profile = {
   carModel: string;
   companyName: string;
   companyRegCode: string;
-  ratePerKm: number;
+  customRates: CustomRate[];
   country: Country;
   language: LanguageSetting;
   isOnboarded: boolean;
@@ -19,7 +19,7 @@ export const EMPTY_PROFILE: Profile = {
   carModel: '',
   companyName: '',
   companyRegCode: '',
-  ratePerKm: COUNTRY_RULES.ee.ratePerKm,
+  customRates: [],
   country: 'ee',
   language: 'auto',
   isOnboarded: false,

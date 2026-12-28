@@ -1,53 +1,55 @@
-import * as Notifications from 'expo-notifications';
-import { AndroidImportance } from 'expo-notifications';
+import { AppState } from 'react-native';
 
+import { setTripNotificationHidden, setTripNotificationShown } from '../../modules/android-trip';
+import { setTileTripState } from '../../modules/shortcut-intents';
+import { LOCATION_TASK_NAME } from '../constants';
+import { getStrings } from '../i18n/language';
+import { getProfile } from '../storage/profile';
 import type { TripActivityProps } from './TripActivity';
 
 export { getActivityMinutesText } from './activity-minutes';
 
-const TRIP_NOTIFICATION_ID = 'trip-in-progress';
-const TRIP_CHANNEL_ID = 'trip-in-progress';
-const TRIP_CHANNEL_NAME = 'Oma Auto';
+const ACTIVE_APP_STATE = 'active';
 
-const getTripNotificationTitle = (props: TripActivityProps): string => `${props.title} · ${props.kmText} ${props.kmLabel} · ${props.euroText} · ${props.minutesText}`;
+let lastTripStartedAt = Date.now();
 
-const setTripNotification = async (props: TripActivityProps): Promise<undefined> => {
-  try {
-    if (!(await Notifications.getPermissionsAsync()).granted) {
-      return undefined;
-    }
-    await Notifications.setNotificationChannelAsync(TRIP_CHANNEL_ID, {
-      name: TRIP_CHANNEL_NAME,
-      importance: AndroidImportance.LOW,
-      sound: null,
-      vibrationPattern: null,
-      enableVibrate: false,
-    });
-    await Notifications.scheduleNotificationAsync({
-      identifier: TRIP_NOTIFICATION_ID,
-      content: { title: getTripNotificationTitle(props), body: props.subtitle, sticky: true, autoDismiss: false },
-      trigger: { channelId: TRIP_CHANNEL_ID },
-    });
-  } catch {
-    return undefined;
-  }
+const setTileStateSent = async (isTripActive: boolean | null): Promise<undefined> => {
+  const strings = getStrings(await getProfile());
+  setTileTripState(isTripActive, strings.startTrip, strings.finishTrip);
   return undefined;
 };
 
-export const setTripActivityStarted = (props: TripActivityProps): undefined => {
-  void setTripNotification(props);
+const setTripNotification = (props: TripActivityProps, startedAt: number): undefined => {
+  lastTripStartedAt = startedAt;
+  setTripNotificationShown({
+    title: props.title,
+    text: `${props.kmText} ${props.kmLabel} · ${props.euroText} · ${props.minutesText}`,
+    chipText: `${props.kmText} ${props.kmLabel}`,
+    startedAt,
+    taskName: LOCATION_TASK_NAME,
+  });
+  void setTileStateSent(true).catch(() => undefined);
   return undefined;
 };
 
-export const setTripActivityProps = (props: TripActivityProps): Promise<undefined> => setTripNotification(props);
+export const setTripActivityStarted = (props: TripActivityProps): undefined => setTripNotification(props, Date.now());
+
+export const setTripActivityProps = async (props: TripActivityProps): Promise<undefined> => setTripNotification(props, lastTripStartedAt);
 
 export const setTripActivityEnded = async (): Promise<undefined> => {
-  try {
-    await Notifications.dismissNotificationAsync(TRIP_NOTIFICATION_ID);
-  } catch {
-    return undefined;
-  }
+  setTripNotificationHidden();
+  await setTileStateSent(false).catch(() => undefined);
   return undefined;
 };
 
-export const setTripActivityShown = (props: TripActivityProps, _tripStartedAt: number): Promise<undefined> => setTripNotification(props);
+export const setTripActivityShown = async (props: TripActivityProps, tripStartedAt: number): Promise<undefined> => setTripNotification(props, tripStartedAt);
+
+export const setStoppedActivityShown = (_props: TripActivityProps): undefined => undefined;
+
+AppState.addEventListener('change', (state) => {
+  if (state === ACTIVE_APP_STATE) {
+    void setTileStateSent(null).catch(() => undefined);
+  }
+});
+
+void setTileStateSent(null).catch(() => undefined);

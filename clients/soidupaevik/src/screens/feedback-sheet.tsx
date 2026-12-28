@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { nativeApplicationVersion } from 'expo-application';
 
 import { SheetModal } from '../components/sheet-modal';
@@ -9,6 +9,7 @@ import { Button, Field, Muted, Title } from '../components/ui';
 import { getDeviceUuid } from '../device/device-uuid';
 import { useStrings } from '../i18n/strings-context';
 import { COLORS, FONTS } from '../theme';
+import { KeyboardScreen } from '../components/keyboard-screen';
 
 type FeedbackSheetProps = {
   isVisible: boolean;
@@ -45,29 +46,32 @@ const FeedbackContent = ({ locale, onClose }: Omit<FeedbackSheetProps, 'isVisibl
 
   return (
     <SheetModal onClose={onClose}>
-      <KeyboardAvoidingView behavior="padding" style={feedbackStyles.screen}>
-        <ScrollView contentContainerStyle={feedbackStyles.content} keyboardShouldPersistTaps="handled">
-          <Pressable accessibilityRole="button" onPress={onClose} hitSlop={12}>
-            <Text style={feedbackStyles.link}>{strings.close}</Text>
-          </Pressable>
-          <Title>{strings.feedbackTitle}</Title>
-          <Muted>{sendState === 'sent' ? strings.feedbackSent : strings.feedbackText}</Muted>
-          {sendState === 'sent' ? null : (
-            <>
-              <Field label={strings.feedbackMessage} value={message} onChangeText={setMessage} autoCapitalize="sentences" isMultiline />
-              <Field label={strings.feedbackContact} value={contact} onChangeText={setContact} autoCapitalize="none" keyboardType="email-address" />
-              {sendState === 'failed' ? <Text style={feedbackStyles.error}>{strings.feedbackFailed}</Text> : null}
-            </>
-          )}
-        </ScrollView>
-        <View style={feedbackStyles.footer}>
-          {sendState === 'sent' ? (
-            <Button title={strings.done} onPress={onClose} />
-          ) : (
-            <Button title={strings.send} variant="accent" onPress={() => void send()} isDisabled={message.trim() === '' || sendState === 'sending'} />
-          )}
-        </View>
-      </KeyboardAvoidingView>
+      <KeyboardScreen
+        style={feedbackStyles.screen}
+        contentContainerStyle={feedbackStyles.content}
+        footer={
+          <View style={feedbackStyles.footer}>
+            {sendState === 'sent' ? (
+              <Button title={strings.done} onPress={onClose} />
+            ) : (
+              <Button title={strings.send} variant="accent" onPress={() => void send()} isDisabled={message.trim() === '' || sendState === 'sending'} />
+            )}
+          </View>
+        }
+      >
+        <Pressable accessibilityRole="button" onPress={onClose} hitSlop={12}>
+          <Text style={feedbackStyles.link}>{strings.close}</Text>
+        </Pressable>
+        <Title>{strings.feedbackTitle}</Title>
+        <Muted>{sendState === 'sent' ? strings.feedbackSent : strings.feedbackText}</Muted>
+        {sendState === 'sent' ? null : (
+          <>
+            <Field label={strings.feedbackMessage} value={message} onChangeText={setMessage} autoCapitalize="sentences" isMultiline />
+            <Field label={strings.feedbackContact} value={contact} onChangeText={setContact} autoCapitalize="none" keyboardType="email-address" />
+            {sendState === 'failed' ? <Text style={feedbackStyles.error}>{strings.feedbackFailed}</Text> : null}
+          </>
+        )}
+      </KeyboardScreen>
     </SheetModal>
   );
 };
