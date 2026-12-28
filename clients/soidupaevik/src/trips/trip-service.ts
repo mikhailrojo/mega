@@ -9,6 +9,8 @@ import { getStrings } from '../i18n/language';
 import { ANALYTICS_EVENTS, track } from '../analytics/track';
 import { MIN_AUTO_TRIP_KM } from '../constants';
 import { getAutoTripVerdict, getIsStale } from './auto-detection';
+import { getMotionActivities } from '../../modules/motion-activity';
+import { getTripMotion, type TripMotion } from '../motion/trip-motion';
 import { getOdometerShifts } from './added-trip';
 import type { AddedTripRoute } from './added-trip-route';
 import { ADDED_SOURCE, type AutoTripState, type ManualTripFinish, type ManualTripState } from './trip';
@@ -20,21 +22,32 @@ export const getAutoTripState = (): Promise<AutoTripState | null> => getStoredVa
 
 export const getManualTripState = (): Promise<ManualTripState | null> => getStoredValue<ManualTripState>(MANUAL_TRIP_KEY);
 
+const getAutoTripMotion = async (state: AutoTripState): Promise<TripMotion> =>
+  getTripMotion(await getMotionActivities(state.startedAt, state.lastMovingAt), state.startedAt, state.lastMovingAt);
+
 export const setFinishedAutoTrip = async (state: AutoTripState): Promise<undefined> => {
   await setTripActivityEnded();
   const verdict = getAutoTripVerdict(state);
-  await setEventLogged(`auto trip finished: ${getKmText(state.distanceKm)} km, ${verdict === 'real' ? 'saved' : `dropped (${verdict})`}`);
   if (verdict !== 'real') {
+    await setEventLogged(`auto trip finished: ${getKmText(state.distanceKm)} km, dropped (${verdict})`);
     await removeTripPoints(state.startedAt);
     return undefined;
   }
+  const motion = await getAutoTripMotion(state);
+  if (motion === 'bicycle' || motion === 'foot') {
+    await setEventLogged(`auto trip finished: ${getKmText(state.distanceKm)} km, dropped (not a car: ${motion})`);
+    await removeTripPoints(state.startedAt);
+    return undefined;
+  }
+  const isCounted = motion === 'car';
+  await setEventLogged(`auto trip finished: ${getKmText(state.distanceKm)} km, saved${isCounted ? '' : ' as not counted (motion unknown)'}`);
   await setTripRouteThinned(state.startedAt);
   const odometer = await getOdometer();
   await setNewTrip({
     startedAt: state.startedAt,
     endedAt: state.lastMovingAt,
     distanceKm: state.distanceKm,
-    kind: 'work',
+    kind: isCounted ? 'work' : 'personal',
     source: 'auto',
     purpose: '',
     comment: '',
@@ -48,7 +61,7 @@ export const setFinishedAutoTrip = async (state: AutoTripState): Promise<undefin
     odometerEnd: Math.round(odometer + state.distanceKm),
   });
   await setOdometer(odometer + state.distanceKm);
-  track(ANALYTICS_EVENTS.tripSaved, { source: 'auto', km: Math.round(state.distanceKm), counted: true });
+  track(ANALYTICS_EVENTS.tripSaved, { source: 'auto', km: Math.round(state.distanceKm), counted: isCounted });
   return undefined;
 };
 
@@ -88,7 +101,7 @@ export const setCarTripStarted = async (): Promise<undefined> => {
   track(ANALYTICS_EVENTS.tripStarted, { source: 'carplay' });
   await setEventLogged(`car trip started${autoState === null ? '' : ' (merged auto trip)'}${position === null ? ' (no position yet)' : ''}`);
   const profile = await getProfile();
-  await setTripActivityShown(getActivityProps(state, profile, now));
+  await setTripActivityShown(getActivityProps(state, profile, now), state.startedAt);
   return undefined;
 };
 
@@ -148,7 +161,7 @@ const getActivityProps = (trip: ActivityTrip, profile: Profile, now: number) => 
 export const setAutoActivityRefreshed = async (state: AutoTripState): Promise<undefined> => {
   const profile = await getProfile();
   const odometer = await getOdometer();
-  await setTripActivityShown(getActivityProps({ startedAt: state.startedAt, distanceKm: state.distanceKm, odometerStart: odometer, purpose: '' }, profile, Date.now()));
+  await setTripActivityShown(getActivityProps({ startedAt: state.startedAt, distanceKm: state.distanceKm, odometerStart: odometer, purpose: '' }, profile, Date.now()), state.startedAt);
   return undefined;
 };
 
@@ -173,14 +186,14 @@ export const setManualTripStarted = async (odometerStart: number, purpose: strin
   await setStoredValue(MANUAL_TRIP_KEY, state);
   await setOdometer(odometerStart);
   const profile = await getProfile();
-  await setTripActivityShown(getActivityProps(state, profile, now));
+  await setTripActivityShown(getActivityProps(state, profile, now), state.startedAt);
   await setEventLogged('manual trip started');
   return undefined;
 };
 
 export const setManualActivityRefreshed = async (state: ManualTripState): Promise<undefined> => {
   const profile = await getProfile();
-  await setTripActivityShown(getActivityProps(state, profile, Date.now()));
+  await setTripActivityShown(getActivityProps(state, profile, Date.now()), state.startedAt);
   return undefined;
 };
 

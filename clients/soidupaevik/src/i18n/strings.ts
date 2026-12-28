@@ -1,3 +1,5 @@
+import type { MotionAuthorization } from '../../modules/motion-activity';
+
 import type { Country } from '../country/country';
 import { getCapitalized } from '../format';
 import { getCommaPrice, getDotPrice } from '../subscription/prices';
@@ -21,6 +23,8 @@ export type DiagnosticsLabels = {
   carNow: string;
   carLog: string;
   notifications: string;
+  motion: string;
+  pushToken: string;
   log: string;
   yes: string;
   no: string;
@@ -156,6 +160,9 @@ export type Strings = {
   notificationsTitle: string;
   notificationsOn: string;
   notificationsOff: string;
+  motionTitle: string;
+  motionStatuses: Record<MotionAuthorization, string>;
+  diagnosticsPushTest: string;
   openSettings: string;
   restartOnboarding: string;
   unknownPlace: string;
@@ -164,6 +171,7 @@ export type Strings = {
   firstTripHint: string;
   viewReports: string;
   offerNotificationsText: string;
+  offerMotionText: string;
   tripTime: string;
   planLifetime: string;
   getPlanLifetimePrice: (price: string) => string;
@@ -341,6 +349,9 @@ const RU: Strings = {
   notificationsTitle: 'Уведомления',
   notificationsOn: 'Включены',
   notificationsOff: 'Выключены',
+  motionTitle: 'Распознавать машину',
+  motionStatuses: { authorized: 'Включено: велосипед и ходьба не попадут в журнал', denied: 'Выключено в настройках iOS', restricted: 'Недоступно', notDetermined: 'Не спрошено', unavailable: 'Недоступно на этом телефоне' },
+  diagnosticsPushTest: 'Тест Live Activity через пуш',
   openSettings: 'Открыть настройки iOS',
   restartOnboarding: 'Пройти знакомство заново',
   unknownPlace: 'Без адреса',
@@ -352,6 +363,7 @@ const RU: Strings = {
   firstTripHint: 'Нажми, когда садишься в машину - остальное посчитаем сами',
   viewReports: 'Посмотреть отчёты',
   offerNotificationsText: 'Разреши уведомления - напомним о поездке, когда сядешь в машину.',
+  offerMotionText: 'Разреши «Движение и фитнес» - велосипед и прогулки не попадут в журнал.',
   tripTime: 'время',
   planLifetime: 'Навсегда',
   getPlanLifetimePrice: (price) => `${price} один раз`,
@@ -388,6 +400,8 @@ const RU: Strings = {
     carNow: 'CarPlay сейчас',
     carLog: 'CarPlay подкл. / откл.',
     notifications: 'Уведомления',
+    motion: 'Движение и фитнес',
+    pushToken: 'Токен Live Activity',
     log: 'События',
     yes: 'да',
     no: 'нет',
@@ -542,6 +556,9 @@ const ET: Strings = {
   notificationsTitle: 'Teavitused',
   notificationsOn: 'Sees',
   notificationsOff: 'Väljas',
+  motionTitle: 'Tunne auto ära',
+  motionStatuses: { authorized: 'Sees: ratta- ja jalgsikäigud päevikusse ei lähe', denied: 'iOS-i seadetes välja lülitatud', restricted: 'Pole saadaval', notDetermined: 'Pole küsitud', unavailable: 'Selles telefonis pole saadaval' },
+  diagnosticsPushTest: 'Live Activity testimine pushiga',
   openSettings: 'Ava iOS-i seaded',
   restartOnboarding: 'Läbi tutvustus uuesti',
   unknownPlace: 'Aadressita',
@@ -553,6 +570,7 @@ const ET: Strings = {
   firstTripHint: 'Vajuta, kui istud autosse - ülejäänu arvutame ise',
   viewReports: 'Vaata aruandeid',
   offerNotificationsText: 'Luba teavitused - tuletame sõitu meelde, kui istud autosse.',
+  offerMotionText: 'Luba «Liikumine ja treening» - rattasõidud ja jalutuskäigud päevikusse ei lähe.',
   tripTime: 'aeg',
   planLifetime: 'Igaveseks',
   getPlanLifetimePrice: (price) => `${price} ühekordselt`,
@@ -589,6 +607,8 @@ const ET: Strings = {
     carNow: 'CarPlay praegu',
     carLog: 'CarPlay ühend. / lahut.',
     notifications: 'Teavitused',
+    motion: 'Liikumine ja treening',
+    pushToken: 'Live Activity token',
     log: 'Sündmused',
     yes: 'jah',
     no: 'ei',
@@ -743,6 +763,9 @@ const EN: Strings = {
   notificationsTitle: 'Notifications',
   notificationsOn: 'On',
   notificationsOff: 'Off',
+  motionTitle: 'Recognise the car',
+  motionStatuses: { authorized: 'On: bike rides and walks stay out of the log', denied: 'Turned off in iOS settings', restricted: 'Not available', notDetermined: 'Not asked yet', unavailable: 'Not available on this phone' },
+  diagnosticsPushTest: 'Test Live Activity via push',
   openSettings: 'Open iOS settings',
   restartOnboarding: 'Show the introduction again',
   unknownPlace: 'No address',
@@ -754,6 +777,7 @@ const EN: Strings = {
   firstTripHint: 'Tap when you get in the car - we count the rest',
   viewReports: 'See reports',
   offerNotificationsText: 'Allow notifications - we remind you about the trip when you get in the car.',
+  offerMotionText: 'Allow Motion & Fitness - bike rides and walks stay out of the log.',
   tripTime: 'time',
   planLifetime: 'Lifetime',
   getPlanLifetimePrice: (price) => `${price} once`,
@@ -790,6 +814,8 @@ const EN: Strings = {
     carNow: 'CarPlay now',
     carLog: 'CarPlay connect / disconnect',
     notifications: 'Notifications',
+    motion: 'Motion & Fitness',
+    pushToken: 'Live Activity token',
     log: 'Events',
     yes: 'yes',
     no: 'no',

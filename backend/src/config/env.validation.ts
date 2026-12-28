@@ -11,4 +11,7 @@ export const envValidationSchema = Joi.object({
   TELEGRAM_CHAT_ID: Joi.string().allow('').optional(),
   MONGODB_URI: Joi.string().allow('').optional(),
   EXPO_ACCESS_TOKEN: Joi.string().allow('').optional(),
+  APNS_KEY_ID: Joi.string().allow('').optional(),
+  APNS_TEAM_ID: Joi.string().allow('').optional(),
+  APNS_PRIVATE_KEY: Joi.string().allow('').optional(),
 });

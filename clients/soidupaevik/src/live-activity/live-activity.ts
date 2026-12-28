@@ -1,4 +1,5 @@
 import TripActivity, { type TripActivityProps } from './TripActivity';
+import { setRemoteActivityRequested } from './push-to-start';
 
 export { getActivityMinutesText } from './activity-minutes';
 
@@ -30,16 +31,20 @@ export const setTripActivityEnded = async (): Promise<undefined> => {
   return undefined;
 };
 
-export const setTripActivityShown = async (props: TripActivityProps): Promise<undefined> => {
+export const setTripActivityShown = async (props: TripActivityProps, tripStartedAt: number): Promise<undefined> => {
   try {
     const instances = TripActivity.getInstances();
-    if (instances.length === 0) {
-      TripActivity.start(props);
+    if (instances.length > 0) {
+      await Promise.all(instances.map((instance) => instance.update(props)));
       return undefined;
     }
-    await Promise.all(instances.map((instance) => instance.update(props)));
   } catch {
     return undefined;
+  }
+  try {
+    TripActivity.start(props);
+  } catch {
+    await setRemoteActivityRequested(tripStartedAt, props);
   }
   return undefined;
 };

@@ -18,6 +18,7 @@ import { getOdometer, setOdometer, setProfile, type Profile } from '../storage/p
 import { COLORS, FONTS } from '../theme';
 import type { AccessLevel } from '../tracking/tracking';
 import { getDeviceUuid } from '../device/device-uuid';
+import { getMotionAuthorization, getRequestedMotionAuthorization, type MotionAuthorization } from '../../modules/motion-activity';
 import { DiagnosticsSheet } from './diagnostics-sheet';
 import { FeedbackSheet } from './feedback-sheet';
 import { PaywallScreen } from './onboarding-screen';
@@ -84,6 +85,14 @@ const SettingsContent = ({ profile, accessLevel, isNotificationGranted, onClose,
   const [isSubscribed, setIsSubscribed] = useState(false);
   const [trialDays, setTrialDays] = useState(DEFAULT_TRIAL_DAYS);
   const [trialDaysLeft, setTrialDaysLeft] = useState(0);
+  const [motionAuthorization, setMotionAuthorization] = useState<MotionAuthorization>(getMotionAuthorization);
+  const requestMotion = async () => {
+    if (motionAuthorization !== 'notDetermined') {
+      await Linking.openSettings();
+      return;
+    }
+    setMotionAuthorization(await getRequestedMotionAuthorization());
+  };
   const applyEntitlement = (value: Entitlement) => {
     setEntitlement(value);
     setIsSubscribed(getIsEntitled(value, Date.now()));
@@ -217,6 +226,15 @@ const SettingsContent = ({ profile, accessLevel, isNotificationGranted, onClose,
               isOn={isNotificationGranted}
               onAction={onRequestNotifications}
             />
+            {motionAuthorization === 'unavailable' ? null : (
+              <StatusRow
+                title={strings.motionTitle}
+                status={strings.motionStatuses[motionAuthorization]}
+                actionLabel={strings.enable}
+                isOn={motionAuthorization === 'authorized'}
+                onAction={() => void requestMotion()}
+              />
+            )}
             <Text style={settingsStyles.small}>
               {carLog.connectedAt === null ? strings.carNeverConnected : strings.getCarLastConnected(`${getFullDateText(carLog.connectedAt)} ${getTimeText(carLog.connectedAt)}`)}
             </Text>

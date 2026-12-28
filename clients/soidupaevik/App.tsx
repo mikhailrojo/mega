@@ -18,6 +18,7 @@ import { SettingsSheet } from './src/screens/settings-sheet';
 import { EndTripScreen, StartTripScreen, type TripStartInput } from './src/screens/trip-flow';
 import { getStoredValue, removeTrip, setStoredValue, setTripChanges, type TripChanges } from './src/storage/database';
 import { setProfile } from './src/storage/profile';
+import { getMotionAuthorization, getRequestedMotionAuthorization } from './modules/motion-activity';
 import { getAccessLevel, getRequestedAccessLevel, getRequestedForegroundLevel, setTrackingForLevel } from './src/tracking/tracking';
 import type { ManualTripFinish, ManualTripState, Trip } from './src/trips/trip';
 import { setAutoTripFinishedNow, setManualTripFinished, setManualTripStarted } from './src/trips/trip-service';
@@ -26,15 +27,15 @@ import { useAccessGate } from './src/subscription/use-access-gate';
 
 type Screen = 'home' | 'reports' | 'sample';
 type Flow = { step: 'none' } | { step: 'start' } | { step: 'end'; state: ManualTripState };
-type OfferKind = 'location' | 'notifications';
+type OfferKind = 'location' | 'motion' | 'notifications';
 type OfferFlags = Record<OfferKind, boolean> & { reportsOpened: boolean };
 
 const OFFER_FLAGS_KEY = 'offer-flags';
 const OFFER_NOTE_DURATION_MS = 4000;
 const ACTIVE_APP_STATE = 'active';
 const ANDROID_PLATFORM = 'android';
-const INITIAL_OFFER_FLAGS: OfferFlags = { location: true, notifications: true, reportsOpened: false };
-const EMPTY_OFFER_FLAGS: OfferFlags = { location: false, notifications: false, reportsOpened: false };
+const INITIAL_OFFER_FLAGS: OfferFlags = { location: true, motion: true, notifications: true, reportsOpened: false };
+const EMPTY_OFFER_FLAGS: OfferFlags = { location: false, motion: false, notifications: false, reportsOpened: false };
 
 const Root = () => {
   const { trips, profile, odometer, accessLevel, isNotificationGranted, isLoaded, refresh } = useAppData();
@@ -76,6 +77,9 @@ const Root = () => {
   useEffect(() => addCarConnectionListener(() => void refresh()), [refresh]);
 
   const getOfferKind = (): OfferKind | null => {
+    if (accessLevel === 'always' && getMotionAuthorization() === 'notDetermined' && !offerFlags.motion) {
+      return 'motion';
+    }
     if (accessLevel === 'always' && !isNotificationGranted && !offerFlags.notifications) {
       return 'notifications';
     }
@@ -106,6 +110,9 @@ const Root = () => {
   const requestAccess = async () => {
     const levelBefore = await getAccessLevel();
     const levelAfter = await getRequestedAccessLevel();
+    if (levelAfter === 'always' && getMotionAuthorization() === 'notDetermined') {
+      await getRequestedMotionAuthorization();
+    }
     if (levelAfter === levelBefore && levelAfter !== 'always') {
       await Linking.openSettings();
     }
@@ -124,6 +131,11 @@ const Root = () => {
     await setOfferFlag(kind);
     if (kind === 'location') {
       await requestAccess();
+      return;
+    }
+    if (kind === 'motion') {
+      await getRequestedMotionAuthorization();
+      await refresh();
       return;
     }
     await requestNotifications();
@@ -191,6 +203,7 @@ const Root = () => {
 
   const offerTexts: Record<OfferKind, string> = {
     location: Platform.OS === ANDROID_PLATFORM ? strings.offerAutoTextAndroid : strings.offerAutoText,
+    motion: strings.offerMotionText,
     notifications: strings.offerNotificationsText,
   };
   const permissionOffer: HomeOffer | null =

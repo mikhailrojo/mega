@@ -1,0 +1,5 @@
+{
+  "NSMotionUsageDescription": "Oma Auto kasutab liikumise ja treeningu andmeid, et eristada autosõite rattasõitudest ja jalutuskäikudest: päevikusse lähevad ainult autosõidud.",
+  "NSLocationAlwaysAndWhenInUseUsageDescription": "Oma Auto märkab autosõite taustal, et pidada sõidupäevikut. Marsruudid ei lahku telefonist.",
+  "NSLocationWhenInUseUsageDescription": "Oma Auto loeb sõidu kilomeetreid. Marsruudid ei lahku telefonist."
+}

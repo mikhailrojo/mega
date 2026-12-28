@@ -10,6 +10,8 @@ import { getLastLocation, getPointsToday } from '../diagnostics/location-stats';
 import { getDateText, getKmText, getTimeText } from '../format';
 import { useStrings } from '../i18n/strings-context';
 import { getIsNotificationGranted } from '../notifications/notifications';
+import { getMotionAuthorization } from '../../modules/motion-activity';
+import { getIsRemoteStartSent, getPushTokenState, type PushTokenState } from '../live-activity/push-to-start';
 import { COLORS, FONTS } from '../theme';
 import { getAccessLevel, getIsTracking } from '../tracking/tracking';
 import { getAutoTripState, getManualTripState } from '../trips/trip-service';
@@ -27,6 +29,13 @@ type DiagnosticsSnapshot = {
 };
 
 const getStampText = (timestamp: number | null, noneText: string): string => (timestamp === null ? noneText : `${getDateText(timestamp)} ${getTimeText(timestamp)}`);
+
+const getPushTokenText = (state: PushTokenState | null, noneText: string): string =>
+  state === null ? noneText : `${getDateText(state.sentAt)} ${getTimeText(state.sentAt)} · ${state.environment}`;
+
+const TEST_KM_TEXT = '0,0';
+const TEST_EURO_TEXT = '+0 €';
+const TEST_MINUTES_TEXT = '0';
 
 const getLogText = (log: LoggedEvent[]): string => log.map((event) => `${getDateText(event.at)} ${getTimeText(event.at)}  ${event.message}`).join('\n');
 
@@ -60,6 +69,8 @@ const DiagnosticsContent = ({ onClose }: { onClose: () => void }) => {
         { label: labels.carNow, value: getIsCarConnected() ? labels.yes : labels.no },
         { label: labels.carLog, value: `${getStampText(carLog.connectedAt, labels.none)} / ${getStampText(carLog.disconnectedAt, labels.none)}` },
         { label: labels.notifications, value: (await getIsNotificationGranted()) ? labels.yes : labels.no },
+        { label: labels.motion, value: getMotionAuthorization() },
+        { label: labels.pushToken, value: getPushTokenText(await getPushTokenState(), labels.none) },
       ];
       setSnapshot({ rows, log: await getEventLog() });
     };
@@ -67,6 +78,17 @@ const DiagnosticsContent = ({ onClose }: { onClose: () => void }) => {
     const timer = setInterval(() => void load(), POLL_INTERVAL_MS);
     return () => clearInterval(timer);
   }, [labels]);
+
+  const testPush = async () => {
+    await getIsRemoteStartSent({
+      title: strings.liveTitle,
+      subtitle: strings.diagnosticsPushTest,
+      kmLabel: strings.km,
+      kmText: TEST_KM_TEXT,
+      euroText: TEST_EURO_TEXT,
+      minutesText: `${TEST_MINUTES_TEXT} ${strings.minutes}`,
+    });
+  };
 
   const copy = () => {
     const rowsText = snapshot.rows.map((row) => `${row.label}: ${row.value}`).join('\n');
@@ -96,6 +118,7 @@ const DiagnosticsContent = ({ onClose }: { onClose: () => void }) => {
         ))}
       </ScrollView>
       <View style={diagnosticsStyles.footer}>
+        <Button title={strings.diagnosticsPushTest} variant="outline" onPress={() => void testPush()} />
         <Button title={strings.diagnosticsCopy} variant="outline" onPress={copy} />
       </View>
     </SheetModal>
@@ -109,5 +132,5 @@ const diagnosticsStyles = StyleSheet.create({
   label: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted },
   value: { flexShrink: 1, fontFamily: FONTS.medium, fontSize: 13, color: COLORS.ink, textAlign: 'right' },
   logLine: { fontFamily: FONTS.regular, fontSize: 12, lineHeight: 17, color: COLORS.ink },
-  footer: { paddingHorizontal: 22, paddingVertical: 16 },
+  footer: { paddingHorizontal: 22, paddingVertical: 16, gap: 8 },
 });

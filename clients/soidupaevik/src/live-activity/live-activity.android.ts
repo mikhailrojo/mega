@@ -50,4 +50,4 @@ export const setTripActivityEnded = async (): Promise<undefined> => {
   return undefined;
 };
 
-export const setTripActivityShown = (props: TripActivityProps): Promise<undefined> => setTripNotification(props);
+export const setTripActivityShown = (props: TripActivityProps, _tripStartedAt: number): Promise<undefined> => setTripNotification(props);
