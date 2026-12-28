@@ -12,11 +12,11 @@ const TRACK = 'internal';
 const BUNDLE_PATH = process.argv[2];
 const RELEASE_STATUS = process.argv[3] ?? 'draft';
 const RELEASE_NOTES = [
-  { language: 'et', text: 'Esimene versioon: automaatne sõidupäevik, kuuaruanne PDF-ina, CarPlay ja Android Auto.' },
-  { language: 'en-US', text: 'First version: automatic trip log, monthly PDF report, CarPlay and Android Auto.' },
-  { language: 'ru-RU', text: 'Первая версия: журнал поездок сам, отчёт за месяц в PDF, CarPlay и Android Auto.' },
-  { language: 'fi-FI', text: 'Ensimmäinen versio: automaattinen ajopäiväkirja, kuukausiraportti PDF:nä.' },
-  { language: 'sv-SE', text: 'Första versionen: automatisk körjournal och månadsrapport som PDF.' },
+  { language: 'et', text: 'Esimene versioon: sõidupäevik ühe nupuga, kuu- ja aastaaruanne PDF-ina ja Excelisse, sõitude lisamine käsitsi.' },
+  { language: 'en-US', text: 'First version: a trip log with one button, monthly and yearly reports as PDF or Excel, trips added by hand.' },
+  { language: 'ru-RU', text: 'Первая версия: журнал поездок с одной кнопкой, отчёты за месяц и год в PDF и Excel, поездки вручную.' },
+  { language: 'fi-FI', text: 'Ensimmäinen versio: ajopäiväkirja yhdellä painikkeella, kuukausi- ja vuosiraportit PDF:nä tai Exceliin, ajojen lisäys käsin.' },
+  { language: 'sv-SE', text: 'Första versionen: körjournal med en knapp, månads- och årsrapporter som PDF eller Excel, resor för hand.' },
 ];
 
 const credentials = JSON.parse(readFileSync(`${homedir()}/.config/google-play/facebubble-play.json`, 'utf8'));

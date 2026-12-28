@@ -14,7 +14,7 @@ import LegalLayout from '../layouts/LegalLayout.astro';
 
   <h2>What the app does</h2>
   <p>
-    Oma Auto counts the kilometres and route of your car trips and builds a monthly trip log that you can send to your accountant. It has no accounts
+    Oma Auto counts the kilometres and route of your car trips and builds monthly and yearly trip logs that you can send to your accountant. It has no accounts
     and does not ask for your email, phone number or contacts.
   </p>
 
@@ -25,20 +25,21 @@ import LegalLayout from '../layouts/LegalLayout.astro';
     trips are stored only on your phone and are never sent to us.
   </p>
   <p>
-    To show place names and the trip map, the phone's built-in map service (Apple Maps on iPhone, Google on Android) receives the coordinates of the
-    start and end of a trip, under that provider's own privacy policy.
+    To show place names and the trip map, Apple Maps on iPhone and Google Maps on Android receive the coordinates of your trips and the map area
+    shown, under that provider's own privacy policy. When you add a trip by hand on iPhone, the place names you type are sent to Apple Maps to estimate
+    the distance.
   </p>
 
   <h2>Company search</h2>
   <p>
     When you type your company name, the text you type and a random device identifier created by the app are sent to our server. The server looks the
-    text up in the public Estonian Business Register (e-Äriregister) and returns matching companies. We do not store the search text.
+    text up in the public business register of your country (e-Äriregister in Estonia, PRH in Finland) and returns matching companies. We do not store the search text.
   </p>
 
   <h2>Usage statistics</h2>
   <p>
-    To understand how the app is used, it sends anonymous events to our server, such as "app opened", "trip saved" or "report sent", together with the
-    random device identifier, the app version and the platform. These events never contain your location, routes, addresses, odometer, names or other
+    To understand how the app is used, it sends anonymous events to our server, such as "app opened", "trip saved", "report sent", "plans shown", "purchase started" or
+    "purchase done" with the chosen plan, together with the random device identifier, the app version, the platform and the country derived from the IP address (the address itself is not stored). These events never contain your location, routes, addresses, odometer, names or other
     personal data.
   </p>
 
@@ -49,19 +50,28 @@ import LegalLayout from '../layouts/LegalLayout.astro';
   </p>
 
   <h2>Reports</h2>
-  <p>The PDF report is created on your phone. It leaves the phone only when you send or share it yourself, for example by email to your accountant.</p>
+  <p>PDF and Excel (CSV) reports are created on your phone. They leave it only when you send or share them yourself, for example by email to your accountant.</p>
 
-  <h2>Notifications</h2>
-  <p>Notifications, such as the reminder when your phone connects to CarPlay, are created on the phone. No push service is used.</p>
+  <h2>Live Activity and notifications</h2>
+  <p>
+    On iPhone, to show a trip that starts in the background, the app sends our server a Live Activity token with the random device identifier. The
+    server uses it only to ask Apple's push service to show that Live Activity. On Android the running trip is shown in a notification created on the phone.
+  </p>
+
+  <h2>App updates</h2>
+  <p>
+    When it opens, the app asks Expo's update service (expo.dev) whether a newer version of its code is available. The request contains technical
+    data such as the app version, platform and a random installation identifier, but no trips or location.
+  </p>
 
   <h2>Purchases</h2>
-  <p>Subscriptions and the lifetime purchase are handled by the App Store or Google Play. We do not receive your payment details.</p>
+  <p>Subscriptions and the lifetime purchase are handled by the App Store or Google Play. We do not receive your payment details, only the anonymous purchase events described above.</p>
 
   <h2>What we do not do</h2>
   <p>No ads, no tracking across other apps or websites, no selling or sharing data with third parties. This website does not use analytics or tracking cookies.</p>
 
   <h2>Where it is processed</h2>
-  <p>Our server runs on Railway. It forwards company searches to the Business Register without keeping them, and stores the usage events and feedback messages described above.</p>
+  <p>Our server runs on Railway and keeps its data in MongoDB Atlas. Feedback messages are also forwarded to the developer through Telegram. The server forwards company searches to the business register without keeping them, and stores the usage events, Live Activity tokens and feedback messages described above.</p>
 
   <h2>Your choices</h2>
   <p>
@@ -73,8 +83,8 @@ import LegalLayout from '../layouts/LegalLayout.astro';
   <h2 id="delete">How to delete your data</h2>
   <p>
     Trips, routes, odometer readings and your company details live only on your phone: delete the app and they are gone. To delete what our server
-    keeps - the usage events and any feedback messages with the contact you left - email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with
-    the subject "Delete my data". Include your feedback contact if you used one, or the device identifier shown in the app settings. We delete
+    keeps - the usage events, the Live Activity token and any feedback messages with the contact you left - email <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> with
+    the subject "Delete my data". Include your feedback contact if you used one, or the device identifier shown in the app under Settings → Diagnostics. We delete
     the data within 30 days and confirm by email. Company searches are never stored, so there is nothing to delete there.
   </p>
 
@@ -85,7 +95,7 @@ import LegalLayout from '../layouts/LegalLayout.astro';
   <p>
     Rakendus kasutab asukohta (soovi korral ka taustal), et lugeda sõitude kilomeetrid ja marsruut. Asukoht, marsruudid, sõidud, odomeetri näidud ja
     muudatuste ajalugu on ainult sinu telefonis ega jõua meieni. Ettevõtte otsingul saadetakse sisestatud tekst ja juhuslik seadme tunnus meie
-    serverisse, mis otsib selle avalikust äriregistrist; otsingut me ei salvesta. Rakendus saadab anonüümseid kasutussündmusi ilma asukoha ja
+    serverisse, mis otsib selle avalikust äriregistrist; otsingut me ei salvesta. Rakendus saadab anonüümseid kasutussündmusi (ka ostude kohta) ilma asukoha ja
     isikuandmeteta ning sinu soovil tagasiside sõnumeid. Reklaami pole, andmeid kolmandatele ei anta. Rakenduse kustutamine kustutab kõik telefonis
     olevad andmed.
   </p>
@@ -94,7 +104,7 @@ import LegalLayout from '../layouts/LegalLayout.astro';
   <p>
     Sovellus käyttää sijaintia (halutessasi myös taustalla) ajojen kilometrien ja reitin laskemiseen. Sijainti, reitit, ajot, matkamittarin lukemat ja
     muutoshistoria ovat vain puhelimessasi eivätkä tule meille. Yrityshaussa kirjoitettu teksti ja satunnainen laitetunniste lähetetään
-    palvelimellemme, joka hakee sen julkisesta kaupparekisteristä; hakua ei tallenneta. Sovellus lähettää nimettömiä käyttötapahtumia ilman sijaintia
+    palvelimellemme, joka hakee sen julkisesta kaupparekisteristä; hakua ei tallenneta. Sovellus lähettää nimettömiä käyttötapahtumia (myös ostoista) ilman sijaintia
     ja henkilötietoja sekä halutessasi palauteviestejä. Ei mainoksia, eikä tietoja anneta kolmansille. Sovelluksen poistaminen poistaa kaikki
     puhelimessa olevat tiedot.
   </p>
@@ -103,7 +113,7 @@ import LegalLayout from '../layouts/LegalLayout.astro';
   <p>
     Приложение использует геопозицию (с разрешения - и в фоне), чтобы считать километры и маршрут поездок. Геопозиция, маршруты, поездки, показания
     одометра и история правок хранятся только на телефоне и к нам не попадают. При поиске фирмы введённый текст и случайный идентификатор устройства
-    уходят на наш сервер, который ищет его в открытом бизнес-регистре; поиск мы не сохраняем. Приложение отправляет анонимные события использования
+    уходят на наш сервер, который ищет его в открытом бизнес-регистре; поиск мы не сохраняем. Приложение отправляет анонимные события использования (в том числе о покупках)
     без геопозиции и личных данных, а также сообщения обратной связи, если ты их пишешь. Рекламы нет, третьим лицам ничего не передаётся. Удаление
     приложения удаляет все данные на телефоне.
   </p>

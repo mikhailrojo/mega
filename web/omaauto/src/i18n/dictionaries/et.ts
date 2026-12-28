@@ -35,16 +35,16 @@ export const et: typeof en = {
       { route: 'Ladu → Pank, Kesklinn', km: '9 km', counted: true },
       { route: 'Kodu → Pood', km: '6 km', counted: false },
     ],
-    sendReport: 'Saada aruanne',
+    sendReport: 'Eksport',
     pdfName: 'soidupaevik-detsember.pdf',
   },
   home: {
     meta: {
       title: 'Oma Auto - sõidupäevik, mis peab end ise',
       description:
-        'Oma Auto loeb tööasjus sõitude kilomeetrid ja marsruudi GPS-iga kokku ja teeb kuust raamatupidajale valmis PDF-i. Ettevõte saab maksta kuni 0,50 €/km ja 550 € kuus maksuvabalt.',
+        'Oma Auto loeb tööasjus sõitude kilomeetrid ja marsruudi GPS-iga kokku ja hoiab kuu- ja aastaaruanded käepärast PDF-ina ja Excelis. Ettevõte saab maksta kuni 0,50 €/km ja 550 € kuus maksuvabalt.',
       socialTitle: 'Oma Auto - kuni 550 € kuus oma auto eest',
-      socialDescription: 'Üks nupp sõidu alustamiseks. Valmis sõidupäevik raamatupidajale ühe puudutusega.',
+      socialDescription: 'Üks nupp sõidu alustamiseks. Kuu- ja aastaaruanne alati käepärast.',
     },
     hero: {
       eyebrow: 'Sõidupäevik isiklikule autole',
@@ -69,11 +69,11 @@ export const et: typeof en = {
         },
         {
           title: 'Vaata kuu üle',
-          text: 'Aruannetes võta linnuke ära sõitudelt, mida arvestada ei tule.',
+          text: 'Aruannetes on kõik sõidud. Jäta üleliigsed välja või lisa unustatud sõit käsitsi.',
         },
         {
-          title: 'Saada aruanne',
-          text: 'Üks puudutus ja valmis PDF läheb raamatupidajale.',
+          title: 'Ekspordi aruanne',
+          text: 'Kuu või terve aasta kohta, PDF-ina või Exceli tabelina.',
         },
       ],
     },
@@ -90,16 +90,16 @@ export const et: typeof en = {
           text: 'GPS loeb vahemaa ja marsruudi kokku, kui rakendus on taustal - lihtsalt ära sulge seda täielikult. Asukohaga «Alati» salvestuvad sõidud lausa ise.',
         },
         {
-          title: 'Meeldetuletus autos',
-          text: 'Kui telefon ühendub CarPlayga, küsib Oma Auto, kas alustada sõitu.',
+          title: 'Sõit algab ja lõpeb ise',
+          text: 'iPhone’is seadista automaatne algus üks kord rakenduses Shortcuts: CarPlay, auto Bluetoothi või sõidurežiimiga. Kui oled kohal, sõit lõpeb.',
         },
         {
           title: 'Sina otsustad, mis läheb arvesse',
           text: 'Lülita aruannetes sisse «Ära arvesta» ja sõit jääb aruandest välja.',
         },
         {
-          title: 'Aruanne ühe puudutusega',
-          text: '«Saada aruanne» teeb raamatupidajale valmis PDF-i.',
+          title: 'Aruanne alati käepärast',
+          text: 'Kuu ja aasta kohta, PDF-ina või Excelis (CSV). Unustasid sõidu? Lisa see käsitsi.',
         },
         {
           title: 'Jääb sinu telefoni',
@@ -126,7 +126,7 @@ export const et: typeof en = {
     },
     cta: {
       title: 'Alusta päevikut juba täna.',
-      text: '7 päeva tasuta. Eesti, inglise ja vene keeles.',
+      text: '7 päeva tasuta. Eesti, soome, inglise ja vene keeles.',
     },
   },
   support: {
@@ -153,11 +153,11 @@ export const et: typeof en = {
       },
       {
         question: 'Kuidas päevik raamatupidajale saata?',
-        answer: 'Aruannetes vajuta «Saada aruanne». Saad valmis PDF-i, mille saab saata e-postiga või jagada.',
+        answer: 'Vali aruannetes kuu või aasta ja puuduta eksporti. Saad PDF-i või Exceli tabeli (CSV), mille saab saata e-postiga või jagada.',
       },
       {
-        question: 'Kas see tuletab autosse istudes meelde?',
-        answer: 'Jah. Kui telefon ühendub CarPlayga, saadab Oma Auto teavituse ja küsib, kas alustada sõitu. Teavitused peavad olema lubatud.',
+        question: 'Kas sõit võib autosse istudes ise alata?',
+        answer: 'Jah. iPhone’is ava seadetes sõidu automaatne algus ja järgi CarPlay, auto Bluetoothi või sõidurežiimi samme. Androidis saab kiirseadetesse lisada nupu «Alusta sõitu».',
       },
       {
         question: 'Mis on 0,50 €/km piir?',
@@ -170,7 +170,7 @@ export const et: typeof en = {
       },
       {
         question: 'Kus mu andmed on?',
-        answer: 'Ainult sinu telefonis, kontot pole. Rakenduse kustutamine kustutab kõik, nii et saada aruanne iga kuu ära.',
+        answer: 'Ainult sinu telefonis, kontot pole. Rakenduse kustutamine kustutab kõik, nii et ekspordi aruanne regulaarselt.',
       },
     ],
     contactTitle: 'Ei leidnud vastust?',

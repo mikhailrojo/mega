@@ -10,7 +10,6 @@ const TOKEN_URL = 'https://oauth2.googleapis.com/token';
 const SCOPE = 'https://www.googleapis.com/auth/androidpublisher';
 const TOKEN_LIFETIME_SECONDS = 3600;
 const LANGUAGES = ['et', 'en-US', 'ru-RU', 'fi-FI', 'sv-SE'];
-const SCREENSHOT_FOLDER_BY_LANGUAGE = { et: 'et', 'en-US': 'en', 'ru-RU': 'ru', 'fi-FI': 'en', 'sv-SE': 'en' };
 const IMAGES = [
   { type: 'icon', file: 'icon-512.png' },
   { type: 'featureGraphic', file: 'feature-1024x500.png' },
@@ -52,7 +51,7 @@ await LANGUAGES.reduce(async (previous, language) => {
     await callPlay(`${UPLOAD_URL}/edits/${edit.id}/listings/${language}/${image.type}?uploadType=media`, 'POST', readFileSync(join(import.meta.dirname, 'google-play', image.file)), 'image/png');
     console.log(`${language} ${image.type}: ok`);
   }, Promise.resolve());
-  const folder = join(import.meta.dirname, 'screenshots', 'android', SCREENSHOT_FOLDER_BY_LANGUAGE[language]);
+  const folder = join(import.meta.dirname, 'screenshots', 'android', language);
   await callPlay(`${API_URL}/edits/${edit.id}/listings/${language}/phoneScreenshots`, 'DELETE');
   await readdirSync(folder)
     .filter((file) => file.endsWith('.png'))

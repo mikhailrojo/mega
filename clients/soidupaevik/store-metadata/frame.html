@@ -17,6 +17,14 @@
     --device-width: 960px;
   }
 
+  :root[data-platform='android'] {
+    --width: 1080px;
+    --height: 2160px;
+    --unit: 10.8px;
+    --device-top: 520px;
+    --device-width: 760px;
+  }
+
   * {
     box-sizing: border-box;
     margin: 0;
@@ -115,29 +123,52 @@
   <div class="device"><img id="screen" alt=""></div>
 <script>
   const CAPTIONS = {
-    'en-US': {
+    en: {
       '1-home': ['Your car', 'pays you back.', 'This month’s tax-free sum, right on the main screen.'],
-      '2-reports': ['Every trip,', 'counted by GPS.', 'Tap Start a trip - Oma Auto does the rest.'],
-      '3-trip': ['Route, km', 'and odometer.', 'Personal trips stay out of the report.'],
-      '4-report': ['A ready report', 'in one tap.', 'PDF for your accountant, by EMTA rules.'],
-      '5-welcome': ['No account.', 'No ads.', 'Your trips stay on your phone.'],
+      '2-reports': ['Every trip', 'in the log.', 'One button. GPS counts the kilometres.'],
+      '3-trip': ['Route, km', 'and odometer.', 'Everything can be corrected later.'],
+      '4-year': ['The report is', 'always at hand.', 'For a month or a year, PDF or Excel.'],
+      '5-how': ['No account.', 'No ads.', 'Your trips stay on your phone.'],
     },
     ru: {
       '1-home': ['Твоя машина', 'приносит деньги.', 'Сумма без налога за месяц - прямо на главном экране.'],
-      '2-reports': ['Каждая поездка', 'по GPS.', 'Нажми «Начать поездку» - остальное сделает Oma Auto.'],
-      '3-trip': ['Маршрут, км', 'и одометр.', 'Личные поездки не попадут в отчёт.'],
-      '4-report': ['Готовый отчёт', 'в одно касание.', 'PDF для бухгалтера по правилам EMTA.'],
-      '5-welcome': ['Без аккаунта', 'и рекламы.', 'Поездки хранятся только на телефоне.'],
+      '2-reports': ['Каждая поездка', 'в журнале.', 'Одна кнопка. Километры считает GPS.'],
+      '3-trip': ['Маршрут, км', 'и одометр.', 'Всё можно поправить позже.'],
+      '4-year': ['Отчёт всегда', 'под рукой.', 'За месяц или год, PDF или Excel.'],
+      '5-how': ['Без аккаунта', 'и рекламы.', 'Поездки хранятся только на телефоне.'],
+    },
+    et: {
+      '1-home': ['Kilomeetritest', 'maksuvaba raha.', 'Selle kuu summa kohe avalehel.'],
+      '2-reports': ['Iga sõit', 'on kirjas.', 'Üks nupp. Kilomeetrid loeb GPS.'],
+      '3-trip': ['Marsruut, km', 'ja odomeeter.', 'Kõike saab hiljem parandada.'],
+      '4-year': ['Aruanne alati', 'käepärast.', 'Kuu või aasta kohta, PDF või Excel.'],
+      '5-how': ['Kontot pole.', 'Reklaami pole.', 'Sõidud jäävad sinu telefoni.'],
+    },
+    fi: {
+      '1-home': ['Kilometreistä', 'verovapaata rahaa.', 'Tämän kuun summa suoraan päänäytöllä.'],
+      '2-reports': ['Jokainen ajo', 'on tallessa.', 'Yksi painike. Kilometrit laskee GPS.'],
+      '3-trip': ['Reitti, km', 'ja mittarilukema.', 'Kaikkea voi korjata jälkikäteen.'],
+      '4-year': ['Raportti', 'aina käsillä.', 'Kuukaudelta tai vuodelta, PDF tai Excel.'],
+      '5-how': ['Ei tiliä.', 'Ei mainoksia.', 'Ajosi pysyvät puhelimessasi.'],
+    },
+    sv: {
+      '1-home': ['Kilometer blir', 'skattefria pengar.', 'Månadens summa direkt på startskärmen.'],
+      '2-reports': ['Varje resa', 'i journalen.', 'En knapp. GPS räknar kilometrarna.'],
+      '3-trip': ['Rutt, km', 'och mätarställning.', 'Allt kan rättas i efterhand.'],
+      '4-year': ['Rapporten', 'alltid till hands.', 'För månad eller år, PDF eller Excel.'],
+      '5-how': ['Inget konto.', 'Inga annonser.', 'Resorna stannar i din telefon.'],
     },
   };
   const params = new URLSearchParams(location.search);
   const language = params.get('lang');
   const scene = params.get('scene');
-  const [titleStart, titleEnd, subtitle] = CAPTIONS[language][scene];
+  const platform = params.get('platform');
+  const [titleStart, titleEnd, subtitle] = CAPTIONS[language.slice(0, 2)][scene];
+  document.documentElement.dataset.platform = platform;
   document.documentElement.lang = language;
   document.getElementById('title').append(titleStart, Object.assign(document.createElement('span'), { textContent: titleEnd }));
   document.getElementById('subtitle').textContent = subtitle;
-  document.getElementById('screen').src = `screenshots/raw/ios/${language}/${scene}.png`;
+  document.getElementById('screen').src = `screenshots/raw/${platform}/${language}/${scene}.png`;
 </script>
 </body>
 </html>

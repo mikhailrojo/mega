@@ -18,7 +18,7 @@
           "NSAllowsLocalNetworking": true
         }
       },
-      "buildNumber": "4"
+      "buildNumber": "5"
     },
     "plugins": [
       [
@@ -94,13 +94,46 @@
         "android.permission.READ_EXTERNAL_STORAGE",
         "android.permission.WRITE_EXTERNAL_STORAGE"
       ],
-      "versionCode": 3
+      "versionCode": 5
     },
     "locales": {
       "ru": "./locales/ru.json",
       "et": "./locales/et.json",
       "fi": "./locales/fi.json"
     },
-    "scheme": "omaauto"
+    "scheme": "omaauto",
+    "extra": {
+      "eas": {
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "ExpoWidgetsTarget",
+                  "bundleIdentifier": "com.firmandsteady.omaauto.ExpoWidgetsTarget",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.com.firmandsteady.omaauto"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "projectId": "2e2db3a4-265e-48aa-994d-7dfcbd4ee9f1"
+      }
+    },
+    "owner": "mikkirojo",
+    "updates": {
+      "url": "https://u.expo.dev/2e2db3a4-265e-48aa-994d-7dfcbd4ee9f1",
+      "fallbackToCacheTimeout": 0,
+      "requestHeaders": {
+        "expo-channel-name": "production"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    }
   }
 }

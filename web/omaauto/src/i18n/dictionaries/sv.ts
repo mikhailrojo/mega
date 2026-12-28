@@ -35,27 +35,27 @@ export const sv: typeof en = {
       { route: 'Lager → Bank, Kampen', km: '9 km', counted: true },
       { route: 'Hem → Butik', km: '6 km', counted: false },
     ],
-    sendReport: 'Skicka rapporten',
+    sendReport: 'Exportera',
     pdfName: 'korjournal-december.pdf',
   },
   home: {
     meta: {
       title: 'Oma Auto - körjournalen som för sig själv',
       description:
-        'Oma Auto räknar kilometer och rutt för dina tjänsteresor med GPS och gör varje månad till en färdig PDF för bokföraren. Den skattefria kilometerersättningen är 0,55 €/km år 2026.',
-      socialTitle: 'Oma Auto - 0,55 € för varje tjänstekilometer',
-      socialDescription: 'En knapp för att starta en resa. En färdig körjournal till bokföraren med ett tryck.',
+        'Oma Auto räknar kilometer och rutt för dina tjänsteresor med GPS och håller månads- och årsrapporter till hands som PDF och Excel. Den skattefria kilometerersättningen är 0,58 €/km år 2027.',
+      socialTitle: 'Oma Auto - 0,58 € för varje tjänstekilometer',
+      socialDescription: 'En knapp för att starta en resa. Månads- och årsrapporten alltid till hands.',
     },
     hero: {
       eyebrow: 'Körjournal för egen bil',
       titleStart: '',
-      titleAccent: '0,55 €',
+      titleAccent: '0,58 €',
       titleEnd: ' för varje tjänstekilometer.',
-      lead: 'Kör du din egen bil i jobbet? Arbetsgivaren eller ditt eget företag kan betala skattefri kilometerersättning på 0,55 €/km - när körjournalen är i ordning. Oma Auto för den åt dig.',
+      lead: 'Kör du din egen bil i jobbet? Arbetsgivaren eller ditt eget företag kan betala skattefri kilometerersättning på 0,58 €/km år 2027 - när körjournalen är i ordning. Oma Auto för den åt dig.',
       note: 'Inget konto. Resorna stannar i din telefon.',
     },
     stats: [
-      { value: '0,55 €', label: 'per km skattefritt år 2026' },
+      { value: '0,58 €', label: 'per km skattefritt år 2027' },
       { value: '1', label: 'knapp: starta en resa' },
       { value: '7', label: 'dagar gratis' },
     ],
@@ -69,11 +69,11 @@ export const sv: typeof en = {
         },
         {
           title: 'Kontrollera månaden',
-          text: 'I Rapporter tar du bort bocken från resor som inte ska räknas.',
+          text: 'I rapporterna syns alla resor. Lämna bort onödiga eller lägg till en glömd resa för hand.',
         },
         {
-          title: 'Skicka rapporten',
-          text: 'Ett tryck, så går en färdig PDF till bokföraren.',
+          title: 'Exportera rapporten',
+          text: 'För en månad eller hela året, som PDF eller tabell för Excel.',
         },
       ],
     },
@@ -90,16 +90,16 @@ export const sv: typeof en = {
           text: 'GPS räknar sträckan och rutten medan appen är i bakgrunden - stäng den bara inte helt. Med plats ”Alltid” registreras resorna till och med av sig själva.',
         },
         {
-          title: 'En påminnelse i bilen',
-          text: 'När telefonen ansluter till CarPlay frågar Oma Auto om du vill starta en resa.',
+          title: 'Resan startar och slutar av sig själv',
+          text: 'På iPhone ställer du in autostart en gång i Genvägar: med CarPlay, bilens Bluetooth eller körläget. Resan avslutas när du är framme.',
         },
         {
           title: 'Du bestämmer vad som räknas',
-          text: 'Slå på ”Räkna inte” i Rapporter så hålls resan utanför rapporten.',
+          text: 'Välj att inte räkna en resa så hålls den utanför rapporten.',
         },
         {
-          title: 'Rapporten med ett tryck',
-          text: '”Skicka rapporten” gör en färdig PDF för bokföraren.',
+          title: 'Rapporten alltid till hands',
+          text: 'För månad och år, som PDF eller Excel (CSV). Glömde du en resa? Lägg till den för hand.',
         },
         {
           title: 'Stannar i telefonen',
@@ -110,7 +110,7 @@ export const sv: typeof en = {
     law: {
       eyebrow: 'Regeln',
       title: 'En körjournal gör kilometer till skattefria pengar.',
-      rules: [{ label: 'Kilometerersättning 2026', value: '0,55 €/km', detail: 'Skatteförvaltningens beslut. Ingen månadsgräns.' }],
+      rules: [{ label: 'Kilometerersättning 2027', value: '0,58 €/km', detail: 'Skatteförvaltningens beslut. Ingen månadsgräns. År 2026 0,55 €/km.' }],
       text: 'I körjournalen antecknas datum, rutt, syfte, kilometer och mätarställning vid start och slut för varje resa. Utan den beskattar Skatteförvaltningen ersättningen som lön.',
       note: 'Oma Auto hjälper dig att föra journalen, det är inte skatterådgivning.',
     },
@@ -126,7 +126,7 @@ export const sv: typeof en = {
     },
     cta: {
       title: 'Börja din körjournal i dag.',
-      text: '7 dagar gratis. Appen finns på engelska, estniska och ryska.',
+      text: '7 dagar gratis. Appen finns på finska, engelska, estniska och ryska.',
     },
   },
   support: {
@@ -149,20 +149,20 @@ export const sv: typeof en = {
       },
       {
         question: 'Hur håller jag en resa utanför rapporten?',
-        answer: 'Öppna Rapporter, tryck på resan och slå på ”Räkna inte”. Dess kilometer håller ändå mätarställningen i ordning.',
+        answer: 'Öppna Rapporter, tryck på resan och välj att inte räkna den. Dess kilometer håller ändå mätarställningen i ordning.',
       },
       {
         question: 'Hur skickar jag körjournalen till bokföraren?',
-        answer: 'Tryck på ”Skicka rapporten” i Rapporter. Du får en färdig PDF som du kan mejla eller dela.',
+        answer: 'Välj en månad eller ett år i rapporterna och tryck på exportikonen. Du får en PDF eller en tabell för Excel (CSV) som du kan mejla eller dela.',
       },
       {
-        question: 'Påminner den mig när jag sätter mig i bilen?',
-        answer: 'Ja. När telefonen ansluter till CarPlay skickar Oma Auto en notis och frågar om du vill starta en resa. Notiser måste vara tillåtna.',
+        question: 'Kan en resa starta av sig själv när jag sätter mig i bilen?',
+        answer: 'Ja. Öppna autostart i appens inställningar på iPhone och följ stegen för CarPlay, bilens Bluetooth eller körläget. På Android kan du lägga till en startknapp i snabbinställningarna.',
       },
       {
         question: 'Vad är kilometerersättning?',
         answer:
-          'År 2026 är den skattefria kilometerersättningen 0,55 €/km, utan månadsgräns. Villkoret är en körjournal. De exakta reglerna finns hos Skatteförvaltningen - fråga din bokförare hur de gäller dig.',
+          'År 2027 är den skattefria kilometerersättningen 0,58 €/km (0,55 €/km år 2026), utan månadsgräns. Villkoret är en körjournal. De exakta reglerna finns hos Skatteförvaltningen - fråga din bokförare hur de gäller dig.',
       },
       {
         question: 'Vad kostar det?',
@@ -170,7 +170,7 @@ export const sv: typeof en = {
       },
       {
         question: 'Var finns mina data?',
-        answer: 'Bara i din telefon, det finns inget konto. Raderar du appen raderas allt, så skicka rapporten varje månad.',
+        answer: 'Bara i din telefon, det finns inget konto. Raderar du appen raderas allt, så exportera rapporten regelbundet.',
       },
     ],
     contactTitle: 'Hittade du inget svar?',
