@@ -1,4 +1,7 @@
 export const ARIREGISTER_AUTOCOMPLETE_URL = 'https://ariregister.rik.ee/est/api/autocomplete';
+export const PRH_COMPANIES_URL = 'https://avoindata.prh.fi/opendata-ytj-api/v3/companies';
+export const PRH_COMPANY_NAME_TYPE = '1';
+export const PRH_FINNISH_LANGUAGE_CODE = '1';
 export const REGISTER_REQUEST_TIMEOUT_MS = 8000;
 export const MIN_COMPANY_QUERY_LENGTH = 2;
 export const MAX_COMPANY_SUGGESTIONS = 8;

@@ -77,6 +77,21 @@ describe('getDigestText', () => {
     );
   });
 
+  it('shows Oma Auto by name with payments counted per device on their own line', () => {
+    const event = { appId: 'soidupaevik', deviceUuid: 'a', country: 'FI', platform: 'ios', appVersion: '1.0.0' };
+    const events = [
+      { ...event, type: 'paywall_shown' },
+      { ...event, type: 'paywall_shown' },
+      { ...event, deviceUuid: 'b', type: 'paywall_shown' },
+      { ...event, type: 'purchase_started' },
+      { ...event, type: 'purchase_done' },
+      { ...event, type: 'trip_saved' },
+    ];
+    const text = getDigestText('Итог дня', getDigestStats(events, []));
+    expect(text).toContain('▍OMA AUTO');
+    expect(text).toContain('Оплаты: видели тарифы 2 · начали покупку 1 · купили 1\nСобытия: trip_saved 1');
+  });
+
   it('says when there was no activity', () => {
     expect(getDigestText('Итог дня', [])).toBe('Итог дня\n\nАктивности не было');
   });

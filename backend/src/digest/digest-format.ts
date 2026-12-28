@@ -1,8 +1,10 @@
-import type { AppDigestStats, CountedValue } from './digest-stats.js';
+import { SOIDUPAEVIK_APP_ID } from '../apps-registry/apps-registry.constants.js';
+import type { AppDigestStats, CountedValue, PaymentStats } from './digest-stats.js';
 
 const TELEGRAM_TEXT_LIMIT = 4000;
 const NO_ACTIVITY = 'Активности не было';
 const OPENS_PER_DEVICE_DIGITS = 1;
+const APP_LABELS: Record<string, string> = { [SOIDUPAEVIK_APP_ID]: 'Oma Auto' };
 
 const formatCounts = (countedValues: CountedValue[]): string =>
   countedValues.map((countedValue) => `${countedValue.value} ${countedValue.count}`).join(', ');
@@ -15,13 +17,20 @@ const formatOpens = (stats: AppDigestStats): string =>
     ? `${stats.opens}`
     : `${stats.opens} · ${(stats.opens / stats.activeDevices).toFixed(OPENS_PER_DEVICE_DIGITS)} на устройство`;
 
+const getHasPayments = ({ paywallDevices, startedDevices, paidDevices }: PaymentStats): boolean =>
+  paywallDevices + startedDevices + paidDevices > 0;
+
+const formatPayments = ({ paywallDevices, startedDevices, paidDevices }: PaymentStats): string =>
+  `видели тарифы ${paywallDevices} · начали покупку ${startedDevices} · купили ${paidDevices}`;
+
 const formatApp = (stats: AppDigestStats): string =>
   [
-    `▍${stats.appId.toUpperCase()}`,
+    `▍${(APP_LABELS[stats.appId] ?? stats.appId).toUpperCase()}`,
     `Активные: ${formatDevices(stats.activeDevices, stats.activeDevicesByCountry, stats.activeDevicesByPlatform)}`,
     `Новые: ${formatDevices(stats.newDevices, stats.newDevicesByCountry, stats.newDevicesByPlatform)}`,
     `Открытия: ${formatOpens(stats)}`,
     ...(stats.activeDevices > 0 ? [`Версии: ${formatCounts(stats.activeDevicesByAppVersion)}`] : []),
+    ...(getHasPayments(stats.payments) ? [`Оплаты: ${formatPayments(stats.payments)}`] : []),
     ...(stats.eventTypes.length > 0
       ? [`События: ${stats.eventTypes.map((eventType) => `${eventType.value} ${eventType.count}`).join(' · ')}`]
       : []),

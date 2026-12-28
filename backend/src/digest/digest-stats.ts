@@ -1,4 +1,8 @@
 const APP_OPEN_EVENT = 'app_open';
+const PAYWALL_SHOWN_EVENT = 'paywall_shown';
+const PURCHASE_STARTED_EVENT = 'purchase_started';
+const PURCHASE_DONE_EVENT = 'purchase_done';
+const SEPARATELY_COUNTED_EVENTS = [APP_OPEN_EVENT, PAYWALL_SHOWN_EVENT, PURCHASE_STARTED_EVENT, PURCHASE_DONE_EVENT];
 const UNKNOWN_VALUE = '??';
 const TOP_EVENT_TYPES_LIMIT = 8;
 const PLATFORM_LABELS: Record<string, string> = { ios: 'iOS', android: 'Android' };
@@ -23,6 +27,12 @@ export type CountedValue = {
   count: number;
 };
 
+export type PaymentStats = {
+  paywallDevices: number;
+  startedDevices: number;
+  paidDevices: number;
+};
+
 export type AppDigestStats = {
   appId: string;
   newDevices: number;
@@ -33,6 +43,7 @@ export type AppDigestStats = {
   activeDevicesByPlatform: CountedValue[];
   activeDevicesByAppVersion: CountedValue[];
   opens: number;
+  payments: PaymentStats;
   eventTypes: CountedValue[];
 };
 
@@ -67,6 +78,9 @@ const getActiveDevices = (events: DigestEvent[]): ActiveDevice[] =>
     ),
   );
 
+const getDeviceCount = (events: DigestEvent[], type: string): number =>
+  new Set(events.filter((event) => event.type === type).map((event) => event.deviceUuid)).size;
+
 export const getDigestStats = (events: DigestEvent[], newDevices: DigestDevice[]): AppDigestStats[] => {
   const appIds = [...new Set([...events.map((event) => event.appId), ...newDevices.map((device) => device.appId)])];
   return appIds
@@ -84,7 +98,12 @@ export const getDigestStats = (events: DigestEvent[], newDevices: DigestDevice[]
         activeDevicesByPlatform: getCountedValues(activeDevices.map((device) => device.platform)),
         activeDevicesByAppVersion: getCountedValues(activeDevices.map((device) => device.appVersion)),
         opens: appEvents.filter((event) => event.type === APP_OPEN_EVENT).length,
-        eventTypes: getCountedValues(appEvents.filter((event) => event.type !== APP_OPEN_EVENT).map((event) => event.type)).slice(
+        payments: {
+          paywallDevices: getDeviceCount(appEvents, PAYWALL_SHOWN_EVENT),
+          startedDevices: getDeviceCount(appEvents, PURCHASE_STARTED_EVENT),
+          paidDevices: getDeviceCount(appEvents, PURCHASE_DONE_EVENT),
+        },
+        eventTypes: getCountedValues(appEvents.filter((event) => !SEPARATELY_COUNTED_EVENTS.includes(event.type)).map((event) => event.type)).slice(
           0,
           TOP_EVENT_TYPES_LIMIT,
         ),
