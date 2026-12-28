@@ -14,3 +14,19 @@ export const getDateLabel = (timestamp: number, language: Language, strings: Str
   const day = isToday ? strings.today : date.toLocaleDateString(localeTag, { day: 'numeric', month: 'long' });
   return day + ', ' + time;
 };
+
+const DAY_MS = 86400000;
+
+export const getDayLabel = (timestamp: number, language: Language, strings: Strings): string => {
+  const date = new Date(timestamp).toDateString();
+  if (date === new Date().toDateString()) {
+    return strings.today;
+  }
+  if (date === new Date(Date.now() - DAY_MS).toDateString()) {
+    return strings.yesterday;
+  }
+  return new Date(timestamp).toLocaleDateString(LOCALE_TAGS[language], { day: 'numeric', month: 'long' });
+};
+
+export const getTimeLabel = (timestamp: number, language: Language): string =>
+  new Date(timestamp).toLocaleTimeString(LOCALE_TAGS[language], { hour: '2-digit', minute: '2-digit' });

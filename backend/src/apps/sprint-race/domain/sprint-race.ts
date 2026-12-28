@@ -3,11 +3,20 @@ import type { SprintRaceErrorCode } from '../constants/error-codes.js';
 export type MemberInput = {
   name?: unknown;
   animalId?: unknown;
+  hatId?: unknown;
+  glassesId?: unknown;
+  color?: unknown;
   isRunning?: unknown;
   top?: unknown;
 };
 
-export type MemberEntry = {
+export type MemberLook = {
+  hatId: string | null;
+  glassesId: string | null;
+  color: string | null;
+};
+
+export type MemberEntry = MemberLook & {
   name: string;
   animalId: string;
   isRunning: boolean;
@@ -16,7 +25,7 @@ export type MemberEntry = {
 
 export type MemberResult = { entry: MemberEntry } | { errorCode: SprintRaceErrorCode };
 
-export type StoredMember = {
+export type StoredMember = Partial<MemberLook> & {
   deviceUuid: string;
   name: string;
   animalId: string;
@@ -24,7 +33,7 @@ export type StoredMember = {
   runningUntil: Date | null;
 };
 
-export type MemberOutput = {
+export type MemberOutput = MemberLook & {
   name: string;
   animalId: string;
   best: number | null;

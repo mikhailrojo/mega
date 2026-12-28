@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { BackHandler, View } from 'react-native';
+import { AppState, BackHandler, View } from 'react-native';
+import { getLocales } from 'expo-localization';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -7,12 +8,11 @@ import { ANALYTICS_EVENTS, track } from './src/analytics';
 import { getGroup, removeMember, setMember } from './src/api';
 import type { Group, MemberUpdate } from './src/api';
 import { ProfileSheet } from './src/components/profile-sheet';
-import { TargetSheet } from './src/components/target-sheet';
 import { RUNS_LIMIT } from './src/constants';
 import { getDeviceLanguage } from './src/i18n/language';
 import { getStrings } from './src/i18n/strings';
 import { StringsContext } from './src/i18n/strings-context';
-import { MILESTONES, getNewMilestone } from './src/milestones';
+import { getNewMilestone } from './src/milestones';
 import { CollectionScreen } from './src/screens/collection-screen';
 import { GroupScreen } from './src/screens/group-screen';
 import { GroupsScreen } from './src/screens/groups-screen';
@@ -34,6 +34,7 @@ type Screen = 'loading' | 'welcome' | 'home' | 'runs' | 'result' | 'collection' 
 type GroupPlace = { place: number; total: number };
 
 const GROUP_SUMMARY_POLL_MS = 10000;
+const ACTIVE_APP_STATE = 'active';
 const SUMMARY_SCREENS: Screen[] = ['home', 'groups'];
 
 const getBest = (runs: Run[]): number | null => (runs.length === 0 ? null : Math.max(...runs.map((run) => run.top)));
@@ -56,7 +57,6 @@ const Main = () => {
   const [groupSummaries, setGroupSummaries] = useState<Record<string, Group>>({});
   const [isProfileOpen, setIsProfileOpen] = useState(false);
   const isProfilePending = useRef(false);
-  const [isTargetSheetOpen, setIsTargetSheetOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const profileRef = useRef(profile);
 
@@ -67,7 +67,6 @@ const Main = () => {
   const language = profile.language ?? getDeviceLanguage();
   const stringsValue = useMemo(() => ({ language, strings: getStrings(language) }), [language]);
   const best = getBest(profile.runs);
-  const target = MILESTONES.find((milestone) => milestone.id === profile.targetId);
   const groups = profile.groupCodes.map((code) => groupSummaries[code]).filter((group): group is Group => group !== undefined);
 
   const updateProfile = (change: (current: Profile) => Profile) => {
@@ -81,46 +80,43 @@ const Main = () => {
   const setGroupSummary = (group: Group) => setGroupSummaries((current) => ({ ...current, [group.code]: group }));
 
   const reportToGroups = (update: Pick<MemberUpdate, 'isRunning' | 'top'>) => {
-    const { groupCodes, name, animalId } = profileRef.current;
+    const { groupCodes, name, animalId, look } = profileRef.current;
     if (!name) {
       return;
     }
-    groupCodes.forEach((code) => void setMember(code, { name, animalId, ...update }).then(setGroupSummary).catch(() => undefined));
+    groupCodes.forEach((code) => void setMember(code, { name, animalId, ...look, ...update }).then(setGroupSummary).catch(() => undefined));
   };
 
   const syncProfileToGroups = () => {
-    const { groupCodes, name, animalId } = profileRef.current;
+    const { groupCodes, name, animalId, look } = profileRef.current;
     if (name.trim() === '') {
       return;
     }
-    groupCodes.forEach((code) => void setMember(code, { name: name.trim(), animalId }).then(setGroupSummary).catch(() => undefined));
+    groupCodes.forEach((code) => void setMember(code, { name: name.trim(), animalId, ...look }).then(setGroupSummary).catch(() => undefined));
   };
 
   const sprint = useSprint((finishedRun) => {
     const current = profileRef.current;
     const run = { ...finishedRun, animalId: current.animalId };
     const previousBest = getBest(current.runs);
-    const runTarget = MILESTONES.find((milestone) => milestone.id === current.targetId);
     track(ANALYTICS_EVENTS.runFinished, {
       top: Math.round(run.top * 10) / 10,
       duration: Math.round(run.duration * 10) / 10,
       isRecord: previousBest === null || run.top > previousBest,
       newAnimal: getNewMilestone(run.top, previousBest)?.id ?? 'none',
-      target: runTarget?.id ?? 'none',
-      targetReached: runTarget !== undefined && run.top >= runTarget.speed,
       animal: run.animalId,
       groups: current.groupCodes.length,
       runNumber: current.runs.length + 1,
     });
     reportToGroups({ top: run.top });
-    setFinished({ previousBest, target: runTarget });
+    setFinished({ previousBest });
     updateProfile((latest) => ({ ...latest, runs: [run, ...latest.runs].slice(0, RUNS_LIMIT) }));
     setSelectedRunId(run.id);
     setScreen('result');
   });
 
   const startRun = () => {
-    track(ANALYTICS_EVENTS.runStarted, { target: profileRef.current.targetId ?? 'none', groups: profileRef.current.groupCodes.length, from: screen });
+    track(ANALYTICS_EVENTS.runStarted, { groups: profileRef.current.groupCodes.length, from: screen });
     reportToGroups({ isRunning: true });
     void sprint.start();
   };
@@ -132,11 +128,30 @@ const Main = () => {
   }, [sprint.phase]);
 
   useEffect(() => {
-    track(ANALYTICS_EVENTS.appOpen);
     void getProfile().then((stored) => {
       setProfileState(stored);
       setScreen(stored.onboarded ? 'home' : 'welcome');
     });
+  }, []);
+
+  useEffect(() => {
+    const trackOpen = () =>
+      track(ANALYTICS_EVENTS.appOpen, {
+        language: profileRef.current.language ?? getDeviceLanguage(),
+        deviceRegion: getLocales().at(0)?.regionCode ?? '',
+        runs: profileRef.current.runs.length,
+        groups: profileRef.current.groupCodes.length,
+      });
+    const firstOpenTimer = setTimeout(trackOpen, 0);
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === ACTIVE_APP_STATE) {
+        trackOpen();
+      }
+    });
+    return () => {
+      clearTimeout(firstOpenTimer);
+      subscription.remove();
+    };
   }, []);
 
   const groupCodesKey = profile.groupCodes.join(',');
@@ -198,10 +213,10 @@ const Main = () => {
 
   const getContent = () => {
     if (sprint.phase === 'countdown') {
-      return <CountdownScreen index={sprint.countdownIndex} onCancel={() => { track(ANALYTICS_EVENTS.runCancelled); sprint.cancel(); }} />;
+      return <CountdownScreen index={sprint.countdownIndex} best={best} animalId={profile.animalId} look={profile.look} onCancel={() => { track(ANALYTICS_EVENTS.runCancelled); sprint.cancel(); }} />;
     }
     if (sprint.phase === 'running') {
-      return <RunScreen speed={sprint.speed} top={sprint.top} elapsed={sprint.elapsed} animalId={profile.animalId} target={target} onFinish={sprint.finish} />;
+      return <RunScreen speed={sprint.speed} top={sprint.top} elapsed={sprint.elapsed} animalId={profile.animalId} look={profile.look} onFinish={sprint.finish} />;
     }
     if (screen === 'loading') {
       return <View style={layout.screen} />;
@@ -233,7 +248,18 @@ const Main = () => {
       const run = profile.runs.find((entry) => entry.id === selectedRunId);
       if (run) {
         const groupPlace = finished ? getBestGroupPlace(groups) : null;
-        return <ResultScreen run={run} finished={finished} groupPlace={groupPlace} onBack={finished ? goHome : () => setScreen('runs')} onRun={startRun} />;
+        return (
+          <ResultScreen
+            run={run}
+            best={best}
+            finished={finished}
+            groupPlace={groupPlace}
+            onBack={finished ? goHome : () => setScreen('runs')}
+            onRun={startRun}
+            onOpenCollection={() => { track(ANALYTICS_EVENTS.collectionOpened, { from: 'result' }); setFinished(null); setScreen('collection'); }}
+            onShare={() => track(ANALYTICS_EVENTS.resultShared, { top: Math.round(run.top * 10) / 10 })}
+          />
+        );
       }
     }
     if (screen === 'collection') {
@@ -244,6 +270,7 @@ const Main = () => {
         <SetupScreen
           name={profile.name}
           animalId={profile.animalId}
+          look={profile.look}
           onBack={profile.groupCodes.length > 0 ? () => setScreen('groups') : goHome}
           onEditProfile={() => setIsProfileOpen(true)}
           onJoined={(group, isCreated) => {
@@ -251,7 +278,7 @@ const Main = () => {
             setGroupSummary(group);
             updateProfile((current) => ({ ...current, groupCodes: current.groupCodes.includes(group.code) ? current.groupCodes : [...current.groupCodes, group.code] }));
             if (best !== null) {
-              void setMember(group.code, { name: profile.name.trim(), animalId: profile.animalId, top: best }).then(setGroupSummary).catch(() => undefined);
+              void setMember(group.code, { name: profile.name.trim(), animalId: profile.animalId, ...profile.look, top: best }).then(setGroupSummary).catch(() => undefined);
             }
             setSelectedGroupCode(group.code);
             setScreen('group');
@@ -282,13 +309,12 @@ const Main = () => {
         best={best}
         groups={groups}
         locationDenied={sprint.phase === 'denied'}
-        onRun={startRun}
+        onRunSolo={startRun}
         onOpenRuns={() => { track(ANALYTICS_EVENTS.runsOpened, { runs: profile.runs.length }); setScreen('runs'); }}
         onOpenFriends={openFriends}
-        onOpenCollection={() => { track(ANALYTICS_EVENTS.collectionOpened); setScreen('collection'); }}
+        onOpenCollection={() => { track(ANALYTICS_EVENTS.collectionOpened, { from: 'home' }); setScreen('collection'); }}
         onOpenSettings={() => { track(ANALYTICS_EVENTS.settingsOpened); setIsSettingsOpen(true); }}
         onOpenProfile={() => setIsProfileOpen(true)}
-        onChangeTarget={() => setIsTargetSheetOpen(true)}
       />
     );
   };
@@ -300,24 +326,23 @@ const Main = () => {
         visible={isProfileOpen}
         name={profile.name}
         animalId={profile.animalId}
+        look={profile.look}
         onNameChange={(name) => updateProfile((current) => ({ ...current, name }))}
         onAnimalChange={(animalId) => { track(ANALYTICS_EVENTS.animalChanged, { animal: animalId }); updateProfile((current) => ({ ...current, animalId })); }}
+        onLookChange={(look) => {
+          track(ANALYTICS_EVENTS.lookChanged, { hat: look.hatId ?? 'none', glasses: look.glassesId ?? 'none', color: look.color ?? 'none' });
+          updateProfile((current) => ({ ...current, look }));
+        }}
         onClose={() => {
           setIsProfileOpen(false);
           syncProfileToGroups();
         }}
       />
-      <TargetSheet
-        visible={isTargetSheetOpen}
-        targetId={profile.targetId}
-        best={best}
-        onPick={(targetId) => { track(ANALYTICS_EVENTS.targetChanged, { target: targetId ?? 'none' }); updateProfile((current) => ({ ...current, targetId })); }}
-        onClose={() => setIsTargetSheetOpen(false)}
-      />
       <SettingsSheet
         visible={isSettingsOpen}
         name={profile.name}
         animalId={profile.animalId}
+        look={profile.look}
         groupCount={profile.groupCodes.length}
         onClose={() => setIsSettingsOpen(false)}
         onOpenProfile={() => { isProfilePending.current = true; setIsSettingsOpen(false); }}

@@ -14,6 +14,15 @@ export class SprintMember {
   @Prop({ required: true })
   animalId!: string;
 
+  @Prop({ type: String, default: null })
+  hatId!: string | null;
+
+  @Prop({ type: String, default: null })
+  glassesId!: string | null;
+
+  @Prop({ type: String, default: null })
+  color!: string | null;
+
   @Prop({ type: Number, default: null })
   best!: number | null;
 

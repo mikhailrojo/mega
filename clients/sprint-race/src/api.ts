@@ -1,4 +1,5 @@
 import { getDeviceUuid } from './device-uuid';
+import type { Look } from './looks';
 
 const DEFAULT_API_URL = 'http://localhost:3100';
 const PRODUCTION_API_URL = 'https://mega.up.railway.app';
@@ -15,11 +16,11 @@ export const GROUP_CLOSED = 'GROUP_CLOSED';
 
 const FORBIDDEN_STATUS = 403;
 
-export type GroupMember = { name: string; animalId: string; best: number | null; isRunning: boolean; isMe: boolean };
+export type GroupMember = { name: string; animalId: string; hatId?: string | null; glassesId?: string | null; color?: string | null; best: number | null; isRunning: boolean; isMe: boolean };
 
 export type Group = { code: string; isClosed: boolean; isOwner: boolean; members: GroupMember[] };
 
-export type MemberUpdate = { name: string; animalId: string; isRunning?: boolean; top?: number };
+export type MemberUpdate = Look & { name: string; animalId: string; isRunning?: boolean; top?: number };
 
 const getResponse = async (path: string, method: string, body?: MemberUpdate | { isClosed: boolean }): Promise<Response> => {
   const deviceUuid = await getDeviceUuid();

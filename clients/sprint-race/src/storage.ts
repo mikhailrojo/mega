@@ -1,7 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 import type { Language } from './i18n/language';
-import type { MilestoneId } from './milestones';
+import { EMPTY_LOOK, getLook } from './looks';
+import type { Look } from './looks';
 
 export type Run = { id: string; at: number; top: number; duration: number; samples: number[]; animalId?: string };
 
@@ -11,13 +12,13 @@ export type Profile = {
   name: string;
   groupCodes: string[];
   language: Language | null;
-  targetId: MilestoneId | null;
+  look: Look;
   runs: Run[];
 };
 
 const STORAGE_KEY = 'sprint-race-profile-v1';
 
-export const EMPTY_PROFILE: Profile = { onboarded: false, animalId: 'cat', name: '', groupCodes: [], language: null, targetId: null, runs: [] };
+export const EMPTY_PROFILE: Profile = { onboarded: false, animalId: 'cat', name: '', groupCodes: [], language: null, look: EMPTY_LOOK, runs: [] };
 
 export const getProfile = async (): Promise<Profile> => {
   const stored = await AsyncStorage.getItem(STORAGE_KEY).catch(() => null);
@@ -28,7 +29,7 @@ export const getProfile = async (): Promise<Profile> => {
   const storedProfile: Profile = { ...EMPTY_PROFILE, ...parsed };
   const legacyGroupCode: unknown = parsed.groupCode;
   const groupCodes = typeof legacyGroupCode === 'string' && !storedProfile.groupCodes.includes(legacyGroupCode) ? [...storedProfile.groupCodes, legacyGroupCode] : storedProfile.groupCodes;
-  return { ...storedProfile, groupCodes, runs: storedProfile.runs.map((run) => ({ ...run, animalId: run.animalId ?? storedProfile.animalId })) };
+  return { ...storedProfile, groupCodes, look: getLook(storedProfile.look ?? {}), runs: storedProfile.runs.map((run) => ({ ...run, animalId: run.animalId ?? storedProfile.animalId })) };
 };
 
 export const setProfile = async (profile: Profile): Promise<undefined> => {

@@ -4,14 +4,38 @@ import { Pressable, ScrollView, Share, StyleSheet, Switch, Text, View } from 're
 
 import { Avatar, getAnimal } from '../animals';
 import { getGroup, setGroupClosed } from '../api';
-import { GroupCodeBadge } from '../components/group-code-badge';
+import { MilestoneIcon } from '../components/milestone-icon';
 import type { Group } from '../api';
-import { FILL, INK, SECONDARY, SEPARATOR, TERTIARY } from '../constants';
+import { ACCENT, FILL, INK, SECONDARY, SEPARATOR, TERTIARY } from '../constants';
 import { formatSpeed } from '../format';
+import { getParsedGroupCode } from '../group-code';
 import { useStrings } from '../i18n/strings-context';
+import { getLook } from '../looks';
+import { getLastPassedMilestone } from '../milestones';
 import { PrimaryButton } from '../ui';
 
 const POLL_MS = 3000;
+const RUNNER_BANNER_FILL = '#E7F6EB';
+const RUNNER_BANNER_TEXT = '#1C6B30';
+
+type MemberNoteProps = { isRunning: boolean; best: number | null };
+
+const MemberNote = ({ isRunning, best }: MemberNoteProps) => {
+  const { strings } = useStrings();
+  const passed = getLastPassedMilestone(best ?? 0);
+  if (isRunning) {
+    return <Text style={[styles.caption, { color: RUNNING_COLOR }]}>{strings.runningNow}</Text>;
+  }
+  if (!passed) {
+    return <Text style={styles.caption}>{best === null ? strings.notRunYet : strings.recordWord}</Text>;
+  }
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+      <MilestoneIcon id={passed.id} size={16} />
+      <Text style={styles.caption}>{strings.fasterThanPlain(passed.id).toLowerCase()}</Text>
+    </View>
+  );
+};
 const RUNNING_COLOR = '#248A3D';
 const LIVE_COLOR = '#34C759';
 
@@ -46,6 +70,8 @@ export const GroupScreen = ({ code, onBack, onRun, onLeave, onInvite, onClosedCh
   }, [code]);
 
   const members = group?.members ?? [];
+  const runner = members.find((member) => member.isRunning && !member.isMe);
+  const parsedCode = getParsedGroupCode(code);
   const share = () => {
     onInvite();
     void Share.share({ message: strings.shareMessage(code) });
@@ -58,25 +84,32 @@ export const GroupScreen = ({ code, onBack, onRun, onLeave, onInvite, onClosedCh
           <Pressable onPress={onBack} style={styles.backButton}><Text style={styles.body}>{'‹ ' + strings.myGroups}</Text></Pressable>
           <Pressable onPress={share} style={styles.pill}><Text style={styles.pillText}>{strings.invite}</Text></Pressable>
         </View>
-        <Text style={styles.subheading}>{strings.groupLabel}</Text>
-        <GroupCodeBadge code={code} size={34} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <View style={[styles.liveDot, isOffline && { backgroundColor: TERTIARY }]} />
-          <Text style={styles.secondary}>
-            {isOffline ? strings.offline : group ? strings.membersLive(members.length) : strings.loading}
-          </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingTop: 8 }}>
+          <Avatar animal={getAnimal(parsedCode.animalId ?? 'panda')} size={56} />
+          <View style={{ gap: 2 }}>
+            <Text style={styles.codeDigits}>{parsedCode.digits}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View style={[styles.liveDot, isOffline && { backgroundColor: TERTIARY }]} />
+              <Text style={styles.caption}>{isOffline ? strings.offline : group ? `${strings.groupCodeText(code)} · ${strings.membersCount(members.length)}` : strings.loading}</Text>
+            </View>
+          </View>
         </View>
+        {runner ? (
+          <View style={styles.runnerBanner}>
+            <Avatar animal={getAnimal(runner.animalId)} look={getLook(runner)} size={32} />
+            <Text style={styles.runnerText}>{strings.runnerNow(runner.name)}</Text>
+            <View style={styles.liveDot} />
+          </View>
+        ) : null}
       </View>
       <ScrollView style={{ flex: 1, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: SEPARATOR }}>
         {members.map((member, index) => (
           <View key={member.name + index} style={[styles.memberRow, member.isMe && { backgroundColor: FILL }]}>
-            <Text style={styles.place}>{member.best === null ? '–' : index + 1}</Text>
-            <Avatar animal={getAnimal(member.animalId)} size={44} />
+            <Text style={[styles.place, member.isMe && { color: ACCENT, fontWeight: '600' }]}>{member.best === null ? '–' : index + 1}</Text>
+            <Avatar animal={getAnimal(member.animalId)} look={getLook(member)} size={44} />
             <View style={{ flex: 1, gap: 2 }}>
               <Text style={styles.memberName}>{member.isMe ? `${member.name} (${strings.you})` : member.name}</Text>
-              <Text style={[styles.caption, member.isRunning && { color: RUNNING_COLOR }]}>
-                {member.isRunning ? strings.runningNow : member.best === null ? strings.notRunYet : strings.recordWord}
-              </Text>
+              <MemberNote isRunning={member.isRunning} best={member.best} />
             </View>
             <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
               <Text style={styles.memberSpeed}>{member.best === null ? '–' : formatSpeed(member.best, strings)}</Text>
@@ -115,9 +148,10 @@ const styles = StyleSheet.create({
   body: { fontSize: 17, color: INK },
   pill: { height: 32, paddingHorizontal: 14, borderRadius: 16, backgroundColor: FILL, justifyContent: 'center' },
   pillText: { fontSize: 15, color: INK },
-  subheading: { fontSize: 15, fontWeight: '600', color: SECONDARY },
+  codeDigits: { fontSize: 40, lineHeight: 44, fontWeight: '700', letterSpacing: 6, color: INK, fontVariant: ['tabular-nums'] },
+  runnerBanner: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 10, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 16, borderCurve: 'continuous', backgroundColor: RUNNER_BANNER_FILL },
+  runnerText: { flex: 1, fontSize: 15, fontWeight: '600', color: RUNNER_BANNER_TEXT },
   liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: LIVE_COLOR },
-  secondary: { fontSize: 15, color: SECONDARY },
   caption: { fontSize: 13, color: SECONDARY },
   memberRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 20, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: SEPARATOR },
   place: { width: 18, textAlign: 'center', fontSize: 15, color: TERTIARY, fontVariant: ['tabular-nums'] },

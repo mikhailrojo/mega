@@ -103,14 +103,6 @@ export type Strings = {
   youSection: string;
   name: string;
   languageSection: string;
-  chooseTarget: string;
-  targetChip: (milestone: MilestoneId, speed: number) => string;
-  targetTitle: string;
-  targetText: string;
-  noTarget: string;
-  passedBefore: string;
-  notPassedYet: string;
-  targetLabel: string;
   groupSection: string;
   noGroup: string;
   aboutSection: string;
@@ -122,12 +114,57 @@ export type Strings = {
   feedbackSent: string;
   locationDenied: string;
   today: string;
+  stepOf: (step: number, total: number) => string;
+  skip: string;
+  fasterThanPlain: (milestone: MilestoneId) => string;
+  passedCount: (count: number, total: number) => string;
+  noAnimalsYet: string;
+  firstRunHint: string;
+  howWeRun: string;
+  soloTitle: string;
+  soloText: string;
+  friendsTitle: string;
+  friendsGroupLine: (digits: string, place: number | null, total: number) => string;
+  runnerNow: (name: string) => string;
+  soloChip: (record: string) => string;
+  firstRunChip: string;
+  runTip: string;
+  nextLine: (milestone: MilestoneId, delta: string) => string;
+  timeLabel: string;
+  inGroup: string;
+  nextCard: (milestone: MilestoneId, speed: number) => string;
+  missingShort: (delta: string) => string;
+  shareResult: (speed: string) => string;
+  shareLabel: string;
+  passedNote: string;
+  laterNote: string;
+  nextNote: (delta: string) => string;
+  yesterday: string;
+  recordBadge: string;
+  runsSummary: (count: number, record: string) => string;
+  membersCount: (count: number) => string;
+  joinByCode: string;
+  createNewGroup: string;
+  setupHint: string;
+  setupStepAnimal: string;
+  setupStepDigits: string;
+  youWillBe: string;
+  profileSubtitle: string;
+  animalSection: string;
+  colorSection: string;
+  hatSection: string;
+  glassesSection: string;
+  noHat: string;
+  noGlasses: string;
+  hatNames: Record<string, string>;
+  glassesNames: Record<string, string>;
+  colorNames: Record<string, string>;
   animalNames: Record<string, string>;
 };
 
-const RU_ANIMALS: Record<string, string> = { cat: 'Котик', bunny: 'Зайка', bear: 'Мишка', fox: 'Лиса', panda: 'Панда', frog: 'Лягушка' };
-const EN_ANIMALS: Record<string, string> = { cat: 'Kitty', bunny: 'Bunny', bear: 'Teddy', fox: 'Fox', panda: 'Panda', frog: 'Frog' };
-const ET_ANIMALS: Record<string, string> = { cat: 'Kiisu', bunny: 'Jänku', bear: 'Mõmmi', fox: 'Rebane', panda: 'Panda', frog: 'Konn' };
+const RU_ANIMALS: Record<string, string> = { cat: 'Котик', bunny: 'Зайка', bear: 'Мишка', fox: 'Лиса', panda: 'Панда', frog: 'Лягушка', dog: 'Пёсик', pig: 'Хрюша', lion: 'Лёва', tiger: 'Тигрёнок', koala: 'Коала', unicorn: 'Единорог' };
+const EN_ANIMALS: Record<string, string> = { cat: 'Kitty', bunny: 'Bunny', bear: 'Teddy', fox: 'Fox', panda: 'Panda', frog: 'Frog', dog: 'Puppy', pig: 'Piggy', lion: 'Lion', tiger: 'Tiger', koala: 'Koala', unicorn: 'Unicorn' };
+const ET_ANIMALS: Record<string, string> = { cat: 'Kiisu', bunny: 'Jänku', bear: 'Mõmmi', fox: 'Rebane', panda: 'Panda', frog: 'Konn', dog: 'Kutsu', pig: 'Notsu', lion: 'Lõvi', tiger: 'Tiiger', koala: 'Koaala', unicorn: 'Ükssarvik' };
 
 const RU_MILESTONES: Record<MilestoneId, MilestoneWords> = {
   penguin: { name: 'Пингвин', than: 'пингвина', until: 'пингвина' },
@@ -136,7 +173,7 @@ const RU_MILESTONES: Record<MilestoneId, MilestoneWords> = {
   squirrel: { name: 'Белка', than: 'белки', until: 'белки' },
   elephant: { name: 'Слон', than: 'слона', until: 'слона' },
   giraffe: { name: 'Жираф', than: 'жирафа', until: 'жирафа' },
-  bolt: { name: 'Усэйн Болт', than: 'Усэйна Болта', until: 'Усэйна Болта' },
+  bolt: { name: 'Чемпион мира', than: 'чемпиона мира', until: 'чемпиона мира' },
 };
 
 const EN_MILESTONES: Record<MilestoneId, MilestoneWords> = {
@@ -146,7 +183,7 @@ const EN_MILESTONES: Record<MilestoneId, MilestoneWords> = {
   squirrel: { name: 'Squirrel', than: 'a squirrel', until: 'the squirrel' },
   elephant: { name: 'Elephant', than: 'an elephant', until: 'the elephant' },
   giraffe: { name: 'Giraffe', than: 'a giraffe', until: 'the giraffe' },
-  bolt: { name: 'Usain Bolt', than: 'Usain Bolt', until: 'Usain Bolt' },
+  bolt: { name: 'World champion', than: 'the world champion', until: 'the world champion' },
 };
 
 const ET_MILESTONES: Record<MilestoneId, MilestoneWords> = {
@@ -156,7 +193,7 @@ const ET_MILESTONES: Record<MilestoneId, MilestoneWords> = {
   squirrel: { name: 'Orav', than: 'orav', until: 'oravani' },
   elephant: { name: 'Elevant', than: 'elevant', until: 'elevandini' },
   giraffe: { name: 'Kaelkirjak', than: 'kaelkirjak', until: 'kaelkirjakuni' },
-  bolt: { name: 'Usain Bolt', than: 'Usain Bolt', until: 'Usain Boltini' },
+  bolt: { name: 'Maailmameister', than: 'maailmameister', until: 'maailmameistrini' },
 };
 
 const getCodeText = (code: string, animalNames: Record<string, string>): string => {
@@ -180,8 +217,8 @@ const ru: Strings = {
   decimalSeparator: ',',
   secondsUnit: 'с',
   onboardingSoloTitle: 'Узнай, как быстро ты бегаешь',
-  onboardingSoloText: 'Беги с телефоном в руке. Мы нарисуем график, запомним рекорд, а по дороге ты будешь обгонять зверей.',
-  onboardingFriendsTitle: 'И узнай, кто быстрее из друзей',
+  onboardingSoloText: 'Беги с телефоном. Мы нарисуем график, запомним рекорд, а по дороге ты будешь обгонять зверей.',
+  onboardingFriendsTitle: 'И кто быстрее из друзей',
   onboardingFriendsText: 'Создай группу и отправь друзьям код: зверёк и 4 цифры. Каждый бежит со своим телефоном, а рекорды видят все.',
   next: 'Дальше',
   begin: 'Начать',
@@ -275,14 +312,6 @@ const ru: Strings = {
   youSection: 'ТЫ',
   name: 'Имя',
   languageSection: 'ЯЗЫК',
-  chooseTarget: 'Выбрать цель',
-  targetChip: (milestone, speed) => `Цель: ${RU_MILESTONES[milestone].name.toLowerCase()} · ${speed} км/ч`,
-  targetTitle: 'Кого догоняем?',
-  targetText: 'Телефон пискнет и вздрогнет, когда ты разгонишься до скорости зверя',
-  noTarget: 'Без цели',
-  passedBefore: 'уже обгонял',
-  notPassedYet: 'ещё не обгонял',
-  targetLabel: 'цель',
   groupSection: 'ГРУППА',
   noGroup: 'Пока без группы',
   aboutSection: 'О ПРИЛОЖЕНИИ',
@@ -294,6 +323,51 @@ const ru: Strings = {
   feedbackSent: 'Спасибо! Сообщение отправлено',
   locationDenied: 'Разреши геопозицию в Настройках, без неё скорость не измерить',
   today: 'Сегодня',
+  stepOf: (step, total) => `${step} из ${total}`,
+  skip: 'Пропустить',
+  fasterThanPlain: (milestone) => `Быстрее ${RU_MILESTONES[milestone].than}`,
+  passedCount: (count, total) => `Обогнал ${count} из ${total} зверей`,
+  noAnimalsYet: 'Пока никого не обогнал',
+  firstRunHint: 'Беги, и тут появятся звери, которых ты обогнал',
+  howWeRun: 'КАК БЕЖИМ?',
+  soloTitle: 'Один',
+  soloText: 'Побей свой рекорд',
+  friendsTitle: 'С друзьями',
+  friendsGroupLine: (digits, place, total) => (place === null ? `Группа ${digits}` : `Группа ${digits} · ты ${place}-й из ${total}`),
+  runnerNow: (name) => `${name} бежит сейчас`,
+  soloChip: (record) => `Бежишь один · рекорд ${record}`,
+  firstRunChip: 'Первый забег',
+  runTip: 'Беги по прямой на открытом месте, телефон держи с собой',
+  nextLine: (milestone, delta) => `Следующий - ${RU_MILESTONES[milestone].name.toLowerCase()}, ещё ${delta}`,
+  timeLabel: 'Время',
+  inGroup: 'В группе',
+  nextCard: (milestone, speed) => `Следующий - ${RU_MILESTONES[milestone].name.toLowerCase()}, ${speed} км/ч`,
+  missingShort: (delta) => `Не хватает ${delta} км/ч`,
+  shareResult: (speed) => `Я пробежал со скоростью ${speed} км/ч! А ты быстрее? Приложение «Кто быстрее»`,
+  shareLabel: 'Поделиться',
+  passedNote: 'обогнал',
+  laterNote: 'потом',
+  nextNote: (delta) => `ещё ${delta} км/ч`,
+  yesterday: 'Вчера',
+  recordBadge: 'РЕКОРД',
+  runsSummary: (count, record) => `${count} ${getRussianPlural(count, 'забег', 'забега', 'забегов')} · рекорд ${record} км/ч`,
+  membersCount: (count) => `${count} ${getRussianPlural(count, 'человек', 'человека', 'человек')}`,
+  joinByCode: 'Вступить по коду',
+  createNewGroup: 'Создать новую группу',
+  setupHint: 'Спроси код у того, кто создал группу: зверёк и 4 цифры',
+  setupStepAnimal: '1. КАКОЙ ЗВЕРЁК?',
+  setupStepDigits: '2. КАКИЕ ЦИФРЫ?',
+  youWillBe: 'В группе ты будешь',
+  profileSubtitle: 'Так тебя увидят друзья в группе',
+  animalSection: 'ЗВЕРЁК',
+  colorSection: 'ЦВЕТ',
+  hatSection: 'ШАПОЧКА',
+  glassesSection: 'ОЧКИ',
+  noHat: 'Без шапочки',
+  noGlasses: 'Без очков',
+  hatNames: { cap: 'Кепка', crown: 'Корона', party: 'Колпак', beanie: 'Шапка', bow: 'Бантик', headphones: 'Наушники' },
+  glassesNames: { round: 'Круглые', sun: 'Тёмные', heart: 'Сердечки', star: 'Звёздочки', goggles: 'Маска' },
+  colorNames: { '#F6EFE6': 'Песочный', '#FFE1DA': 'Персиковый', '#FFE9B8': 'Жёлтый', '#DDF3D2': 'Зелёный', '#D6ECFF': 'Голубой', '#E6DDFB': 'Сиреневый', '#FBD9EC': 'Розовый', '#E5E5EA': 'Серый' },
   animalNames: RU_ANIMALS,
 };
 
@@ -301,7 +375,7 @@ const en: Strings = {
   decimalSeparator: '.',
   secondsUnit: 's',
   onboardingSoloTitle: 'Find out how fast you run',
-  onboardingSoloText: 'Run with your phone in your hand. We draw your speed, keep your record, and you pass animals on the way.',
+  onboardingSoloText: 'Run with your phone. We draw your speed, keep your record, and you pass animals on the way.',
   onboardingFriendsTitle: 'And who is the fastest of your friends',
   onboardingFriendsText: 'Create a group and send friends the code: an animal and 4 digits. Everyone runs with their own phone and sees all records.',
   next: 'Next',
@@ -396,14 +470,6 @@ const en: Strings = {
   youSection: 'YOU',
   name: 'Name',
   languageSection: 'LANGUAGE',
-  chooseTarget: 'Pick a target',
-  targetChip: (milestone, speed) => `Target: ${EN_MILESTONES[milestone].name.toLowerCase()} · ${speed} km/h`,
-  targetTitle: 'Who do we chase?',
-  targetText: 'The phone beeps and buzzes when you reach the speed of the animal',
-  noTarget: 'No target',
-  passedBefore: 'passed before',
-  notPassedYet: 'not passed yet',
-  targetLabel: 'target',
   groupSection: 'GROUP',
   noGroup: 'No group yet',
   aboutSection: 'ABOUT',
@@ -415,6 +481,51 @@ const en: Strings = {
   feedbackSent: 'Thank you! Message sent',
   locationDenied: 'Allow location in Settings, the speed cannot be measured without it',
   today: 'Today',
+  stepOf: (step, total) => `${step} of ${total}`,
+  skip: 'Skip',
+  fasterThanPlain: (milestone) => `Faster than ${EN_MILESTONES[milestone].than}`,
+  passedCount: (count, total) => `Passed ${count} of ${total} animals`,
+  noAnimalsYet: 'No animals passed yet',
+  firstRunHint: 'Run, and the animals you pass will show up here',
+  howWeRun: 'HOW DO WE RUN?',
+  soloTitle: 'Solo',
+  soloText: 'Beat your record',
+  friendsTitle: 'With friends',
+  friendsGroupLine: (digits, place, total) => (place === null ? `Group ${digits}` : `Group ${digits} · you are #${place} of ${total}`),
+  runnerNow: (name) => `${name} is running now`,
+  soloChip: (record) => `Running solo · record ${record}`,
+  firstRunChip: 'First run',
+  runTip: 'Run straight in an open place and keep the phone with you',
+  nextLine: (milestone, delta) => `Next: ${EN_MILESTONES[milestone].name.toLowerCase()}, ${delta} more`,
+  timeLabel: 'Time',
+  inGroup: 'In group',
+  nextCard: (milestone, speed) => `Next: ${EN_MILESTONES[milestone].name.toLowerCase()}, ${speed} km/h`,
+  missingShort: (delta) => `${delta} km/h to go`,
+  shareResult: (speed) => `I ran ${speed} km/h! Are you faster? Who's Faster app`,
+  shareLabel: 'Share',
+  passedNote: 'passed',
+  laterNote: 'later',
+  nextNote: (delta) => `${delta} km/h to go`,
+  yesterday: 'Yesterday',
+  recordBadge: 'RECORD',
+  runsSummary: (count, record) => `${count} ${count === 1 ? 'run' : 'runs'} · record ${record} km/h`,
+  membersCount: (count) => `${count} ${count === 1 ? 'runner' : 'runners'}`,
+  joinByCode: 'Join with code',
+  createNewGroup: 'Create a new group',
+  setupHint: 'Ask the group creator for the code: an animal and 4 digits',
+  setupStepAnimal: '1. WHICH ANIMAL?',
+  setupStepDigits: '2. WHICH DIGITS?',
+  youWillBe: 'In the group you will be',
+  profileSubtitle: 'This is how friends see you in a group',
+  animalSection: 'ANIMAL',
+  colorSection: 'COLOR',
+  hatSection: 'HAT',
+  glassesSection: 'GLASSES',
+  noHat: 'No hat',
+  noGlasses: 'No glasses',
+  hatNames: { cap: 'Cap', crown: 'Crown', party: 'Party hat', beanie: 'Beanie', bow: 'Bow', headphones: 'Headphones' },
+  glassesNames: { round: 'Round', sun: 'Sunglasses', heart: 'Hearts', star: 'Stars', goggles: 'Goggles' },
+  colorNames: { '#F6EFE6': 'Sand', '#FFE1DA': 'Peach', '#FFE9B8': 'Yellow', '#DDF3D2': 'Green', '#D6ECFF': 'Blue', '#E6DDFB': 'Lilac', '#FBD9EC': 'Pink', '#E5E5EA': 'Gray' },
   animalNames: EN_ANIMALS,
 };
 
@@ -422,7 +533,7 @@ const et: Strings = {
   decimalSeparator: ',',
   secondsUnit: 's',
   onboardingSoloTitle: 'Uuri, kui kiiresti sa jooksed',
-  onboardingSoloText: 'Jookse, telefon käes. Joonistame kiiruse graafiku, jätame rekordi meelde ja teel jõuad loomadest mööda.',
+  onboardingSoloText: 'Jookse telefoniga. Joonistame kiiruse graafiku, jätame rekordi meelde ja teel jõuad loomadest mööda.',
   onboardingFriendsTitle: 'Ja kes sõpradest on kiirem',
   onboardingFriendsText: 'Loo grupp ja saada sõpradele kood: loom ja 4 numbrit. Igaüks jookseb oma telefoniga ja kõik näevad rekordeid.',
   next: 'Edasi',
@@ -517,14 +628,6 @@ const et: Strings = {
   youSection: 'SINA',
   name: 'Nimi',
   languageSection: 'KEEL',
-  chooseTarget: 'Vali eesmärk',
-  targetChip: (milestone, speed) => `Eesmärk: ${ET_MILESTONES[milestone].name.toLowerCase()} · ${speed} km/h`,
-  targetTitle: 'Keda püüame?',
-  targetText: 'Telefon piiksub ja väriseb, kui jõuad looma kiiruseni',
-  noTarget: 'Eesmärgita',
-  passedBefore: 'juba möödas',
-  notPassedYet: 'veel mitte',
-  targetLabel: 'eesmärk',
   groupSection: 'GRUPP',
   noGroup: 'Gruppi veel pole',
   aboutSection: 'RAKENDUSEST',
@@ -536,6 +639,51 @@ const et: Strings = {
   feedbackSent: 'Aitäh! Sõnum on saadetud',
   locationDenied: 'Luba seadetes asukoht, ilma selleta kiirust mõõta ei saa',
   today: 'Täna',
+  stepOf: (step, total) => `${step}/${total}`,
+  skip: 'Jäta vahele',
+  fasterThanPlain: (milestone) => `Kiirem kui ${ET_MILESTONES[milestone].than}`,
+  passedCount: (count, total) => `Möödas ${count} looma ${total}-st`,
+  noAnimalsYet: 'Veel kellestki pole möödas',
+  firstRunHint: 'Jookse ja siia tulevad loomad, kellest mööda jõudsid',
+  howWeRun: 'KUIDAS JOOKSEME?',
+  soloTitle: 'Üksi',
+  soloText: 'Löö oma rekord',
+  friendsTitle: 'Sõpradega',
+  friendsGroupLine: (digits, place, total) => (place === null ? `Grupp ${digits}` : `Grupp ${digits} · oled ${place}. ${total}-st`),
+  runnerNow: (name) => `${name} jookseb praegu`,
+  soloChip: (record) => `Jooksed üksi · rekord ${record}`,
+  firstRunChip: 'Esimene jooks',
+  runTip: 'Jookse sirgelt avatud kohas ja hoia telefon enda juures',
+  nextLine: (milestone, delta) => `Järgmine: ${ET_MILESTONES[milestone].name.toLowerCase()}, veel ${delta}`,
+  timeLabel: 'Aeg',
+  inGroup: 'Grupis',
+  nextCard: (milestone, speed) => `Järgmine: ${ET_MILESTONES[milestone].name.toLowerCase()}, ${speed} km/h`,
+  missingShort: (delta) => `Puudu ${delta} km/h`,
+  shareResult: (speed) => `Jooksin ${speed} km/h! Kas sina oled kiirem? Rakendus «Kes on kiirem»`,
+  shareLabel: 'Jaga',
+  passedNote: 'möödas',
+  laterNote: 'hiljem',
+  nextNote: (delta) => `veel ${delta} km/h`,
+  yesterday: 'Eile',
+  recordBadge: 'REKORD',
+  runsSummary: (count, record) => `${count} ${count === 1 ? 'jooks' : 'jooksu'} · rekord ${record} km/h`,
+  membersCount: (count) => `${count} jooksjat`,
+  joinByCode: 'Liitu koodiga',
+  createNewGroup: 'Loo uus grupp',
+  setupHint: 'Küsi koodi grupi loojalt: loom ja 4 numbrit',
+  setupStepAnimal: '1. MILLINE LOOM?',
+  setupStepDigits: '2. MILLISED NUMBRID?',
+  youWillBe: 'Grupis oled sa',
+  profileSubtitle: 'Nii näevad sõbrad sind grupis',
+  animalSection: 'LOOM',
+  colorSection: 'VÄRV',
+  hatSection: 'MÜTS',
+  glassesSection: 'PRILLID',
+  noHat: 'Mütsita',
+  noGlasses: 'Prillideta',
+  hatNames: { cap: 'Nokamüts', crown: 'Kroon', party: 'Peomüts', beanie: 'Kootud müts', bow: 'Lips', headphones: 'Kõrvaklapid' },
+  glassesNames: { round: 'Ümmargused', sun: 'Päikeseprillid', heart: 'Südamed', star: 'Tähed', goggles: 'Maskiprillid' },
+  colorNames: { '#F6EFE6': 'Liiv', '#FFE1DA': 'Virsik', '#FFE9B8': 'Kollane', '#DDF3D2': 'Roheline', '#D6ECFF': 'Sinine', '#E6DDFB': 'Lilla', '#FBD9EC': 'Roosa', '#E5E5EA': 'Hall' },
   animalNames: ET_ANIMALS,
 };
 

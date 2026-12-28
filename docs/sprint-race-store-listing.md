@@ -2,6 +2,7 @@
 
 Ссылки (после создания Netlify-сайта из `web/sprint-race`, имя сайта `sprint-race`):
 - Политика конфиденциальности: https://sprint-race.netlify.app/privacy
+- Условия: https://sprint-race.netlify.app/terms
 - Поддержка (Support URL): https://sprint-race.netlify.app/support
 - Сайт (Marketing URL): https://sprint-race.netlify.app
 
@@ -49,16 +50,15 @@ Data collected (всё "Not linked to the user", "Not used for tracking"):
 **Name (30):** Who's Faster: Run Speed
 **Subtitle (30):** Sprint speed with friends
 **Promotional text (170):** How fast do you really run? Sprint with your phone, see your top speed and a chart of your run, pass animals from a penguin to a giraffe and race your friends.
-**Keywords (100):** sprint,running,speedometer,top speed,race,friends,gps,stopwatch,dash,km/h,jooks,бег
+**Keywords (100):** sprint,running,speedometer,top speed,race,friends,gps,dash,km/h,jooks,kiirus,kes on kiirem
 **Description:**
 Who's Faster shows how fast you really run.
 
-- Top speed: hold your phone and sprint. GPS measures your speed, a big speedometer follows you live.
+- Top speed: sprint with your phone. GPS measures your speed, a big speedometer follows you live.
 - A chart of every run: see how you accelerated, where you peaked and how long it took.
-- Pass the animals: penguin, mouse, chicken, squirrel, elephant, giraffe and, for the bravest, Usain Bolt.
-- Pick a target: choose an animal and the phone beeps when you reach its speed.
+- Pass the animals: penguin, mouse, chicken, squirrel, elephant, giraffe and, for the bravest, the world champion. The phone beeps every time you pass one.
 - With friends: create a group, share the code (an animal and 4 digits) and see everyone's records live, and who is running right now.
-- Pick your runner: kitty, bunny, teddy, fox, panda or frog.
+- Make your runner: 12 animals from a kitty to a unicorn, a color, a hat and glasses. Friends see it in the group.
 
 No account, no ads. Your runs stay on your phone. Available in English, Estonian and Russian.
 
@@ -73,12 +73,11 @@ No account, no ads. Your runs stay on your phone. Available in English, Estonian
 **Description:**
 Kes on kiirem näitab, kui kiiresti sa tegelikult jooksed.
 
-- Tippkiirus: võta telefon kätte ja jookse. GPS mõõdab kiirust, suur spidomeeter näitab seda reaalajas.
+- Tippkiirus: jookse telefoniga. GPS mõõdab kiirust, suur spidomeeter näitab seda reaalajas.
 - Iga jooksu graafik: näed, kuidas kiirendasid, millal olid kõige kiirem ja kui kaua see võttis.
-- Jõua loomadest mööda: pingviin, hiir, kana, orav, elevant, kaelkirjak ja kõige julgematele Usain Bolt.
-- Vali eesmärk: vali loom ja telefon piiksub, kui jõuad tema kiiruseni.
+- Jõua loomadest mööda: pingviin, hiir, kana, orav, elevant, kaelkirjak ja kõige julgematele maailmameister. Telefon piiksub iga kord, kui kellestki mööda jõuad.
 - Sõpradega: loo grupp, jaga koodi (loom ja 4 numbrit) ja näe kõigi rekordeid reaalajas ning seda, kes praegu jookseb.
-- Vali jooksja: kiisu, jänku, mõmmi, rebane, panda või konn.
+- Pane jooksja kokku: 12 looma kiisust ükssarvikuni, värv, müts ja prillid. Sõbrad näevad seda grupis.
 
 Kontot ega reklaami pole. Jooksud jäävad sinu telefoni. Keeled: eesti, inglise ja vene.
 
@@ -91,12 +90,11 @@ Kontot ega reklaami pole. Jooksud jäävad sinu telefoni. Keeled: eesti, inglise
 **Description:**
 «Кто быстрее» показывает, как быстро ты бегаешь на самом деле.
 
-- Максимальная скорость: возьми телефон в руку и беги. GPS меряет скорость, большой спидометр показывает её вживую.
+- Максимальная скорость: беги с телефоном. GPS меряет скорость, большой спидометр показывает её вживую.
 - График каждого забега: видно, как ты разгонялся, где был пик и сколько это заняло.
-- Обгоняй зверей: пингвин, мышь, курица, белка, слон, жираф и, для самых смелых, Усэйн Болт.
-- Выбери цель: выбери зверя, и телефон пискнет, когда ты разгонишься до его скорости.
+- Обгоняй зверей: пингвин, мышь, курица, белка, слон, жираф и, для самых смелых, чемпион мира. Телефон пищит каждый раз, когда ты кого-то обогнал.
 - С друзьями: создай группу, отправь код (зверёк и 4 цифры) и смотри рекорды всех вживую и кто бежит прямо сейчас.
-- Выбери бегуна: котик, зайка, мишка, лиса, панда или лягушка.
+- Собери своего бегуна: 12 зверей от котика до единорога, цвет, шапочка и очки. Друзья видят его в группе.
 
 Без аккаунта и рекламы. Забеги остаются на телефоне. Языки: русский, английский и эстонский.
 
@@ -116,9 +114,9 @@ Kontot ega reklaami pole. Jooksud jäävad sinu telefoni. Keeled: eesti, inglise
 
 Who's Faster has no accounts, no login and no paid features. A screen recording from a physical iPhone, made outdoors during a real run, is attached because measuring speed needs GPS outdoors.
 
-1. Purpose and audience: Who's Faster measures how fast a person runs a short sprint with the phone in hand, using GPS. It shows top speed, a chart of the run, playful speed milestones named after animals, an optional target that beeps when reached, and private groups where friends compare their records. Audience: people who want to know and compare their running speed with friends and family.
+1. Purpose and audience: Who's Faster measures how fast a person runs a short sprint with the phone, using GPS. It shows top speed, a chart of the run, playful speed milestones named after animals that beep when passed, a customizable animal runner, and private groups where friends compare their records. Audience: people who want to know and compare their running speed with friends and family.
 
-2. How to use: no setup or login. A two-page introduction explains running alone and with friends. Tap Run, allow location When In Use, wait for the 3-2-1 countdown and run outdoors. The run ends with Finish or automatically when you stop. Groups: Home → With friends → enter a nickname and pick an animal → Create my group, or join with a code made of an animal and 4 digits. The group creator can close the group to new members. Demo group for review: tap Panda and type 6477 (code Panda 6477), then Join with code. Settings (gear icon) has name, language, groups, privacy policy and a feedback form.
+2. How to use: no setup or login. A two-page introduction explains running alone and with friends. On Home tap Solo, allow location When In Use, wait for the 3-2-1 countdown and run outdoors. The run ends with Finish or automatically when you stop. Groups: Home → With friends → pick the code animal and type 4 digits → Join with code, or Create my group. A nickname is set in Profile. The group creator can close the group to new members. Demo group for review: tap Panda and type 6477 (code Panda 6477), then Join with code. Profile (tap your animal on Home) has name, animal, color, hat and glasses. Settings (gear icon) has language, groups, privacy policy and a feedback form.
 
 3. External services: our own backend on Railway (groups, feedback, anonymous usage events), MongoDB Atlas (database), Telegram Bot API (forwards feedback to the developer). No authentication, payment, advertising, tracking or AI services. Location is used only on the device and is never sent to the server.
 
@@ -130,11 +128,11 @@ Who's Faster has no accounts, no login and no paid features. A screen recording 
 
 ## Скриншоты
 
-iPhone 6.9" (1320x2868), 5 штук: главная с двумя карточками, забег со спидометром и целью, результат с графиком, «Кого ты обогнал», группа. Снять на симуляторе iPhone Pro Max с подставленными забегами.
+iPhone 6.9" (1320x2868), 5 штук на русском и английском: главная (рекорд и «Один» / «С друзьями»), забег со спидометром и зверями по кругу, результат с графиком, профиль с шапочками и очками, группа. Снять на симуляторе iPhone 17 Pro Max: профиль с забегами подставляется в хранилище приложения, забег играется через `xcrun simctl location`.
 
 ## Запись экрана для App Review
 
-Снять на телефоне на улице (Пункт управления → Запись экрана), 1-2 минуты: запуск → онбординг → выбор цели → «Бежать», разрешить геопозицию → отсчёт и настоящий забег → результат → группа по коду → Настройки (язык, политика, «Написать нам»). Приложить в App Review Information → Attachment.
+Снять на телефоне на улице (Пункт управления → Запись экрана), 1-2 минуты: запуск → онбординг → профиль (зверёк, шапочка) → «Один», разрешить геопозицию → отсчёт и настоящий забег → результат → группа по коду → Настройки (язык, политика, «Написать нам»). Приложить в App Review Information → Attachment.
 
 ## Что делает только человек
 
