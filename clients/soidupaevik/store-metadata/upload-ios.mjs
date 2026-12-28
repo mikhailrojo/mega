@@ -12,9 +12,11 @@ const SITE_URL = 'https://omaauto.netlify.app';
 const SITE_LOCALE_BY_STORE_LOCALE = {};
 const EDITABLE_STATES = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED'];
 const PLATFORM = 'IOS';
+const RELEASED_STATE = 'READY_FOR_SALE';
 
 const privateKey = createPrivateKey(readFileSync(`${homedir()}/.appstoreconnect/private_keys/AuthKey_${KEY_ID}.p8`));
 const metadataDirectory = join(import.meta.dirname, 'ios');
+const reviewNotesPath = join(import.meta.dirname, 'review-notes.txt');
 
 const toBase64Url = (value) => Buffer.from(value).toString('base64url');
 
@@ -84,6 +86,7 @@ const appInfo = getEditable(appInfos.data);
 if (!version || !appInfo) {
   throw new Error('No editable version or appInfo found');
 }
+const hasReleasedVersion = versions.data.some((item) => item.attributes.appStoreState === RELEASED_STATE);
 
 const uploadLocale = async ({ locale, metadata }) => {
   const appInfoResult = await setLocalization({
@@ -106,6 +109,7 @@ const uploadLocale = async ({ locale, metadata }) => {
       description: metadata.description,
       keywords: metadata.keywords,
       promotionalText: metadata.promotionalText,
+      ...(hasReleasedVersion ? { whatsNew: metadata.whatsNew } : {}),
       supportUrl: getSitePath(locale, '/support'),
       marketingUrl: getSitePath(locale, ''),
     },
@@ -118,3 +122,9 @@ const uploadResults = await metadataByLocale.reduce(
   Promise.resolve([]),
 );
 console.log(uploadResults.join('\n'));
+
+const reviewDetail = await callApi(`/v1/appStoreVersions/${version.id}/appStoreReviewDetail`);
+await callApi(`/v1/appStoreReviewDetails/${reviewDetail.data.id}`, 'PATCH', {
+  data: { type: 'appStoreReviewDetails', id: reviewDetail.data.id, attributes: { notes: readFileSync(reviewNotesPath, 'utf8').trim() } },
+});
+console.log('review notes updated');

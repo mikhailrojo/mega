@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getAutoStep, getIsRealTrip, getIsStale } from './auto-detection';
-import type { GeoPoint } from './trip';
+import { getAutoStep, getAutoTripVerdict, getIsRealTrip, getIsStale } from './auto-detection';
+import type { AutoTripState, GeoPoint } from './trip';
 
 const getPoint = (minute: number, latitude: number, speedKmh: number): GeoPoint => ({
   latitude,
@@ -44,5 +44,41 @@ describe('getIsRealTrip and getIsStale', () => {
   it('marks a trip stale after five minutes', () => {
     const started = getAutoStep(null, getPoint(0, 59.4, 40)).nextState;
     expect(started === null ? false : getIsStale(started, 6 * 60000)).toBe(true);
+  });
+});
+
+describe('getAutoTripVerdict', () => {
+  const DRIVEN: AutoTripState = {
+    startedAt: 0,
+    lastPointAt: 0,
+    lastMovingAt: 0,
+    distanceKm: 3,
+    maxSpeedKmh: 45,
+    startLatitude: 59.4,
+    startLongitude: 24.75,
+    lastLatitude: 59.43,
+    lastLongitude: 24.75,
+  };
+
+  it('keeps a trip of at least 1 km that went fast enough', () => {
+    expect(getAutoTripVerdict(DRIVEN)).toBe('real');
+  });
+
+  it('drops a detected trip that never went fast', () => {
+    expect(getAutoTripVerdict({ ...DRIVEN, maxSpeedKmh: 12 })).toBe('tooSlow');
+  });
+
+  it('drops a trip shorter than 1 km', () => {
+    expect(getAutoTripVerdict({ ...DRIVEN, distanceKm: 0.4 })).toBe('tooShort');
+  });
+});
+
+describe('getAutoStep without a known position', () => {
+  it('takes the first real position when the trip has none yet', () => {
+    const started = getAutoStep(null, getPoint(0, 59.4, 40)).nextState;
+    const withoutPosition = started === null ? null : { ...started, startLatitude: 0, startLongitude: 0, lastLatitude: 0, lastLongitude: 0 };
+    const first = getAutoStep(withoutPosition, getPoint(1, 59.41, 30)).nextState;
+    expect(first?.distanceKm).toBe(0);
+    expect(first?.startLatitude).toBe(59.41);
   });
 });

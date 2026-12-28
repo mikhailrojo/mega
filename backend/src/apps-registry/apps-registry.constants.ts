@@ -41,7 +41,7 @@ export const APPS: Record<string, AppDefinition> = {
   },
   [SOIDUPAEVIK_APP_ID]: {
     appId: SOIDUPAEVIK_APP_ID,
-    iosBundleId: 'com.firmandsteady.soidupaevik',
+    iosBundleId: 'com.firmandsteady.omaauto',
     features: [],
   },
 };

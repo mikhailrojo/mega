@@ -1,6 +1,8 @@
 export type TripKind = 'pending' | 'work' | 'personal';
 
-export type TripSource = 'auto' | 'manual';
+export type TripSource = 'auto' | 'manual' | 'sample' | 'added';
+
+export const ADDED_SOURCE: TripSource = 'added';
 
 export type Trip = {
   id: number;
@@ -49,7 +51,6 @@ export type AutoTripState = {
   startLongitude: number;
   lastLatitude: number;
   lastLongitude: number;
-  notificationId: string;
 };
 
 export type ManualTripState = {
@@ -62,13 +63,23 @@ export type ManualTripState = {
   lastLatitude: number;
   lastLongitude: number;
   lastPointAt: number;
+  isCarTrip: boolean;
+};
+
+export type ManualTripFinish = {
+  odometerStart: number;
+  odometerEnd: number;
+  purpose: string;
+  isCounted: boolean;
+  endedAt: number;
 };
 
 export type MonthSummary = {
   workKm: number;
   workTrips: number;
+  allTrips: number;
   compensationEur: number;
   uncappedEur: number;
-  leftEur: number;
-  limitShare: number;
+  leftEur: number | null;
+  limitShare: number | null;
 };

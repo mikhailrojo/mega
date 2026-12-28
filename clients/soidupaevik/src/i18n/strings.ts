@@ -1,3 +1,8 @@
+import type { Country } from '../country/country';
+import { getCapitalized } from '../format';
+import { getCommaPrice, getDotPrice } from '../subscription/prices';
+import type { AccessLevel } from '../tracking/tracking';
+
 export type Language = 'ru' | 'et' | 'en';
 
 export type LanguageSetting = Language | 'auto';
@@ -6,476 +11,797 @@ export const LANGUAGES: Language[] = ['ru', 'et', 'en'];
 
 export const LANGUAGE_NAMES: Record<LanguageSetting, string> = { auto: 'Auto', ru: 'Русский', et: 'Eesti', en: 'English' };
 
+export type DiagnosticsLabels = {
+  location: string;
+  updates: string;
+  lastPoint: string;
+  pointsToday: string;
+  autoTrip: string;
+  manualTrip: string;
+  carNow: string;
+  carLog: string;
+  notifications: string;
+  log: string;
+  yes: string;
+  no: string;
+  none: string;
+};
+
 export type Strings = {
-  work: string;
-  personal: string;
-  pending: string;
-  manually: string;
   km: string;
   minutes: string;
   months: string[];
   purposes: string[];
-  defaultPurpose: string;
-  reviewBody: string;
-  getReviewTitle: (km: string) => string;
   liveTitle: string;
-  startTrip: string;
-  tabTrips: string;
-  tabReport: string;
-  settings: string;
-  done: string;
   cancel: string;
+  done: string;
   next: string;
-  start: string;
-  allow: string;
-  fillLater: string;
-  welcomeTitle: string;
-  welcomeText: string;
+  back: string;
+  close: string;
+  send: string;
+  enable: string;
+  home: string;
+  reports: string;
+  settings: string;
+  getMonthInReport: (month: string) => string;
+  tripsLabel: string;
+  limitLeft: string;
+  startTrip: string;
+  finishTrip: string;
+  getTripRunning: (minutes: string) => string;
+  getStartOdometer: (odometer: string) => string;
+  offerAutoText: string;
+  offerAutoTextAndroid: string;
+  trackingServiceTitle: string;
+  trackingServiceTripTitle: string;
+  trackingServiceBody: string;
+  offerAutoAction: string;
+  offerDismissedNote: string;
+  previousMonth: string;
+  nextMonth: string;
+  inReport: string;
+  getTripsOf: (counted: number, all: number) => string;
+  getDayTitle: (date: Date) => string;
+  notCountedTag: string;
+  sendReport: string;
+  noTripsYet: string;
+  noTripsHint: string;
+  showSample: string;
+  sampleTag: string;
+  viewPdf: string;
+  samplePreviewOnly: string;
+  inReportShort: string;
+  notCountedTitle: string;
+  countTitle: string;
+  notCountedHint: string;
+  notCountedOdometerHint: string;
+  purposeOptional: string;
+  purposePlaceholder: string;
+  odometerStart: string;
+  odometerFinish: string;
+  deleteTrip: string;
+  deleteConfirm: string;
+  deleteAction: string;
+  newTrip: string;
+  odometerNowKm: string;
+  odometerLastHint: string;
+  odometerFirstHint: string;
+  go: string;
+  tripFinished: string;
+  getGpsSum: (odometer: string, km: string) => string;
   howTitle: string;
   howSteps: { title: string; text: string }[];
-  lawNote: string;
-  carTitle: string;
-  carPlate: string;
-  carModel: string;
-  odometerNowKm: string;
-  payerTitle: string;
+  addTripTitle: string;
+  addTripAction: string;
+  addTripButton: string;
+  dayLabel: string;
+  timeLabel: string;
+  timeNotSet: string;
+  fromLabel: string;
+  toLabel: string;
+  placePlaceholder: string;
+  addModes: Record<'route' | 'km' | 'odometer', string>;
+  kmFieldLabel: string;
+  odometerStartShort: string;
+  odometerEndShort: string;
+  optionalPurpose: string;
+  purposeLabel: string;
+  routeCaption: string;
+  routeApproxCaption: string;
+  routeLoading: string;
+  routeFailed: string;
+  routeNeedsPlaces: string;
+  manualTag: string;
+  getOverlapTitle: (km: string) => string;
+  overlapText: string;
+  shiftOdometerAction: string;
+  keepOdometerAction: string;
+  getPayTitle: (trialDays: number) => string;
+  payText: string;
+  payLockedTitle: string;
+  payLockedText: string;
+  getTrialButton: (trialDays: number) => string;
+  getTrialLeft: (daysLeft: number) => string;
+  payChecks: string[];
+  planYear: string;
+  getPlanYearPrice: (price: string, perMonth: string) => string;
+  planYearBadge: string;
+  planMonth: string;
+  getPlanMonthPrice: (price: string) => string;
+  getPayTerms: (yearPrice: string, monthPrice: string) => string;
+  payCancelIos: string;
+  payCancelAndroid: string;
+  payTermsLink: string;
+  payPrivacyLink: string;
+  payRestore: string;
+  formatPrice: (amount: number) => string;
+  groupMoney: string;
+  rate: string;
+  limit: string;
+  getLimitPerMonth: (euro: string) => string;
+  groupReport: string;
+  reportDetailsTitle: string;
   driver: string;
   driverPlaceholder: string;
   company: string;
   companyPlaceholder: string;
   companySearchHint: string;
   getRegCode: (code: string) => string;
-  modeTitle: string;
-  modeAutoTitle: string;
-  modeAutoText: string;
-  modeManualTitle: string;
-  modeManualText: string;
-  permissionsNote: string;
-  monthWorkKm: (km: string) => string;
-  monthLeft: (euro: string) => string;
-  swipeHint: string;
-  foundAutomatically: string;
-  ifWork: (km: string, euro: string) => string;
-  noTrips: string;
-  noTripsHint: string;
-  trackingOffTitle: string;
-  trackingOffText: string;
-  trackingOffButton: string;
-  odometerNow: string;
-  odometerHint: string;
-  odometerFirstHint: string;
-  odometerLabel: string;
-  purpose: string;
-  confirmStart: string;
-  driving: string;
-  gpsKm: string;
-  getStartOdometer: (odometer: string) => string;
-  backgroundHint: string;
-  finish: string;
-  tripFinished: string;
-  getGpsSum: (odometer: string, km: string) => string;
-  odometerEnd: string;
-  comment: string;
-  commentPlaceholder: string;
-  discardTrip: string;
-  save: string;
-  report: string;
-  kmWork: string;
-  toPay: string;
-  getReportMeta: (driver: string, car: string, rate: string) => string;
-  reportMissing: string;
-  noWorkTrips: string;
-  pdf: string;
-  toAccountant: string;
-  previousMonth: string;
-  nextMonth: string;
-  getRouteOdometer: (route: string, from: string, to: string) => string;
-  date: string;
-  compensation: string;
-  kind: string;
-  odometerStart: string;
-  odometerFinish: string;
-  edits: string;
-  deleteTrip: string;
-  deleteConfirm: string;
-  deleteAction: string;
-  editFields: Record<string, string>;
-  recorded: (isManual: boolean) => string;
-  autoDetection: string;
-  autoDetectionText: string;
+  carPlate: string;
+  carModel: string;
   odometerSettingsHint: string;
-  rate: string;
-  rateHint: string;
-  regCode: string;
-  accountantEmail: string;
-  optional: string;
-  language: string;
-  privacyNote: string;
-  unknownPlace: string;
+  groupApp: string;
+  accessTitle: string;
+  accessStatuses: Record<AccessLevel, string>;
+  notificationsTitle: string;
+  notificationsOn: string;
+  notificationsOff: string;
+  openSettings: string;
   restartOnboarding: string;
-  back: string;
-  sampleBadge: string;
-  sampleText: string;
-  sampleHide: string;
-  close: string;
-  share: string;
+  unknownPlace: string;
+  welcomeTitles: Record<Country, string>;
+  welcomeTexts: Record<Country, string>;
+  firstTripHint: string;
+  viewReports: string;
+  offerNotificationsText: string;
+  tripTime: string;
+  planLifetime: string;
+  getPlanLifetimePrice: (price: string) => string;
+  country: string;
+  countryNames: Record<Country, string>;
+  noLimit: string;
+  getRateHint: (rate: string) => string;
+  groupAutomation: string;
+  groupSubscription: string;
+  changePlan: string;
+  getPlanYearStorePrice: (price: string) => string;
+  payBuy: string;
+  restoreNothing: string;
+  subscriptionNone: string;
+  getSubscriptionUntil: (plan: string, date: string) => string;
+  subscriptionLifetimeActive: string;
+  manageSubscription: string;
+  subscribe: string;
+  dataLocal: string;
+  carTripStartedTitle: string;
+  carTripStartedBody: string;
+  carNeverConnected: string;
+  getCarLastConnected: (dateTime: string) => string;
+  feedbackTitle: string;
+  deviceIdTitle: string;
+  diagnosticsTitle: string;
+  diagnosticsCopy: string;
+  diagnosticsLabels: DiagnosticsLabels;
+  deviceIdHint: string;
+  feedbackText: string;
+  feedbackMessage: string;
+  feedbackContact: string;
+  feedbackSent: string;
+  feedbackFailed: string;
 };
 
+const RU_MONTHS_GENITIVE = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+const RU_WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+
+
 const RU: Strings = {
-  work: 'Работа',
-  personal: 'Личное',
-  pending: 'Нужно отметить',
-  manually: 'вручную',
   km: 'км',
   minutes: 'мин',
   months: ['январь', 'февраль', 'март', 'апрель', 'май', 'июнь', 'июль', 'август', 'сентябрь', 'октябрь', 'ноябрь', 'декабрь'],
   purposes: ['Клиент', 'Склад', 'Банк', 'Объект', 'Встреча', 'Закупка'],
-  defaultPurpose: 'Клиент',
-  reviewBody: 'Это была рабочая поездка?',
-  getReviewTitle: (km) => `Поездка ${km} км закончилась`,
-  liveTitle: 'Рабочая поездка',
-  startTrip: 'Начать рабочую поездку',
-  tabTrips: 'Поездки',
-  tabReport: 'Отчёт',
-  settings: 'Настройки',
-  done: 'Готово',
+  liveTitle: 'Поездка',
   cancel: 'Отмена',
+  done: 'Готово',
   next: 'Дальше',
-  start: 'Начать',
-  allow: 'Разрешить',
-  fillLater: 'Заполнить позже',
-  welcomeTitle: 'До 550 € в месяц без налога',
-  welcomeText: 'Ездишь по работе на своей машине? Приложение ведёт sõidupäevik за тебя - фирма выплачивает компенсацию без налога.',
-  howTitle: 'Три шага, и журнал готов',
-  howSteps: [
-    { title: 'Едешь', text: 'Телефон сам замечает поездку и записывает километры.' },
-    { title: 'Помечаешь', text: 'Один свайп: работа или личное.' },
-    { title: 'Получаешь', text: 'В конце месяца журнал уходит бухгалтеру, выплата - без налога.' },
-  ],
-  lawNote: 'По закону: до 0,50 €/км и не больше 550 € в месяц. В журнале нужны дата, цель и одометр в начале и конце каждой поездки.',
-  carTitle: 'Твоя машина',
-  carPlate: 'Номер',
-  carModel: 'Модель',
+  back: 'Назад',
+  close: 'Закрыть',
+  send: 'Отправить',
+  enable: 'Включить',
+  home: 'Главная',
+  reports: 'Отчёты',
+  settings: 'Настройки',
+  getMonthInReport: (month) => `${getCapitalized(month)}, в отчёте`,
+  tripsLabel: 'поездок',
+  limitLeft: 'до лимита',
+  startTrip: 'Начать поездку',
+  finishTrip: 'Завершить поездку',
+  getTripRunning: (minutes) => `Поездка идёт · ${minutes}`,
+  getStartOdometer: (odometer) => `старт ${odometer}`,
+  offerAutoText: 'Разреши геолокацию «Всегда» - поездки будут записываться сами.',
+  offerAutoTextAndroid: 'Разреши геолокацию «В любом режиме» - поездки будут записываться сами.',
+  trackingServiceTitle: 'Oma Auto замечает поездки',
+  trackingServiceTripTitle: 'Поездка идёт',
+  trackingServiceBody: 'Километры считаются, пока приложение свёрнуто.',
+  offerAutoAction: 'Разрешить',
+  offerDismissedNote: 'Можно включить в настройках',
+  previousMonth: 'Предыдущий месяц',
+  nextMonth: 'Следующий месяц',
+  inReport: 'в отчёте',
+  getTripsOf: (counted, all) => `${counted} из ${all}`,
+  getDayTitle: (date) => getCapitalized(`${RU_WEEKDAYS[date.getDay()] ?? ''}, ${date.getDate()} ${RU_MONTHS_GENITIVE[date.getMonth()] ?? ''}`),
+  notCountedTag: 'не учитывается',
+  sendReport: 'Отправить отчёт',
+  noTripsYet: 'Поездок пока нет',
+  noTripsHint: 'Они появятся здесь, когда начнёшь поездку',
+  showSample: 'Посмотреть пример отчёта',
+  sampleTag: 'Пример',
+  viewPdf: 'Посмотреть PDF',
+  samplePreviewOnly: 'Пример нельзя отправить - только посмотреть',
+  inReportShort: 'в отчёт',
+  notCountedTitle: 'Не учитывать',
+  countTitle: 'Учитывать',
+  notCountedHint: 'поездка не попадёт в отчёт',
+  notCountedOdometerHint: 'км нужны только чтобы сходился одометр',
+  purposeOptional: 'Цель, можно позже',
+  purposePlaceholder: 'Например: встреча с клиентом',
+  odometerStart: 'Одометр начало',
+  odometerFinish: 'Одометр конец',
+  deleteTrip: 'Удалить поездку',
+  deleteConfirm: 'Поездка исчезнет из журнала. Запись об удалении останется в истории.',
+  deleteAction: 'Удалить',
+  newTrip: 'Новая поездка',
   odometerNowKm: 'Одометр сейчас, км',
-  payerTitle: 'Кто ездит и кто платит',
+  odometerLastHint: 'Как в конце прошлой поездки. Сверь с панелью.',
+  odometerFirstHint: 'Посмотри на приборную панель и впиши пробег.',
+  go: 'Поехали',
+  tripFinished: 'Поездка завершена',
+  getGpsSum: (odometer, km) => `${odometer} + ${km} км по GPS. Сверь с панелью.`,
+  howTitle: 'Всё в двух кнопках',
+  howSteps: [
+    { title: 'Начать поездку', text: 'Километры и маршрут считаем сами.' },
+    { title: 'Отчёты', text: 'Сам решаешь, какие поездки отправить, и можешь их поправить.' },
+    { title: 'Отправить', text: 'Готовый отчёт одним тапом.' },
+  ],
+  addTripTitle: 'Новая поездка',
+  addTripAction: 'Добавить',
+  addTripButton: 'Добавить поездку',
+  dayLabel: 'День',
+  timeLabel: 'Время',
+  timeNotSet: 'не указано',
+  fromLabel: 'Откуда',
+  toLabel: 'Куда',
+  placePlaceholder: 'Например, Tallinn',
+  addModes: { route: 'По маршруту', km: 'Ввести км', odometer: 'По одометру' },
+  kmFieldLabel: 'Километры',
+  odometerStartShort: 'Начало',
+  odometerEndShort: 'Конец',
+  optionalPurpose: 'Цель, необязательно',
+  purposeLabel: 'Цель',
+  routeCaption: 'по маршруту',
+  routeApproxCaption: 'примерно',
+  routeLoading: 'Считаем маршрут…',
+  routeFailed: 'Маршрут не нашёлся - введите км',
+  routeNeedsPlaces: 'Впишите, откуда и куда',
+  manualTag: 'вручную',
+  getOverlapTitle: (km) => `Одометр заходит на следующую поездку на ${km} км`,
+  overlapText: 'Следующая поездка начинается раньше, чем заканчивается эта.',
+  shiftOdometerAction: 'Сдвинуть одометр у следующих поездок',
+  keepOdometerAction: 'Оставить как есть',
+  getPayTitle: (trialDays) => (trialDays === 7 ? 'Неделя бесплатно' : `${trialDays} дн. бесплатно`),
+  payText: 'Поезди и посмотри, сколько набежало. Потом выберешь тариф.',
+  payLockedTitle: 'Пробный период закончился',
+  payLockedText: 'Выбери тариф, чтобы журнал вёлся дальше. Все поездки сохранены.',
+  getTrialButton: (trialDays) => (trialDays === 7 ? 'Попробовать бесплатно неделю' : `Попробовать бесплатно ${trialDays} дн.`),
+  getTrialLeft: (daysLeft) => `Пробный период · осталось ${daysLeft} дн.`,
+  payChecks: ['Журнал, который примет бухгалтер и EMTA', 'Окупается с первой поездки', 'Без таблиц - одной кнопкой'],
+  planYear: 'Год',
+  getPlanYearPrice: (price, perMonth) => `${price} в год · ${perMonth} в месяц`,
+  planYearBadge: '−40%',
+  planMonth: 'Месяц',
+  getPlanMonthPrice: (price) => `${price} в месяц`,
+  getPayTerms: (yearPrice, monthPrice) => `Подписка ${yearPrice} в год или ${monthPrice} в месяц продлевается автоматически, пока её не отменить.`,
+  payCancelIos: 'Отменить можно в любой момент в настройках iPhone.',
+  payCancelAndroid: 'Отменить можно в любой момент в Google Play.',
+  payTermsLink: 'Условия',
+  payPrivacyLink: 'Конфиденциальность',
+  payRestore: 'Восстановить покупки',
+  formatPrice: getCommaPrice,
+  groupMoney: 'Деньги',
+  rate: 'Ставка, €/км',
+  limit: 'Лимит',
+  getLimitPerMonth: (euro) => `${euro} € в месяц`,
+  groupReport: 'Для отчёта',
+  reportDetailsTitle: 'Для журнала нужно ещё',
   driver: 'Водитель',
   driverPlaceholder: 'Имя Фамилия',
   company: 'Фирма, которая платит компенсацию',
   companyPlaceholder: 'Название OÜ',
   companySearchHint: 'Начни вводить - найдём в бизнес-регистре',
   getRegCode: (code) => `Регистрационный код ${code}`,
-  modeTitle: 'Как записывать поездки',
-  modeAutoTitle: 'Автоматически',
-  modeAutoText: 'Поездки записываются сами. Ты только помечаешь работу и личное.',
-  modeManualTitle: 'Кнопкой',
-  modeManualText: 'Нажимаешь «начать» перед рабочей поездкой и подтверждаешь одометр.',
-  permissionsNote: 'Дальше iOS спросит разрешения: геолокацию выбери «Всегда» - иначе поездки не найдутся, пока приложение закрыто. Маршруты хранятся только на телефоне.',
-  monthWorkKm: (km) => `без налога · ${km} км рабочих поездок`,
-  monthLeft: (euro) => `ещё ${euro} € до лимита 550 €`,
-  swipeHint: 'вправо работа, влево личное',
-  foundAutomatically: 'Найдена автоматически',
-  ifWork: (km, euro) => `${km} км · если работа: +${euro} €`,
-  noTrips: 'Пока ни одной поездки',
-  noTripsHint: 'Включи автоопределение - поездки будут находиться сами. Или начни рабочую поездку кнопкой.',
-  trackingOffTitle: 'Автоопределение выключено',
-  trackingOffText: 'Нужна геолокация «Всегда», чтобы поездки находились сами, даже когда приложение закрыто.',
-  trackingOffButton: 'Включить',
-  odometerNow: 'Одометр сейчас',
-  odometerHint: 'Подставили конец прошлой поездки. Сверь с приборной панелью.',
-  odometerFirstHint: 'Посмотри на приборную панель и впиши пробег.',
-  odometerLabel: 'Показания, км',
-  purpose: 'Цель поездки',
-  confirmStart: 'Верно, поехали',
-  driving: 'Рабочая поездка идёт',
-  gpsKm: 'км по GPS',
-  getStartOdometer: (odometer) => `Старт: одометр ${odometer}`,
-  backgroundHint: 'Можно убрать телефон - запись идёт в фоне',
-  finish: 'Завершить',
-  tripFinished: 'Поездка завершена',
-  getGpsSum: (odometer, km) => `${odometer} + ${km} км по GPS`,
-  odometerEnd: 'Одометр в конце, км',
-  comment: 'Комментарий',
-  commentPlaceholder: 'Например: встреча с клиентом',
-  discardTrip: 'Не сохранять поездку',
-  save: 'Сохранить в журнал',
-  report: 'Журнал',
-  kmWork: 'км по работе',
-  toPay: 'к выплате',
-  getReportMeta: (driver, car, rate) => `Водитель: ${driver} · ${car} · ${rate} €/км`,
-  reportMissing: 'Для журнала нужны водитель, номер машины и фирма - заполни их в настройках.',
-  noWorkTrips: 'В этом месяце рабочих поездок нет',
-  pdf: 'PDF',
-  toAccountant: 'Бухгалтеру',
-  previousMonth: 'Предыдущий месяц',
-  nextMonth: 'Следующий месяц',
-  getRouteOdometer: (route, from, to) => `${route} · одометр ${from} → ${to}`,
-  date: 'Дата',
-  compensation: 'Компенсация',
-  kind: 'Тип',
-  odometerStart: 'Одометр начало',
-  odometerFinish: 'Одометр конец',
-  edits: 'История правок',
-  deleteTrip: 'Удалить поездку',
-  deleteConfirm: 'Поездка исчезнет из журнала. Запись об удалении останется в истории.',
-  deleteAction: 'Удалить',
-  editFields: { kind: 'тип', purpose: 'цель', odometerStart: 'одометр начало', odometerEnd: 'одометр конец', distanceKm: 'км' },
-  recorded: (isManual) => `записано ${isManual ? 'вручную' : 'автоматически'}`,
-  autoDetection: 'Автоопределение поездок',
-  autoDetectionText: 'Поездки записываются сами, даже когда приложение закрыто',
+  carPlate: 'Номер машины',
+  carModel: 'Модель',
   odometerSettingsHint: 'Сверь с приборной панелью. Новые поездки продолжат отсюда.',
-  rate: 'Ставка, €/км',
-  rateHint: 'Максимум без налога - 0,50 €/км',
-  regCode: 'Регистрационный код',
-  accountantEmail: 'Email бухгалтера',
-  optional: 'необязательно',
-  language: 'Язык',
-  privacyNote: 'Данные хранятся только на этом телефоне. История правок поездок не удаляется - на случай проверки EMTA.',
+  groupApp: 'Приложение',
+  accessTitle: 'Запись поездок',
+  accessStatuses: {
+    always: 'Сама, пока приложение свёрнуто, не закрыто',
+    whenInUse: 'Только после «Начать поездку»',
+    none: 'Геолокация выключена - км по одометру',
+  },
+  notificationsTitle: 'Уведомления',
+  notificationsOn: 'Включены',
+  notificationsOff: 'Выключены',
+  openSettings: 'Открыть настройки iOS',
+  restartOnboarding: 'Пройти знакомство заново',
   unknownPlace: 'Без адреса',
-  restartOnboarding: 'Пройти онбординг заново',
-  back: 'Назад',
-  sampleBadge: 'пример',
-  sampleText: 'Так будет выглядеть журнал месяца. Нажми PDF, чтобы увидеть документ для бухгалтера. Пример исчезнет, когда появятся твои рабочие поездки.',
-  sampleHide: 'Убрать пример',
-  close: 'Закрыть',
-  share: 'Поделиться',
+  welcomeTitles: { ee: 'До 550 € в месяц за свою машину', fi: '0,55 € за каждый рабочий километр' },
+  welcomeTexts: {
+    ee: 'Если ездишь по работе на своей машине, можно получать компенсацию без налога. Нужен только журнал поездок - Oma Auto ведёт его за тебя.',
+    fi: 'Если ездишь по работе на своей машине, можно получать kilometrikorvaus без налога. Нужен только журнал поездок - Oma Auto ведёт его за тебя.',
+  },
+  firstTripHint: 'Нажми, когда садишься в машину - остальное посчитаем сами',
+  viewReports: 'Посмотреть отчёты',
+  offerNotificationsText: 'Разреши уведомления - напомним о поездке, когда сядешь в машину.',
+  tripTime: 'время',
+  planLifetime: 'Навсегда',
+  getPlanLifetimePrice: (price) => `${price} один раз`,
+  country: 'Страна',
+  countryNames: { ee: 'Эстония', fi: 'Финляндия' },
+  noLimit: 'без лимита',
+  getRateHint: (rate) => `Максимум без налога - ${rate} €/км`,
+  groupAutomation: 'Автоматика',
+  groupSubscription: 'Подписка',
+  changePlan: 'Сменить тариф',
+  getPlanYearStorePrice: (price) => `${price} в год`,
+  payBuy: 'Оформить',
+  restoreNothing: 'Покупки не найдены',
+  subscriptionNone: 'Без подписки',
+  getSubscriptionUntil: (plan, date) => `Oma Auto Pro · ${plan}, до ${date}`,
+  subscriptionLifetimeActive: 'Oma Auto Pro · навсегда',
+  manageSubscription: 'Управлять подпиской',
+  subscribe: 'Оформить Oma Auto Pro',
+  dataLocal: 'Данные хранятся только на этом телефоне',
+  carTripStartedTitle: 'Поездка началась',
+  carTripStartedBody: 'Телефон подключился к машине. Поездка закончится сама, когда он отключится.',
+  carNeverConnected: 'Подключения к машине ещё не было',
+  getCarLastConnected: (dateTime) => `Последнее подключение к машине: ${dateTime}`,
+  feedbackTitle: 'Написать нам',
+  diagnosticsTitle: 'Диагностика',
+  diagnosticsCopy: 'Скопировать',
+  diagnosticsLabels: {
+    location: 'Геолокация',
+    updates: 'Запись геопозиции идёт',
+    lastPoint: 'Последняя точка',
+    pointsToday: 'Точек сегодня',
+    autoTrip: 'Автопоездка',
+    manualTrip: 'Поездка кнопкой',
+    carNow: 'CarPlay сейчас',
+    carLog: 'CarPlay подкл. / откл.',
+    notifications: 'Уведомления',
+    log: 'События',
+    yes: 'да',
+    no: 'нет',
+    none: 'ещё не было',
+  },
+  deviceIdTitle: 'ID устройства',
+  deviceIdHint: 'Нажми, чтобы отправить. Пригодится, если захочешь удалить свои данные.',
+  feedbackText: 'Что неудобно, чего не хватает? Читаем каждое сообщение.',
+  feedbackMessage: 'Сообщение',
+  feedbackContact: 'Email или телефон, если ждёшь ответ (необязательно)',
+  feedbackSent: 'Спасибо, отправили!',
+  feedbackFailed: 'Не получилось отправить. Попробуй ещё раз.',
 };
 
+const ET_MONTHS = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'];
+const ET_WEEKDAYS = ['pühapäev', 'esmaspäev', 'teisipäev', 'kolmapäev', 'neljapäev', 'reede', 'laupäev'];
+
 const ET: Strings = {
-  work: 'Töö',
-  personal: 'Isiklik',
-  pending: 'Vajab märkimist',
-  manually: 'käsitsi',
   km: 'km',
   minutes: 'min',
-  months: ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni', 'juuli', 'august', 'september', 'oktoober', 'november', 'detsember'],
+  months: ET_MONTHS,
   purposes: ['Klient', 'Ladu', 'Pank', 'Objekt', 'Kohtumine', 'Ost'],
-  defaultPurpose: 'Klient',
-  reviewBody: 'Kas see oli töösõit?',
-  getReviewTitle: (km) => `Sõit ${km} km lõppes`,
-  liveTitle: 'Töösõit',
-  startTrip: 'Alusta töösõitu',
-  tabTrips: 'Sõidud',
-  tabReport: 'Aruanne',
-  settings: 'Seaded',
-  done: 'Valmis',
+  liveTitle: 'Sõit',
   cancel: 'Tühista',
+  done: 'Valmis',
   next: 'Edasi',
-  start: 'Alusta',
-  allow: 'Luba',
-  fillLater: 'Täidan hiljem',
-  welcomeTitle: 'Kuni 550 € kuus maksuvabalt',
-  welcomeText: 'Sõidad tööasjus oma autoga? Äpp peab sõidupäevikut sinu eest - firma maksab hüvitise maksuvabalt.',
-  howTitle: 'Kolm sammu ja päevik on valmis',
+  back: 'Tagasi',
+  close: 'Sulge',
+  send: 'Saada',
+  enable: 'Lülita sisse',
+  home: 'Avaleht',
+  reports: 'Aruanded',
+  settings: 'Seaded',
+  getMonthInReport: (month) => `${getCapitalized(month)}, aruandes`,
+  tripsLabel: 'sõite',
+  limitLeft: 'piirini',
+  startTrip: 'Alusta sõitu',
+  finishTrip: 'Lõpeta sõit',
+  getTripRunning: (minutes) => `Sõit käib · ${minutes}`,
+  getStartOdometer: (odometer) => `algus ${odometer}`,
+  offerAutoText: 'Luba asukoht «Alati» - sõidud salvestuvad ise.',
+  offerAutoTextAndroid: 'Luba asukoht «Alati lubatud» - sõidud salvestuvad ise.',
+  trackingServiceTitle: 'Oma Auto märkab sõite',
+  trackingServiceTripTitle: 'Sõit käib',
+  trackingServiceBody: 'Kilomeetrid loetakse, kuni äpp on taustal.',
+  offerAutoAction: 'Luba',
+  offerDismissedNote: 'Saab sisse lülitada seadetes',
+  previousMonth: 'Eelmine kuu',
+  nextMonth: 'Järgmine kuu',
+  inReport: 'aruandes',
+  getTripsOf: (counted, all) => `${counted}/${all}`,
+  getDayTitle: (date) => getCapitalized(`${ET_WEEKDAYS[date.getDay()] ?? ''}, ${date.getDate()}. ${ET_MONTHS[date.getMonth()] ?? ''}`),
+  notCountedTag: 'ei arvestata',
+  sendReport: 'Saada aruanne',
+  noTripsYet: 'Sõite veel pole',
+  noTripsHint: 'Need ilmuvad siia, kui alustad sõitu',
+  showSample: 'Vaata aruande näidist',
+  sampleTag: 'Näidis',
+  viewPdf: 'Vaata PDF-i',
+  samplePreviewOnly: 'Näidist ei saa saata - ainult vaadata',
+  inReportShort: 'aruandesse',
+  notCountedTitle: 'Ära arvesta',
+  countTitle: 'Arvesta',
+  notCountedHint: 'sõit ei lähe aruandesse',
+  notCountedOdometerHint: 'km on vaja ainult selleks, et odomeeter klapiks',
+  purposeOptional: 'Eesmärk, võib hiljem',
+  purposePlaceholder: 'Näiteks: kohtumine kliendiga',
+  odometerStart: 'Odomeeter algus',
+  odometerFinish: 'Odomeeter lõpp',
+  deleteTrip: 'Kustuta sõit',
+  deleteConfirm: 'Sõit kaob päevikust. Kustutamise kirje jääb ajalukku.',
+  deleteAction: 'Kustuta',
+  newTrip: 'Uus sõit',
+  odometerNowKm: 'Odomeeter praegu, km',
+  odometerLastHint: 'Nagu eelmise sõidu lõpus. Kontrolli armatuurlaualt.',
+  odometerFirstHint: 'Vaata armatuurlauale ja sisesta läbisõit.',
+  go: 'Sõidame',
+  tripFinished: 'Sõit lõppes',
+  getGpsSum: (odometer, km) => `${odometer} + ${km} km GPS järgi. Kontrolli armatuurlaualt.`,
+  howTitle: 'Kõik kahe nupuga',
   howSteps: [
-    { title: 'Sõidad', text: 'Telefon märkab sõitu ise ja loeb kilomeetrid.' },
-    { title: 'Märgid', text: 'Üks libistus: töö või isiklik.' },
-    { title: 'Saad', text: 'Kuu lõpus läheb päevik raamatupidajale, hüvitis on maksuvaba.' },
+    { title: 'Alusta sõitu', text: 'Kilomeetrid ja marsruudi loeme ise.' },
+    { title: 'Aruanded', text: 'Sina otsustad, milliseid sõite saata, ja saad neid parandada.' },
+    { title: 'Saada', text: 'Valmis aruanne ühe puudutusega.' },
   ],
-  lawNote: 'Seaduse järgi: kuni 0,50 €/km ja mitte üle 550 € kuus. Päevikus peab olema kuupäev, eesmärk ning odomeetri näit iga sõidu alguses ja lõpus.',
-  carTitle: 'Sinu auto',
-  carPlate: 'Registreerimisnumber',
-  carModel: 'Mudel',
-  odometerNowKm: 'Odomeetri näit praegu, km',
-  payerTitle: 'Kes sõidab ja kes maksab',
+  addTripTitle: 'Uus sõit',
+  addTripAction: 'Lisa',
+  addTripButton: 'Lisa sõit',
+  dayLabel: 'Päev',
+  timeLabel: 'Aeg',
+  timeNotSet: 'määramata',
+  fromLabel: 'Kust',
+  toLabel: 'Kuhu',
+  placePlaceholder: 'Näiteks Tallinn',
+  addModes: { route: 'Marsruudi järgi', km: 'Sisesta km', odometer: 'Odomeetri järgi' },
+  kmFieldLabel: 'Kilomeetrid',
+  odometerStartShort: 'Algus',
+  odometerEndShort: 'Lõpp',
+  optionalPurpose: 'Eesmärk, valikuline',
+  purposeLabel: 'Eesmärk',
+  routeCaption: 'marsruudi järgi',
+  routeApproxCaption: 'ligikaudu',
+  routeLoading: 'Arvutame marsruuti…',
+  routeFailed: 'Marsruuti ei leitud - sisesta km',
+  routeNeedsPlaces: 'Kirjuta, kust ja kuhu',
+  manualTag: 'käsitsi',
+  getOverlapTitle: (km) => `Odomeeter kattub järgmise sõiduga ${km} km`,
+  overlapText: 'Järgmine sõit algab varem, kui see lõpeb.',
+  shiftOdometerAction: 'Nihuta järgmiste sõitude odomeetrit',
+  keepOdometerAction: 'Jäta nii',
+  getPayTitle: (trialDays) => (trialDays === 7 ? 'Nädal tasuta' : `${trialDays} päeva tasuta`),
+  payText: 'Sõida ja vaata, palju koguneb. Siis vali pakett.',
+  payLockedTitle: 'Prooviperiood on läbi',
+  payLockedText: 'Vali pakett, et päevik edasi peetaks. Kõik sõidud on alles.',
+  getTrialButton: (trialDays) => (trialDays === 7 ? 'Proovi nädal tasuta' : `Proovi ${trialDays} päeva tasuta`),
+  getTrialLeft: (daysLeft) => `Prooviperiood · jäänud ${daysLeft} p`,
+  payChecks: ['Päevik, mille raamatupidaja ja EMTA aktsepteerivad', 'Tasub end ära esimese sõiduga', 'Ilma tabeliteta - ühe nupuga'],
+  planYear: 'Aasta',
+  getPlanYearPrice: (price, perMonth) => `${price} aastas · ${perMonth} kuus`,
+  planYearBadge: '−40%',
+  planMonth: 'Kuu',
+  getPlanMonthPrice: (price) => `${price} kuus`,
+  getPayTerms: (yearPrice, monthPrice) => `Tellimus ${yearPrice} aastas või ${monthPrice} kuus pikeneb automaatselt, kuni selle tühistad.`,
+  payCancelIos: 'Tühistada saab igal ajal iPhone’i seadetes.',
+  payCancelAndroid: 'Tühistada saab igal ajal Google Plays.',
+  payTermsLink: 'Tingimused',
+  payPrivacyLink: 'Privaatsus',
+  payRestore: 'Taasta ostud',
+  formatPrice: getCommaPrice,
+  groupMoney: 'Raha',
+  rate: 'Määr, €/km',
+  limit: 'Piir',
+  getLimitPerMonth: (euro) => `${euro} € kuus`,
+  groupReport: 'Aruande jaoks',
+  reportDetailsTitle: 'Päeviku jaoks on veel vaja',
   driver: 'Juht',
   driverPlaceholder: 'Ees- ja perekonnanimi',
   company: 'Firma, mis maksab hüvitist',
   companyPlaceholder: 'OÜ nimi',
   companySearchHint: 'Hakka kirjutama - leiame äriregistrist',
   getRegCode: (code) => `Registrikood ${code}`,
-  modeTitle: 'Kuidas sõite salvestada',
-  modeAutoTitle: 'Automaatselt',
-  modeAutoText: 'Sõidud salvestuvad ise. Sina märgid ainult töö ja isikliku.',
-  modeManualTitle: 'Nupuga',
-  modeManualText: 'Vajutad enne töösõitu «alusta» ja kinnitad odomeetri näidu.',
-  permissionsNote: 'Edasi küsib iOS lubasid: asukoha jaoks vali «Alati» - muidu ei leita sõite, kui äpp on suletud. Marsruudid jäävad ainult telefoni.',
-  monthWorkKm: (km) => `maksuvabalt · ${km} km tööd`,
-  monthLeft: (euro) => `veel ${euro} € 550 € piirini`,
-  swipeHint: 'paremale töö, vasakule isiklik',
-  foundAutomatically: 'Leitud automaatselt',
-  ifWork: (km, euro) => `${km} km · tööna: +${euro} €`,
-  noTrips: 'Sõite veel pole',
-  noTripsHint: 'Lülita automaatne tuvastus sisse - sõidud leitakse ise. Või alusta töösõitu nupuga.',
-  trackingOffTitle: 'Automaatne tuvastus on väljas',
-  trackingOffText: 'Asukoht «Alati» on vajalik, et sõidud leitaks ka siis, kui äpp on suletud.',
-  trackingOffButton: 'Lülita sisse',
-  odometerNow: 'Odomeeter praegu',
-  odometerHint: 'Panime eelmise sõidu lõpu. Kontrolli armatuurlaualt.',
-  odometerFirstHint: 'Vaata armatuurlauale ja sisesta läbisõit.',
-  odometerLabel: 'Näit, km',
-  purpose: 'Sõidu eesmärk',
-  confirmStart: 'Õige, sõidame',
-  driving: 'Töösõit käib',
-  gpsKm: 'km GPS järgi',
-  getStartOdometer: (odometer) => `Algus: odomeeter ${odometer}`,
-  backgroundHint: 'Telefoni võib ära panna - salvestamine käib taustal',
-  finish: 'Lõpeta',
-  tripFinished: 'Sõit lõppes',
-  getGpsSum: (odometer, km) => `${odometer} + ${km} km GPS järgi`,
-  odometerEnd: 'Odomeeter lõpus, km',
-  comment: 'Kommentaar',
-  commentPlaceholder: 'Näiteks: kohtumine kliendiga',
-  discardTrip: 'Ära salvesta sõitu',
-  save: 'Salvesta päevikusse',
-  report: 'Päevik',
-  kmWork: 'km tööd',
-  toPay: 'maksta',
-  getReportMeta: (driver, car, rate) => `Juht: ${driver} · ${car} · ${rate} €/km`,
-  reportMissing: 'Päeviku jaoks on vaja juhti, auto numbrit ja firmat - täida need seadetes.',
-  noWorkTrips: 'Sel kuul töösõite pole',
-  pdf: 'PDF',
-  toAccountant: 'Raamatupidajale',
-  previousMonth: 'Eelmine kuu',
-  nextMonth: 'Järgmine kuu',
-  getRouteOdometer: (route, from, to) => `${route} · odomeeter ${from} → ${to}`,
-  date: 'Kuupäev',
-  compensation: 'Hüvitis',
-  kind: 'Liik',
-  odometerStart: 'Odomeeter algus',
-  odometerFinish: 'Odomeeter lõpp',
-  edits: 'Muudatuste ajalugu',
-  deleteTrip: 'Kustuta sõit',
-  deleteConfirm: 'Sõit kaob päevikust. Kustutamise kirje jääb ajalukku.',
-  deleteAction: 'Kustuta',
-  editFields: { kind: 'liik', purpose: 'eesmärk', odometerStart: 'odomeeter algus', odometerEnd: 'odomeeter lõpp', distanceKm: 'km' },
-  recorded: (isManual) => `salvestatud ${isManual ? 'käsitsi' : 'automaatselt'}`,
-  autoDetection: 'Sõitude automaatne tuvastus',
-  autoDetectionText: 'Sõidud salvestuvad ise ka siis, kui äpp on suletud',
+  carPlate: 'Auto number',
+  carModel: 'Mudel',
   odometerSettingsHint: 'Kontrolli armatuurlaualt. Uued sõidud jätkavad siit.',
-  rate: 'Määr, €/km',
-  rateHint: 'Maksuvaba maksimum - 0,50 €/km',
-  regCode: 'Registrikood',
-  accountantEmail: 'Raamatupidaja e-post',
-  optional: 'valikuline',
-  language: 'Keel',
-  privacyNote: 'Andmed on ainult selles telefonis. Sõitude muudatuste ajalugu ei kustutata - EMTA kontrolli jaoks.',
-  unknownPlace: 'Aadressita',
+  groupApp: 'Rakendus',
+  accessTitle: 'Sõitude salvestamine',
+  accessStatuses: {
+    always: 'Ise, kui äpp on taustal, mitte suletud',
+    whenInUse: 'Ainult pärast «Alusta sõitu»',
+    none: 'Asukoht on väljas - km odomeetri järgi',
+  },
+  notificationsTitle: 'Teavitused',
+  notificationsOn: 'Sees',
+  notificationsOff: 'Väljas',
+  openSettings: 'Ava iOS-i seaded',
   restartOnboarding: 'Läbi tutvustus uuesti',
-  back: 'Tagasi',
-  sampleBadge: 'näidis',
-  sampleText: 'Nii näeb kuu päevik välja. Vajuta PDF, et näha dokumenti raamatupidajale. Näidis kaob, kui tekivad sinu töösõidud.',
-  sampleHide: 'Peida näidis',
-  close: 'Sulge',
-  share: 'Jaga',
+  unknownPlace: 'Aadressita',
+  welcomeTitles: { ee: 'Kuni 550 € kuus oma auto eest', fi: '0,55 € iga töökilomeetri eest' },
+  welcomeTexts: {
+    ee: 'Kui sõidad tööasjus oma autoga, saad hüvitist maksuvabalt. Vaja on ainult sõidupäevikut - Oma Auto peab seda sinu eest.',
+    fi: 'Kui sõidad tööasjus oma autoga, saad kilometrikorvaus’t maksuvabalt. Vaja on ainult sõidupäevikut - Oma Auto peab seda sinu eest.',
+  },
+  firstTripHint: 'Vajuta, kui istud autosse - ülejäänu arvutame ise',
+  viewReports: 'Vaata aruandeid',
+  offerNotificationsText: 'Luba teavitused - tuletame sõitu meelde, kui istud autosse.',
+  tripTime: 'aeg',
+  planLifetime: 'Igaveseks',
+  getPlanLifetimePrice: (price) => `${price} ühekordselt`,
+  country: 'Riik',
+  countryNames: { ee: 'Eesti', fi: 'Soome' },
+  noLimit: 'piiranguta',
+  getRateHint: (rate) => `Maksuvaba maksimum - ${rate} €/km`,
+  groupAutomation: 'Automaatika',
+  groupSubscription: 'Tellimus',
+  changePlan: 'Muuda paketti',
+  getPlanYearStorePrice: (price) => `${price} aastas`,
+  payBuy: 'Telli',
+  restoreNothing: 'Oste ei leitud',
+  subscriptionNone: 'Tellimust pole',
+  getSubscriptionUntil: (plan, date) => `Oma Auto Pro · ${plan}, kuni ${date}`,
+  subscriptionLifetimeActive: 'Oma Auto Pro · igaveseks',
+  manageSubscription: 'Halda tellimust',
+  subscribe: 'Telli Oma Auto Pro',
+  dataLocal: 'Andmed on ainult selles telefonis',
+  carTripStartedTitle: 'Sõit algas',
+  carTripStartedBody: 'Telefon ühendus autoga. Sõit lõpeb ise, kui ühendus katkeb.',
+  carNeverConnected: 'Autoga pole veel ühendatud',
+  getCarLastConnected: (dateTime) => `Viimane ühendus autoga: ${dateTime}`,
+  feedbackTitle: 'Kirjuta meile',
+  diagnosticsTitle: 'Diagnostika',
+  diagnosticsCopy: 'Kopeeri',
+  diagnosticsLabels: {
+    location: 'Asukoht',
+    updates: 'Asukoha salvestamine käib',
+    lastPoint: 'Viimane punkt',
+    pointsToday: 'Punkte täna',
+    autoTrip: 'Automaatne sõit',
+    manualTrip: 'Nupuga sõit',
+    carNow: 'CarPlay praegu',
+    carLog: 'CarPlay ühend. / lahut.',
+    notifications: 'Teavitused',
+    log: 'Sündmused',
+    yes: 'jah',
+    no: 'ei',
+    none: 'pole veel',
+  },
+  deviceIdTitle: 'Seadme ID',
+  deviceIdHint: 'Vajuta, et saata. Kulub ära, kui soovid oma andmed kustutada.',
+  feedbackText: 'Mis on ebamugav, mis puudub? Loeme iga sõnumit.',
+  feedbackMessage: 'Sõnum',
+  feedbackContact: 'E-post või telefon, kui ootad vastust (valikuline)',
+  feedbackSent: 'Aitäh, saadetud!',
+  feedbackFailed: 'Saatmine ebaõnnestus. Proovi uuesti.',
 };
 
+const EN_MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+const EN_WEEKDAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
 const EN: Strings = {
-  work: 'Work',
-  personal: 'Personal',
-  pending: 'To classify',
-  manually: 'manual',
   km: 'km',
   minutes: 'min',
-  months: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+  months: EN_MONTHS,
   purposes: ['Client', 'Warehouse', 'Bank', 'Site', 'Meeting', 'Purchase'],
-  defaultPurpose: 'Client',
-  reviewBody: 'Was it a work trip?',
-  getReviewTitle: (km) => `Trip of ${km} km ended`,
-  liveTitle: 'Work trip',
-  startTrip: 'Start a work trip',
-  tabTrips: 'Trips',
-  tabReport: 'Report',
-  settings: 'Settings',
-  done: 'Done',
+  liveTitle: 'Trip',
   cancel: 'Cancel',
+  done: 'Done',
   next: 'Next',
-  start: 'Get started',
-  allow: 'Allow',
-  fillLater: 'Fill in later',
-  welcomeTitle: 'Up to 550 € a month tax-free',
-  welcomeText: 'Driving your own car for work? The app keeps your sõidupäevik - your company pays the compensation tax-free.',
-  howTitle: 'Three steps to a ready log',
-  howSteps: [
-    { title: 'Drive', text: 'Your phone notices the trip and counts the kilometres.' },
-    { title: 'Mark', text: 'One swipe: work or personal.' },
-    { title: 'Get paid', text: 'At month end the log goes to your accountant, the payout is tax-free.' },
-  ],
-  lawNote: 'By law: up to 0.50 €/km and no more than 550 € a month. The log needs the date, purpose and odometer at the start and end of each trip.',
-  carTitle: 'Your car',
-  carPlate: 'Plate number',
-  carModel: 'Model',
+  back: 'Back',
+  close: 'Close',
+  send: 'Send',
+  enable: 'Turn on',
+  home: 'Home',
+  reports: 'Reports',
+  settings: 'Settings',
+  getMonthInReport: (month) => `${month}, in the report`,
+  tripsLabel: 'trips',
+  limitLeft: 'to the limit',
+  startTrip: 'Start a trip',
+  finishTrip: 'Finish the trip',
+  getTripRunning: (minutes) => `Trip in progress · ${minutes}`,
+  getStartOdometer: (odometer) => `start ${odometer}`,
+  offerAutoText: 'Allow location «Always» - trips will record themselves.',
+  offerAutoTextAndroid: 'Allow location «All the time» - trips will record themselves.',
+  trackingServiceTitle: 'Oma Auto notices your trips',
+  trackingServiceTripTitle: 'Trip in progress',
+  trackingServiceBody: 'Kilometres are counted while the app is in the background.',
+  offerAutoAction: 'Allow',
+  offerDismissedNote: 'You can turn it on in settings',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  inReport: 'in the report',
+  getTripsOf: (counted, all) => `${counted} of ${all}`,
+  getDayTitle: (date) => `${EN_WEEKDAYS[date.getDay()] ?? ''}, ${date.getDate()} ${EN_MONTHS[date.getMonth()] ?? ''}`,
+  notCountedTag: 'not counted',
+  sendReport: 'Send the report',
+  noTripsYet: 'No trips yet',
+  noTripsHint: 'They will show up here once you start a trip',
+  showSample: 'See a sample report',
+  sampleTag: 'Sample',
+  viewPdf: 'View PDF',
+  samplePreviewOnly: 'A sample can’t be sent - only viewed',
+  inReportShort: 'in the report',
+  notCountedTitle: 'Don’t count',
+  countTitle: 'Count',
+  notCountedHint: 'the trip won’t go into the report',
+  notCountedOdometerHint: 'the km only keep the odometer consistent',
+  purposeOptional: 'Purpose, can be added later',
+  purposePlaceholder: 'For example: client meeting',
+  odometerStart: 'Odometer start',
+  odometerFinish: 'Odometer end',
+  deleteTrip: 'Delete trip',
+  deleteConfirm: 'The trip disappears from the log. A record of the deletion stays in the history.',
+  deleteAction: 'Delete',
+  newTrip: 'New trip',
   odometerNowKm: 'Odometer now, km',
-  payerTitle: 'Who drives and who pays',
+  odometerLastHint: 'As at the end of the last trip. Check the dashboard.',
+  odometerFirstHint: 'Look at the dashboard and enter the mileage.',
+  go: 'Let’s go',
+  tripFinished: 'Trip finished',
+  getGpsSum: (odometer, km) => `${odometer} + ${km} km by GPS. Check the dashboard.`,
+  howTitle: 'Everything in two buttons',
+  howSteps: [
+    { title: 'Start a trip', text: 'We count the kilometres and the route.' },
+    { title: 'Reports', text: 'You decide which trips to send and can correct them.' },
+    { title: 'Send', text: 'A ready report in one tap.' },
+  ],
+  addTripTitle: 'New trip',
+  addTripAction: 'Add',
+  addTripButton: 'Add a trip',
+  dayLabel: 'Day',
+  timeLabel: 'Time',
+  timeNotSet: 'not set',
+  fromLabel: 'From',
+  toLabel: 'To',
+  placePlaceholder: 'E.g. Tallinn',
+  addModes: { route: 'By route', km: 'Enter km', odometer: 'By odometer' },
+  kmFieldLabel: 'Kilometres',
+  odometerStartShort: 'Start',
+  odometerEndShort: 'End',
+  optionalPurpose: 'Purpose, optional',
+  purposeLabel: 'Purpose',
+  routeCaption: 'by route',
+  routeApproxCaption: 'approximately',
+  routeLoading: 'Finding the route…',
+  routeFailed: 'No route found - enter the km',
+  routeNeedsPlaces: 'Enter where from and where to',
+  manualTag: 'added',
+  getOverlapTitle: (km) => `The odometer overlaps the next trip by ${km} km`,
+  overlapText: 'The next trip starts before this one ends.',
+  shiftOdometerAction: 'Shift the odometer of later trips',
+  keepOdometerAction: 'Leave as is',
+  getPayTitle: (trialDays) => (trialDays === 7 ? 'A week free' : `${trialDays} days free`),
+  payText: 'Drive and see how much adds up. Then pick a plan.',
+  payLockedTitle: 'Your free trial has ended',
+  payLockedText: 'Pick a plan to keep the log going. All your trips are kept.',
+  getTrialButton: (trialDays) => (trialDays === 7 ? 'Try free for a week' : `Try free for ${trialDays} days`),
+  getTrialLeft: (daysLeft) => `Free trial · ${daysLeft} days left`,
+  payChecks: ['A log your accountant and the tax office accept', 'Pays for itself with the first trip', 'No spreadsheets - one button'],
+  planYear: 'Year',
+  getPlanYearPrice: (price, perMonth) => `${price} a year · ${perMonth} a month`,
+  planYearBadge: '−40%',
+  planMonth: 'Month',
+  getPlanMonthPrice: (price) => `${price} a month`,
+  getPayTerms: (yearPrice, monthPrice) => `The subscription at ${yearPrice} a year or ${monthPrice} a month renews automatically until you cancel it.`,
+  payCancelIos: 'Cancel any time in iPhone settings.',
+  payCancelAndroid: 'Cancel any time in Google Play.',
+  payTermsLink: 'Terms',
+  payPrivacyLink: 'Privacy',
+  payRestore: 'Restore purchases',
+  formatPrice: getDotPrice,
+  groupMoney: 'Money',
+  rate: 'Rate, €/km',
+  limit: 'Limit',
+  getLimitPerMonth: (euro) => `${euro} € a month`,
+  groupReport: 'For the report',
+  reportDetailsTitle: 'The log also needs',
   driver: 'Driver',
   driverPlaceholder: 'First and last name',
   company: 'Company paying the compensation',
   companyPlaceholder: 'Company name',
   companySearchHint: 'Start typing - we search the business register',
   getRegCode: (code) => `Registry code ${code}`,
-  modeTitle: 'How to record trips',
-  modeAutoTitle: 'Automatically',
-  modeAutoText: 'Trips record themselves. You only mark work or personal.',
-  modeManualTitle: 'With a button',
-  modeManualText: 'Tap «start» before a work trip and confirm the odometer.',
-  permissionsNote: 'iOS will now ask for permissions: choose «Always» for location, otherwise trips are missed while the app is closed. Routes stay on your phone.',
-  monthWorkKm: (km) => `tax-free · ${km} km of work trips`,
-  monthLeft: (euro) => `${euro} € left to the 550 € limit`,
-  swipeHint: 'right work, left personal',
-  foundAutomatically: 'Found automatically',
-  ifWork: (km, euro) => `${km} km · as work: +${euro} €`,
-  noTrips: 'No trips yet',
-  noTripsHint: 'Turn on auto detection and trips will be found on their own. Or start a work trip with the button.',
-  trackingOffTitle: 'Auto detection is off',
-  trackingOffText: 'Location «Always» is needed to find trips even when the app is closed.',
-  trackingOffButton: 'Turn on',
-  odometerNow: 'Odometer now',
-  odometerHint: 'We filled in the end of your last trip. Check it against the dashboard.',
-  odometerFirstHint: 'Look at the dashboard and enter the mileage.',
-  odometerLabel: 'Reading, km',
-  purpose: 'Trip purpose',
-  confirmStart: 'Correct, let’s go',
-  driving: 'Work trip in progress',
-  gpsKm: 'km by GPS',
-  getStartOdometer: (odometer) => `Start: odometer ${odometer}`,
-  backgroundHint: 'You can put the phone away - recording runs in the background',
-  finish: 'Finish',
-  tripFinished: 'Trip finished',
-  getGpsSum: (odometer, km) => `${odometer} + ${km} km by GPS`,
-  odometerEnd: 'Odometer at the end, km',
-  comment: 'Comment',
-  commentPlaceholder: 'For example: client meeting',
-  discardTrip: 'Don’t save this trip',
-  save: 'Save to the log',
-  report: 'Log',
-  kmWork: 'km of work',
-  toPay: 'to pay',
-  getReportMeta: (driver, car, rate) => `Driver: ${driver} · ${car} · ${rate} €/km`,
-  reportMissing: 'The log needs the driver, plate number and company - fill them in settings.',
-  noWorkTrips: 'No work trips this month',
-  pdf: 'PDF',
-  toAccountant: 'To accountant',
-  previousMonth: 'Previous month',
-  nextMonth: 'Next month',
-  getRouteOdometer: (route, from, to) => `${route} · odometer ${from} → ${to}`,
-  date: 'Date',
-  compensation: 'Compensation',
-  kind: 'Type',
-  odometerStart: 'Odometer start',
-  odometerFinish: 'Odometer end',
-  edits: 'Edit history',
-  deleteTrip: 'Delete trip',
-  deleteConfirm: 'The trip disappears from the log. A record of the deletion stays in the history.',
-  deleteAction: 'Delete',
-  editFields: { kind: 'type', purpose: 'purpose', odometerStart: 'odometer start', odometerEnd: 'odometer end', distanceKm: 'km' },
-  recorded: (isManual) => `recorded ${isManual ? 'manually' : 'automatically'}`,
-  autoDetection: 'Automatic trip detection',
-  autoDetectionText: 'Trips record themselves, even when the app is closed',
+  carPlate: 'Plate number',
+  carModel: 'Model',
   odometerSettingsHint: 'Check it against the dashboard. New trips continue from here.',
-  rate: 'Rate, €/km',
-  rateHint: 'Tax-free maximum - 0.50 €/km',
-  regCode: 'Registry code',
-  accountantEmail: 'Accountant email',
-  optional: 'optional',
-  language: 'Language',
-  privacyNote: 'Data is stored only on this phone. Trip edit history is never deleted - in case of a tax audit.',
-  unknownPlace: 'No address',
+  groupApp: 'App',
+  accessTitle: 'Trip recording',
+  accessStatuses: {
+    always: 'Automatic while the app is in the background, not closed',
+    whenInUse: 'Only after «Start a trip»',
+    none: 'Location is off - km from the odometer',
+  },
+  notificationsTitle: 'Notifications',
+  notificationsOn: 'On',
+  notificationsOff: 'Off',
+  openSettings: 'Open iOS settings',
   restartOnboarding: 'Show the introduction again',
-  back: 'Back',
-  sampleBadge: 'sample',
-  sampleText: 'This is how the monthly log will look. Tap PDF to see the document for your accountant. The sample disappears once you have your own work trips.',
-  sampleHide: 'Hide sample',
-  close: 'Close',
-  share: 'Share',
+  unknownPlace: 'No address',
+  welcomeTitles: { ee: 'Up to 550 € a month for your own car', fi: '0.55 € for every work kilometre' },
+  welcomeTexts: {
+    ee: 'If you drive your own car for work, you can get compensation tax-free. All it takes is a trip log - Oma Auto keeps it for you.',
+    fi: 'If you drive your own car for work, you can get kilometrikorvaus tax-free. All it takes is a trip log - Oma Auto keeps it for you.',
+  },
+  firstTripHint: 'Tap when you get in the car - we count the rest',
+  viewReports: 'See reports',
+  offerNotificationsText: 'Allow notifications - we remind you about the trip when you get in the car.',
+  tripTime: 'time',
+  planLifetime: 'Lifetime',
+  getPlanLifetimePrice: (price) => `${price} once`,
+  country: 'Country',
+  countryNames: { ee: 'Estonia', fi: 'Finland' },
+  noLimit: 'no limit',
+  getRateHint: (rate) => `Tax-free maximum - ${rate} €/km`,
+  groupAutomation: 'Automation',
+  groupSubscription: 'Subscription',
+  changePlan: 'Change plan',
+  getPlanYearStorePrice: (price) => `${price} a year`,
+  payBuy: 'Subscribe',
+  restoreNothing: 'No purchases found',
+  subscriptionNone: 'No subscription',
+  getSubscriptionUntil: (plan, date) => `Oma Auto Pro · ${plan}, until ${date}`,
+  subscriptionLifetimeActive: 'Oma Auto Pro · lifetime',
+  manageSubscription: 'Manage subscription',
+  subscribe: 'Get Oma Auto Pro',
+  dataLocal: 'Data is stored only on this phone',
+  carTripStartedTitle: 'Trip started',
+  carTripStartedBody: 'Your phone connected to the car. The trip ends by itself when it disconnects.',
+  carNeverConnected: 'No car connection yet',
+  getCarLastConnected: (dateTime) => `Last car connection: ${dateTime}`,
+  feedbackTitle: 'Write to us',
+  diagnosticsTitle: 'Diagnostics',
+  diagnosticsCopy: 'Copy',
+  diagnosticsLabels: {
+    location: 'Location',
+    updates: 'Location updates running',
+    lastPoint: 'Last point',
+    pointsToday: 'Points today',
+    autoTrip: 'Auto trip',
+    manualTrip: 'Manual trip',
+    carNow: 'CarPlay now',
+    carLog: 'CarPlay connect / disconnect',
+    notifications: 'Notifications',
+    log: 'Events',
+    yes: 'yes',
+    no: 'no',
+    none: 'not yet',
+  },
+  deviceIdTitle: 'Device ID',
+  deviceIdHint: 'Tap to share. Useful if you want your data deleted.',
+  feedbackText: 'What is inconvenient, what is missing? We read every message.',
+  feedbackMessage: 'Message',
+  feedbackContact: 'Email or phone if you want a reply (optional)',
+  feedbackSent: 'Thanks, sent!',
+  feedbackFailed: 'Could not send. Please try again.',
 };
 
 export const STRINGS_BY_LANGUAGE: Record<Language, Strings> = { ru: RU, et: ET, en: EN };

@@ -10,6 +10,10 @@ const MONTH_NAMES_ET = ['jaanuar', 'veebruar', 'märts', 'aprill', 'mai', 'juuni
 
 export const getMonthNameEt = (month: number): string => MONTH_NAMES_ET[month] ?? '';
 
+const MONTH_NAMES_FI = ['tammikuu', 'helmikuu', 'maaliskuu', 'huhtikuu', 'toukokuu', 'kesäkuu', 'heinäkuu', 'elokuu', 'syyskuu', 'lokakuu', 'marraskuu', 'joulukuu'];
+
+export const getMonthNameFi = (month: number): string => MONTH_NAMES_FI[month] ?? '';
+
 const getTwoDigits = (value: number): string => String(value).padStart(2, '0');
 
 export const getDateText = (timestamp: number): string => {
@@ -26,3 +30,5 @@ export const getFullDateText = (timestamp: number): string => {
   const date = new Date(timestamp);
   return `${getDateText(timestamp)}.${date.getFullYear()}`;
 };
+
+export const getCapitalized = (text: string): string => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;

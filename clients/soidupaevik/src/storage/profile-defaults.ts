@@ -1,7 +1,5 @@
-import { DEFAULT_RATE_EUR_PER_KM } from '../constants';
+import { COUNTRY_RULES, type Country } from '../country/country';
 import type { LanguageSetting } from '../i18n/strings';
-
-export type TrackingMode = 'auto' | 'manual';
 
 export type Profile = {
   driverName: string;
@@ -10,8 +8,7 @@ export type Profile = {
   companyName: string;
   companyRegCode: string;
   ratePerKm: number;
-  accountantEmail: string;
-  mode: TrackingMode;
+  country: Country;
   language: LanguageSetting;
   isOnboarded: boolean;
 };
@@ -22,9 +19,8 @@ export const EMPTY_PROFILE: Profile = {
   carModel: '',
   companyName: '',
   companyRegCode: '',
-  ratePerKm: DEFAULT_RATE_EUR_PER_KM,
-  accountantEmail: '',
-  mode: 'auto',
+  ratePerKm: COUNTRY_RULES.ee.ratePerKm,
+  country: 'ee',
   language: 'auto',
   isOnboarded: false,
 };

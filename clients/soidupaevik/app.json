@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Sõidupäevik",
-    "slug": "soidupaevik",
+    "name": "Oma Auto",
+    "slug": "omaauto",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -9,7 +9,7 @@
     "ios": {
       "supportsTablet": false,
       "useCocoaPods": false,
-      "bundleIdentifier": "com.firmandsteady.soidupaevik",
+      "bundleIdentifier": "com.firmandsteady.omaauto",
       "appleTeamId": "29E4G28393",
       "infoPlist": {
         "NSSupportsLiveActivities": true,
@@ -17,27 +17,32 @@
         "NSAppTransportSecurity": {
           "NSAllowsLocalNetworking": true
         }
-      }
+      },
+      "buildNumber": "3"
     },
     "plugins": [
       [
         "expo-location",
         {
-          "locationAlwaysAndWhenInUsePermission": "Sõidupäevik notices your car trips in the background to keep your trip log. Your routes never leave the phone.",
-          "locationWhenInUsePermission": "Sõidupäevik measures the distance of your trips. Your routes never leave the phone.",
-          "isIosBackgroundLocationEnabled": true
+          "locationAlwaysAndWhenInUsePermission": "Oma Auto notices your car trips in the background to keep your trip log. Your routes never leave the phone.",
+          "locationWhenInUsePermission": "Oma Auto measures the distance of your trips. Your routes never leave the phone.",
+          "isIosBackgroundLocationEnabled": true,
+          "isAndroidBackgroundLocationEnabled": true,
+          "isAndroidForegroundServiceEnabled": true
         }
       ],
       [
         "expo-notifications",
         {
-          "enableRemoteNotifications": false
+          "enableRemoteNotifications": false,
+          "icon": "./assets/notification-icon.png",
+          "color": "#16213A"
         }
       ],
       [
         "expo-widgets",
         {
-          "groupIdentifier": "group.com.firmandsteady.soidupaevik",
+          "groupIdentifier": "group.com.firmandsteady.omaauto",
           "widgets": []
         }
       ],
@@ -50,7 +55,33 @@
         }
       ],
       "expo-sqlite",
-      "expo-font"
-    ]
+      "expo-font",
+      "expo-maps",
+      "expo-iap",
+      "./plugins/with-release-signing"
+    ],
+    "android": {
+      "package": "com.firmandsteady.omaauto",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "backgroundColor": "#1A2747"
+      },
+      "predictiveBackGestureEnabled": false,
+      "permissions": [
+        "android.permission.ACCESS_COARSE_LOCATION",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_BACKGROUND_LOCATION",
+        "android.permission.FOREGROUND_SERVICE",
+        "android.permission.FOREGROUND_SERVICE_LOCATION",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "blockedPermissions": [
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ],
+      "versionCode": 3
+    }
   }
 }

@@ -4,6 +4,7 @@ import { createLiveActivity, type LiveActivityEnvironment } from 'expo-widgets';
 
 export type TripActivityProps = {
   title: string;
+  subtitle: string;
   kmLabel: string;
   kmText: string;
   euroText: string;
@@ -12,38 +13,40 @@ export type TripActivityProps = {
 
 const TripActivity = (props: TripActivityProps, environment: LiveActivityEnvironment) => {
   'widget';
-  const accent = environment.isLuminanceReduced ? '#FFFFFF' : '#8FE0B5';
+  const accent = environment.isLuminanceReduced ? '#FFFFFF' : '#4C7DFF';
+  const muted = '#A9B3CC';
   return {
     banner: (
-      <VStack alignment="leading" spacing={6} modifiers={[padding({ all: 16 })]}>
+      <VStack alignment="leading" spacing={2} modifiers={[padding({ horizontal: 14, vertical: 10 })]}>
         <HStack>
-          <Text modifiers={[font({ size: 14, weight: 'semibold' })]}>{props.title}</Text>
+          <Text modifiers={[font({ size: 13, weight: 'semibold' })]}>{props.title}</Text>
           <Spacer />
-          <Text modifiers={[font({ size: 14 })]}>{props.minutesText}</Text>
+          <Text modifiers={[font({ size: 13 }), foregroundStyle(muted)]}>{props.minutesText}</Text>
         </HStack>
         <HStack>
-          <Text modifiers={[font({ size: 40, weight: 'semibold', })]}>{`${props.kmText} ${props.kmLabel}`}</Text>
+          <Text modifiers={[font({ size: 28, weight: 'semibold' })]}>{`${props.kmText} ${props.kmLabel}`}</Text>
           <Spacer />
-          <Text modifiers={[font({ size: 18, weight: 'semibold' }), foregroundStyle(accent)]}>{`+${props.euroText} €`}</Text>
+          <Text modifiers={[font({ size: 18, weight: 'bold' }), foregroundStyle(accent)]}>{props.euroText}</Text>
         </HStack>
+        <Text modifiers={[font({ size: 11 }), foregroundStyle(muted)]}>{props.subtitle}</Text>
       </VStack>
     ),
     compactLeading: <Text modifiers={[foregroundStyle(accent)]}>{`${props.kmText} ${props.kmLabel}`}</Text>,
-    compactTrailing: <Text>{`${props.euroText} €`}</Text>,
+    compactTrailing: <Text modifiers={[foregroundStyle(accent)]}>{props.euroText}</Text>,
     minimal: <Text modifiers={[foregroundStyle(accent)]}>{props.kmText}</Text>,
     expandedLeading: (
       <VStack alignment="leading" modifiers={[padding({ all: 8 })]}>
         <Text modifiers={[font({ size: 12 })]}>{props.title}</Text>
-        <Text modifiers={[font({ size: 28, })]}>{`${props.kmText} ${props.kmLabel}`}</Text>
+        <Text modifiers={[font({ size: 22, weight: 'semibold' })]}>{`${props.kmText} ${props.kmLabel}`}</Text>
       </VStack>
     ),
     expandedTrailing: (
       <VStack alignment="trailing" modifiers={[padding({ all: 8 })]}>
-        <Text modifiers={[font({ size: 12 })]}>{props.minutesText}</Text>
-        <Text modifiers={[font({ size: 20, weight: 'semibold' }), foregroundStyle(accent)]}>{`+${props.euroText} €`}</Text>
+        <Text modifiers={[font({ size: 12 }), foregroundStyle(muted)]}>{props.minutesText}</Text>
+        <Text modifiers={[font({ size: 17, weight: 'bold' }), foregroundStyle(accent)]}>{props.euroText}</Text>
       </VStack>
     ),
-    expandedBottom: <Text modifiers={[font({ size: 12 })]}>Sõidupäevik</Text>,
+    expandedBottom: <Text modifiers={[font({ size: 12 }), foregroundStyle(muted)]}>{props.subtitle}</Text>,
   };
 };
 

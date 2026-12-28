@@ -1,0 +1,20 @@
+Oma Auto has no accounts and no login, and no content visible to other users. A screen recording of the full flow is attached.
+
+1. Purpose and audience: in Estonia and Finland a company may reimburse work trips made in an employee's or owner's personal car tax-free (Estonia: up to 0.50 EUR per km, max 550 EUR per month; Finland: 0.55 EUR per km in 2026), but only if a trip log is kept: date, purpose and odometer at the start and end of every trip. Oma Auto keeps this log on the phone and produces a monthly PDF report. Audience: owners of small companies and employees who drive their own car for work.
+
+2. How to test (no login needed):
+- A short introduction explains the rule and ends with the plans screen. Tap "Try free for a week" to use the app free for 7 days, or buy a plan. Location and notification permissions are asked later, in context, and can be declined.
+- The main screen shows this month's sum and one button, "Start a trip". With no trips yet, tap "See a sample report" to open a clearly marked sample PDF (a sample can only be viewed, not sent).
+- Tap "Start a trip", confirm the odometer and tap "Let's go". Tap "Finish the trip" to save it. Without driving the GPS distance is 0 km; the odometer can be corrected.
+- Reports: the trips of the month. Every trip counts by default; open a trip and switch on "Don't count" to leave it out of the report (it stays for odometer continuity). "Send the report" creates the PDF and opens the iOS share sheet.
+- Settings: country (Estonia / Finland), rate, language, subscription and a feedback form.
+
+3. In-App Purchases: Oma Auto Pro - auto-renewable subscriptions com.firmandsteady.omaauto.pro.monthly (3.99 EUR) and com.firmandsteady.omaauto.pro.yearly (29 EUR), and a one-time non-consumable com.firmandsteady.omaauto.pro.lifetime (39.99 EUR). The subscriptions have no App Store free trial: instead the app itself is free for the first 7 days after the user taps "Try free for a week". After that week the app opens with the plans screen (prices, auto-renewal terms, Terms of Use and Privacy links, Restore purchases) and a plan is needed to continue. Plans are also in Settings > Subscription. To test the purchase, use a Sandbox account; a fresh install always starts with the free week.
+
+4. Background location: used to measure the distance and route of a trip the user started, also while the app is in the background, and - only if the user allows location "Always" - to detect car trips automatically (speed above 15 km/h starts a trip, 5 minutes without movement ends it). Location and routes never leave the device. The Live Activity is shown only during a running trip.
+
+5. CarPlay: the app does not show any CarPlay UI. When the iPhone connects to CarPlay while the app is running in the background, the app starts recording the trip (and shows a local notification "Trip started"); disconnecting ends it. The Live Activity shows the trip on the lock screen and the CarPlay dashboard.
+
+6. External services: our own backend, used to (a) search company names in the public Estonian Business Register (nothing stored), (b) receive anonymous usage events (e.g. "trip started", "report sent"; a random install ID, no location, no personal data, not used for tracking) and (c) receive feedback the user writes in the app, optionally with an email or phone for a reply. Place names come from Apple's geocoder, the trip map from Apple Maps. No advertising, no third-party analytics, no push, no AI services.
+
+7. Regulated topic: the app is a record-keeping tool, not tax or financial advice, and says so in the description and Terms of Use.

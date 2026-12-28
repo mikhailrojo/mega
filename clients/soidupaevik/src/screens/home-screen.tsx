@@ -1,100 +1,175 @@
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { SwipeCard } from '../components/swipe-card';
-import { Button, Muted } from '../components/ui';
-import { getDateText, getEuroText, getKmText } from '../format';
-import type { Strings } from '../i18n/strings';
+import { ReportIcon, SlidersIcon } from '../components/icons';
+import { Button } from '../components/ui';
+import { COUNTRY_RULES } from '../country/country';
+import { getEuroText, getGroupedNumber, getKmText } from '../format';
+import { getActivityMinutesText } from '../live-activity/live-activity';
 import { useStrings } from '../i18n/strings-context';
 import type { Profile } from '../storage/profile';
 import { COLORS, FONTS } from '../theme';
 import { getMonthKey, getMonthSummary } from '../trips/month';
-import type { Trip } from '../trips/trip';
+import { getIsStale } from '../trips/auto-detection';
+import type { AutoTripState, ManualTripState, Trip } from '../trips/trip';
+import { getAutoTripState, getManualTripState, setAutoActivityRefreshed, setManualActivityRefreshed } from '../trips/trip-service';
+
+const POLL_INTERVAL_MS = 2000;
+const PERCENT = 100;
+const CENTS = 100;
+
+export type HomeOffer = {
+  text: string;
+  actionLabel: string;
+  onAccept: () => void;
+  onDismiss: () => void;
+};
 
 type HomeScreenProps = {
   trips: Trip[];
   profile: Profile;
-  isTrackingHealthy: boolean;
+  offer: HomeOffer | null;
+  offerNote: string;
   onStartTrip: () => void;
-  onOpenTrip: (trip: Trip) => void;
-  onClassify: (trip: Trip, isWork: boolean) => void;
+  onFinishTrip: (state: ManualTripState) => void;
+  onFinishAutoTrip: () => void;
+  odometer: number;
+  onOpenReports: () => void;
+  onOpenSampleReport: () => void;
+  isFirstTripHintVisible: boolean;
   onOpenSettings: () => void;
-  onEnableTracking: () => void;
 };
 
-const getTripSubtitle = (trip: Trip, strings: Strings): string => {
-  const kindText = trip.kind === 'work' ? (trip.purpose || strings.work).toLowerCase() : strings.personal.toLowerCase();
-  return `${getDateText(trip.startedAt)} · ${kindText}${trip.source === 'manual' ? ` · ${strings.manually}` : ''}`;
+const getRoundedEuro = (euro: number): string => getEuroText(Math.round(euro * CENTS) / CENTS);
+
+type LiveTrip = {
+  startedAt: number;
+  distanceKm: number;
+  odometerStart: number;
+  manualState: ManualTripState | null;
 };
 
-export const HomeScreen = ({ trips, profile, isTrackingHealthy, onStartTrip, onOpenTrip, onClassify, onOpenSettings, onEnableTracking }: HomeScreenProps) => {
+const getLiveTrip = (manualState: ManualTripState | null, autoState: AutoTripState | null, odometer: number, now: number): LiveTrip | null => {
+  if (manualState !== null) {
+    return { startedAt: manualState.startedAt, distanceKm: manualState.distanceKm, odometerStart: manualState.odometerStart, manualState };
+  }
+  if (autoState !== null && !getIsStale(autoState, now)) {
+    return { startedAt: autoState.startedAt, distanceKm: autoState.distanceKm, odometerStart: odometer, manualState: null };
+  }
+  return null;
+};
+
+const useLiveTrip = (odometer: number): { liveTrip: LiveTrip | null; now: number } => {
+  const [liveTrip, setLiveTrip] = useState<LiveTrip | null>(null);
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    const load = async () => {
+      const manualState = await getManualTripState();
+      const autoState = await getAutoTripState();
+      const currentTime = Date.now();
+      const currentLiveTrip = getLiveTrip(manualState, autoState, odometer, currentTime);
+      setLiveTrip(currentLiveTrip);
+      setNow(currentTime);
+      if (manualState !== null) {
+        await setManualActivityRefreshed(manualState);
+        return;
+      }
+      if (autoState !== null && currentLiveTrip !== null) {
+        await setAutoActivityRefreshed(autoState);
+      }
+    };
+    void load();
+    const timer = setInterval(() => void load(), POLL_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [odometer]);
+  return { liveTrip, now };
+};
+
+export const HomeScreen = ({ trips, profile, offer, offerNote, onStartTrip, onFinishTrip, onFinishAutoTrip, odometer, onOpenReports, onOpenSampleReport, onOpenSettings, isFirstTripHintVisible }: HomeScreenProps) => {
   const strings = useStrings();
   const insets = useSafeAreaInsets();
   const [monthKey] = useState(() => getMonthKey(Date.now()));
-  const summary = getMonthSummary(trips, monthKey, profile.ratePerKm);
-  const pendingTrips = trips.filter((trip) => trip.kind === 'pending');
-  const classifiedTrips = trips.filter((trip) => trip.kind !== 'pending');
-  const carText = profile.carModel || profile.carPlate;
+  const summary = getMonthSummary(trips, monthKey, profile.ratePerKm, COUNTRY_RULES[profile.country].monthlyLimitEur);
+  const isFirstLaunch = trips.length === 0;
+  const { liveTrip, now } = useLiveTrip(odometer);
   return (
-    <View style={homeStyles.screen}>
-      <ScrollView contentContainerStyle={[homeStyles.content, { paddingTop: insets.top + 16 }]}>
-        <View style={homeStyles.header}>
-          <Text style={homeStyles.headerText}>{carText ? `${strings.months[monthKey.month]} · ${carText}` : strings.months[monthKey.month]}</Text>
-          <Pressable accessibilityRole="button" onPress={onOpenSettings} hitSlop={12}>
-            <Text style={homeStyles.headerLink}>{strings.settings}</Text>
-          </Pressable>
-        </View>
-        {!isTrackingHealthy ? (
-          <View style={homeStyles.problem}>
-            <Text style={homeStyles.problemTitle}>{strings.trackingOffTitle}</Text>
-            <Text style={homeStyles.problemText}>{strings.trackingOffText}</Text>
-            <Pressable accessibilityRole="button" onPress={onEnableTracking} style={homeStyles.problemButton}>
-              <Text style={homeStyles.problemButtonText}>{strings.trackingOffButton}</Text>
-            </Pressable>
+    <View style={[homeStyles.screen, { paddingTop: insets.top + 12 }]}>
+      <View style={homeStyles.topBar}>
+        <Pressable accessibilityRole="button" onPress={onOpenReports} style={homeStyles.reportsButton}>
+          <ReportIcon />
+          <Text style={homeStyles.reportsText}>{strings.reports}</Text>
+        </Pressable>
+        <Pressable accessibilityRole="button" accessibilityLabel={strings.settings} onPress={onOpenSettings} style={homeStyles.roundButton}>
+          <SlidersIcon />
+        </Pressable>
+      </View>
+      <View style={homeStyles.content}>
+        <Text style={homeStyles.label}>{strings.getMonthInReport(strings.months[monthKey.month] ?? '')}</Text>
+        <Text style={homeStyles.sum} adjustsFontSizeToFit numberOfLines={1}>{`${getRoundedEuro(summary.compensationEur)} €`}</Text>
+        <View style={homeStyles.stats}>
+          <View>
+            <Text style={homeStyles.label}>{strings.km}</Text>
+            <Text style={homeStyles.statValue}>{getKmText(summary.workKm)}</Text>
           </View>
-        ) : null}
-        <View style={homeStyles.summary}>
-          <Text style={homeStyles.euro} adjustsFontSizeToFit numberOfLines={1}>{`${getEuroText(Math.round(summary.compensationEur))} €`}</Text>
-          <Muted>{strings.monthWorkKm(getKmText(summary.workKm))}</Muted>
+          <View>
+            <Text style={homeStyles.label}>{strings.tripsLabel}</Text>
+            <Text style={homeStyles.statValue}>{summary.workTrips}</Text>
+          </View>
+          {summary.leftEur === null ? null : (
+            <View>
+              <Text style={homeStyles.label}>{strings.limitLeft}</Text>
+              <Text style={homeStyles.statValue}>{`${getRoundedEuro(summary.leftEur)} €`}</Text>
+            </View>
+          )}
+        </View>
+        {summary.limitShare === null ? null : (
           <View style={homeStyles.progressTrack}>
-            <View style={[homeStyles.progressFill, { width: `${Math.round(summary.limitShare * 100)}%` }]} />
+            <View style={[homeStyles.progressFill, { width: `${Math.round(summary.limitShare * PERCENT)}%` }]} />
           </View>
-          <Text style={homeStyles.small}>{strings.monthLeft(getEuroText(Math.round(summary.leftEur)))}</Text>
-        </View>
-        {pendingTrips.length > 0 ? (
-          <View style={homeStyles.section}>
-            <View style={homeStyles.sectionHeader}>
-              <Text style={homeStyles.small}>{`${strings.pending} · ${pendingTrips.length}`}</Text>
-              <Text style={homeStyles.small}>{strings.swipeHint}</Text>
-            </View>
-            {pendingTrips.map((trip) => (
-              <SwipeCard key={trip.id} trip={trip} ratePerKm={profile.ratePerKm} onClassify={onClassify} />
-            ))}
-          </View>
-        ) : null}
-        <View>
-          <Text style={[homeStyles.small, homeStyles.listTitle]}>{strings.tabTrips}</Text>
-          {classifiedTrips.length === 0 && pendingTrips.length === 0 ? (
-            <View style={homeStyles.empty}>
-              <Text style={homeStyles.emptyTitle}>{strings.noTrips}</Text>
-              <Muted>{strings.noTripsHint}</Muted>
-            </View>
-          ) : null}
-          {classifiedTrips.map((trip) => (
-            <Pressable key={trip.id} accessibilityRole="button" onPress={() => onOpenTrip(trip)} style={homeStyles.tripRow}>
-              <View style={[homeStyles.dot, { backgroundColor: trip.kind === 'work' ? COLORS.green : COLORS.personal }]} />
-              <View style={homeStyles.tripText}>
-                <Text style={homeStyles.tripRoute} numberOfLines={1}>{`${trip.startLabel || '…'} → ${trip.endLabel || '…'}`}</Text>
-                <Text style={homeStyles.small}>{getTripSubtitle(trip, strings)}</Text>
+        )}
+      </View>
+      <View style={[homeStyles.footer, { paddingBottom: insets.bottom + 12 }]}>
+        {liveTrip !== null ? (
+          <>
+            <View style={homeStyles.live}>
+              <View style={homeStyles.liveHeader}>
+                <View style={homeStyles.liveDot} />
+                <Text style={homeStyles.label}>{strings.getTripRunning(getActivityMinutesText(liveTrip.startedAt, now, strings.minutes))}</Text>
               </View>
-              <Text style={homeStyles.tripKm}>{getKmText(trip.distanceKm)}</Text>
-            </Pressable>
-          ))}
-        </View>
-      </ScrollView>
-      <View style={homeStyles.footer}>
-        <Button title={strings.startTrip} onPress={onStartTrip} />
+              <View style={homeStyles.liveRow}>
+                <View>
+                  <Text style={homeStyles.liveKm}>{`${getKmText(liveTrip.distanceKm)} ${strings.km}`}</Text>
+                  <Text style={homeStyles.liveEuro}>{`+${getRoundedEuro(liveTrip.distanceKm * profile.ratePerKm)} €`}</Text>
+                </View>
+                <Text style={homeStyles.label}>{strings.getStartOdometer(getGroupedNumber(liveTrip.odometerStart))}</Text>
+              </View>
+            </View>
+            <Button title={strings.finishTrip} variant="accent" onPress={() => (liveTrip.manualState === null ? onFinishAutoTrip() : onFinishTrip(liveTrip.manualState))} />
+          </>
+        ) : (
+          <>
+            {offer !== null ? (
+              <View style={homeStyles.offer}>
+                <Text style={homeStyles.offerText}>{offer.text}</Text>
+                <Pressable accessibilityRole="button" onPress={offer.onAccept} hitSlop={8}>
+                  <Text style={homeStyles.offerAction}>{offer.actionLabel}</Text>
+                </Pressable>
+                <Pressable accessibilityRole="button" accessibilityLabel={strings.close} onPress={offer.onDismiss} hitSlop={12}>
+                  <Text style={homeStyles.offerClose}>×</Text>
+                </Pressable>
+              </View>
+            ) : null}
+            {offer === null && offerNote !== '' ? <Text style={homeStyles.offerNote}>{offerNote}</Text> : null}
+            {isFirstLaunch && isFirstTripHintVisible && offer === null ? <Text style={homeStyles.offerNote}>{strings.firstTripHint}</Text> : null}
+            <Button title={strings.startTrip} onPress={onStartTrip} />
+            {isFirstLaunch ? (
+              <Pressable accessibilityRole="button" onPress={onOpenSampleReport} style={homeStyles.ghost}>
+                <Text style={homeStyles.ghostText}>{strings.viewReports}</Text>
+              </Pressable>
+            ) : null}
+          </>
+        )}
       </View>
     </View>
   );
@@ -102,29 +177,29 @@ export const HomeScreen = ({ trips, profile, isTrackingHealthy, onStartTrip, onO
 
 const homeStyles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: COLORS.background },
-  content: { paddingHorizontal: 22, gap: 22, paddingBottom: 24 },
-  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline' },
-  headerText: { fontFamily: FONTS.regular, fontSize: 15, color: COLORS.muted, textTransform: 'capitalize' },
-  headerLink: { fontFamily: FONTS.medium, fontSize: 15, color: COLORS.ink },
-  problem: { borderRadius: 16, backgroundColor: COLORS.warnSoft, padding: 16, gap: 8 },
-  problemTitle: { fontFamily: FONTS.semibold, fontSize: 16, color: COLORS.warnInk },
-  problemText: { fontFamily: FONTS.regular, fontSize: 14, lineHeight: 20, color: COLORS.warnInk },
-  problemButton: { height: 44, borderRadius: 12, backgroundColor: COLORS.warnInk, alignItems: 'center', justifyContent: 'center' },
-  problemButtonText: { fontFamily: FONTS.medium, fontSize: 15, color: COLORS.white },
-  summary: { gap: 10 },
-  euro: { fontFamily: FONTS.number, fontSize: 64, lineHeight: 76, letterSpacing: -2, color: COLORS.ink },
-  progressTrack: { height: 6, borderRadius: 3, backgroundColor: COLORS.line, overflow: 'hidden' },
-  progressFill: { height: 6, backgroundColor: COLORS.green },
-  small: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted },
-  section: { gap: 8 },
-  sectionHeader: { flexDirection: 'row', justifyContent: 'space-between' },
-  listTitle: { paddingBottom: 6 },
-  empty: { paddingVertical: 24, gap: 6 },
-  emptyTitle: { fontFamily: FONTS.medium, fontSize: 18, color: COLORS.ink },
-  tripRow: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 13, borderTopWidth: 1, borderTopColor: COLORS.softLine },
-  dot: { width: 8, height: 8, borderRadius: 4 },
-  tripText: { flex: 1 },
-  tripRoute: { fontFamily: FONTS.medium, fontSize: 15, color: COLORS.ink },
-  tripKm: { fontFamily: FONTS.number, fontSize: 20, lineHeight: 26, color: COLORS.ink },
-  footer: { paddingHorizontal: 22, paddingVertical: 12 },
+  topBar: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingHorizontal: 22 },
+  reportsButton: { height: 40, borderRadius: 20, backgroundColor: COLORS.chip, flexDirection: 'row', alignItems: 'center', gap: 7, paddingHorizontal: 14 },
+  reportsText: { fontFamily: FONTS.medium, fontSize: 15, color: COLORS.ink },
+  roundButton: { width: 40, height: 40, borderRadius: 20, backgroundColor: COLORS.chip, alignItems: 'center', justifyContent: 'center' },
+  content: { flex: 1, paddingHorizontal: 22, paddingTop: 28, gap: 10 },
+  label: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted },
+  sum: { fontFamily: FONTS.number, fontSize: 64, lineHeight: 74, letterSpacing: -2, color: COLORS.ink },
+  stats: { flexDirection: 'row', gap: 24 },
+  statValue: { fontFamily: FONTS.semibold, fontSize: 20, lineHeight: 26, color: COLORS.ink },
+  progressTrack: { height: 4, borderRadius: 2, backgroundColor: COLORS.line, overflow: 'hidden', marginTop: 6 },
+  progressFill: { height: 4, backgroundColor: COLORS.accent },
+  offer: { flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: 1, borderTopColor: COLORS.softLine, paddingTop: 12 },
+  offerText: { flex: 1, fontFamily: FONTS.regular, fontSize: 13, lineHeight: 18, color: COLORS.muted },
+  offerAction: { fontFamily: FONTS.semibold, fontSize: 13, color: COLORS.ground, textDecorationLine: 'underline' },
+  offerClose: { fontFamily: FONTS.regular, fontSize: 20, lineHeight: 20, color: COLORS.faint },
+  offerNote: { fontFamily: FONTS.regular, fontSize: 13, color: COLORS.muted, textAlign: 'center' },
+  footer: { paddingHorizontal: 22, paddingTop: 8, gap: 10 },
+  ghost: { height: 42, borderRadius: 13, backgroundColor: COLORS.chip, alignItems: 'center', justifyContent: 'center' },
+  ghostText: { fontFamily: FONTS.medium, fontSize: 15, color: COLORS.ink },
+  live: { borderTopWidth: 1, borderTopColor: COLORS.softLine, paddingTop: 12, gap: 4 },
+  liveHeader: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  liveDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: COLORS.accent },
+  liveRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end' },
+  liveKm: { fontFamily: FONTS.number, fontSize: 44, lineHeight: 50, letterSpacing: -1.4, color: COLORS.ink },
+  liveEuro: { fontFamily: FONTS.semibold, fontSize: 17, color: COLORS.accent },
 });

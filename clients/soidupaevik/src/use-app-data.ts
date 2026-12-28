@@ -1,39 +1,51 @@
 import { useCallback, useEffect, useState } from 'react';
 import { AppState } from 'react-native';
 
+import { getIsNotificationGranted } from './notifications/notifications';
 import { getTrips } from './storage/database';
 import { EMPTY_PROFILE, getOdometer, getProfile, type Profile } from './storage/profile';
-import { getIsBackgroundLocationGranted, getIsTracking, setTrackingStarted } from './tracking/tracking';
+import { getAccessLevel, getIsTracking, setTrackingStarted, setTrackingStopped, type AccessLevel } from './tracking/tracking';
 import type { Trip } from './trips/trip';
-import { setMissingPlaceLabels, setStaleAutoTripClosed } from './trips/trip-service';
+import { getManualTripState, setMissingPlaceLabels, setStaleAutoTripClosed } from './trips/trip-service';
 
 export type AppData = {
   trips: Trip[];
   profile: Profile;
   odometer: number;
-  isTrackingHealthy: boolean;
+  accessLevel: AccessLevel;
+  isNotificationGranted: boolean;
   isLoaded: boolean;
 };
 
-const INITIAL_DATA: AppData = { trips: [], profile: EMPTY_PROFILE, odometer: 0, isTrackingHealthy: true, isLoaded: false };
+const INITIAL_DATA: AppData = { trips: [], profile: EMPTY_PROFILE, odometer: 0, accessLevel: 'none', isNotificationGranted: false, isLoaded: false };
 
-const getTrackingHealth = async (profile: Profile): Promise<boolean> => {
-  if (profile.mode === 'manual' || !profile.isOnboarded) {
-    return true;
+const setTrackingAligned = async (accessLevel: AccessLevel): Promise<undefined> => {
+  const isTripActive = (await getManualTripState()) !== null;
+  const isTracking = await getIsTracking();
+  if ((accessLevel === 'always' || isTripActive) && !isTracking) {
+    return setTrackingStarted(isTripActive);
   }
-  if (!(await getIsBackgroundLocationGranted())) {
-    return false;
+  if (accessLevel !== 'always' && !isTripActive && isTracking) {
+    return setTrackingStopped();
   }
-  if (!(await getIsTracking())) {
-    await setTrackingStarted();
-  }
-  return getIsTracking();
+  return undefined;
 };
 
 const getLoadedAppData = async (): Promise<AppData> => {
   await setStaleAutoTripClosed(Date.now());
   const profile = await getProfile();
-  return { trips: await getTrips(), profile, odometer: await getOdometer(), isTrackingHealthy: await getTrackingHealth(profile), isLoaded: true };
+  const accessLevel = await getAccessLevel();
+  if (profile.isOnboarded) {
+    await setTrackingAligned(accessLevel);
+  }
+  return {
+    trips: await getTrips(),
+    profile,
+    odometer: await getOdometer(),
+    accessLevel,
+    isNotificationGranted: await getIsNotificationGranted(),
+    isLoaded: true,
+  };
 };
 
 const getLabeledAppData = async (): Promise<AppData> => {

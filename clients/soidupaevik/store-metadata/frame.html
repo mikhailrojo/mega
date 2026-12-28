@@ -1,0 +1,143 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600;700&display=swap">
+<style>
+  :root {
+    --ground-top: #1d2b4b;
+    --ground-bottom: #0f172b;
+    --accent: #4c7dff;
+    --width: 1320px;
+    --height: 2868px;
+    --unit: 13.2px;
+    --device-top: 690px;
+    --device-width: 960px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: var(--width);
+    height: var(--height);
+    overflow: hidden;
+  }
+
+  body {
+    position: relative;
+    background: linear-gradient(172deg, var(--ground-top) 0%, var(--ground-bottom) 100%);
+    font-family: 'Geist', sans-serif;
+    color: #ffffff;
+  }
+
+  .road {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--unit) * -10);
+    width: calc(var(--unit) * 1.2);
+    height: calc(var(--unit) * 70);
+    transform: translateX(-50%);
+    background: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0 calc(var(--unit) * 5), transparent calc(var(--unit) * 5) calc(var(--unit) * 9));
+  }
+
+  .glow {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--device-top) + var(--unit) * 8);
+    width: calc(var(--device-width) * 1.2);
+    height: calc(var(--device-width) * 1.2);
+    transform: translateX(-50%);
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(76, 125, 255, 0.5), transparent);
+    filter: blur(calc(var(--unit) * 4));
+  }
+
+  .copy {
+    position: absolute;
+    top: calc(var(--unit) * 12);
+    left: calc(var(--unit) * 7);
+    right: calc(var(--unit) * 7);
+    text-align: center;
+  }
+
+  h1 {
+    font-size: calc(var(--unit) * 8.8);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+
+  h1 span {
+    display: block;
+    color: var(--accent);
+  }
+
+  p {
+    margin-top: calc(var(--unit) * 3);
+    font-size: calc(var(--unit) * 3.7);
+    font-weight: 400;
+    color: rgba(255, 255, 255, 0.75);
+    text-wrap: balance;
+  }
+
+  .device {
+    position: absolute;
+    left: 50%;
+    top: var(--device-top);
+    width: var(--device-width);
+    transform: translateX(-50%);
+    padding: calc(var(--unit) * 1.4);
+    border-radius: calc(var(--unit) * 10);
+    background: #060b16;
+    box-shadow: 0 calc(var(--unit) * 6) calc(var(--unit) * 14) rgba(3, 8, 20, 0.6), 0 0 0 calc(var(--unit) * 0.25) rgba(255, 255, 255, 0.14);
+  }
+
+  .device img {
+    display: block;
+    width: 100%;
+    border-radius: calc(var(--unit) * 8.7);
+  }
+</style>
+</head>
+<body>
+  <div class="glow"></div>
+  <div class="copy">
+    <h1 id="title"></h1>
+    <p id="subtitle"></p>
+  </div>
+  <div class="device"><img id="screen" alt=""></div>
+<script>
+  const CAPTIONS = {
+    'en-US': {
+      '1-home': ['Your car', 'pays you back.', 'This month’s tax-free sum, right on the main screen.'],
+      '2-reports': ['Every trip,', 'counted by GPS.', 'Tap Start a trip - Oma Auto does the rest.'],
+      '3-trip': ['Route, km', 'and odometer.', 'Personal trips stay out of the report.'],
+      '4-report': ['A ready report', 'in one tap.', 'PDF for your accountant, by EMTA rules.'],
+      '5-welcome': ['No account.', 'No ads.', 'Your trips stay on your phone.'],
+    },
+    ru: {
+      '1-home': ['Твоя машина', 'приносит деньги.', 'Сумма без налога за месяц - прямо на главном экране.'],
+      '2-reports': ['Каждая поездка', 'по GPS.', 'Нажми «Начать поездку» - остальное сделает Oma Auto.'],
+      '3-trip': ['Маршрут, км', 'и одометр.', 'Личные поездки не попадут в отчёт.'],
+      '4-report': ['Готовый отчёт', 'в одно касание.', 'PDF для бухгалтера по правилам EMTA.'],
+      '5-welcome': ['Без аккаунта', 'и рекламы.', 'Поездки хранятся только на телефоне.'],
+    },
+  };
+  const params = new URLSearchParams(location.search);
+  const language = params.get('lang');
+  const scene = params.get('scene');
+  const [titleStart, titleEnd, subtitle] = CAPTIONS[language][scene];
+  document.documentElement.lang = language;
+  document.getElementById('title').append(titleStart, Object.assign(document.createElement('span'), { textContent: titleEnd }));
+  document.getElementById('subtitle').textContent = subtitle;
+  document.getElementById('screen').src = `screenshots/raw/ios/${language}/${scene}.png`;
+</script>
+</body>
+</html>

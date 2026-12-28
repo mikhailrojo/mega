@@ -1,6 +1,7 @@
 import * as SQLite from 'expo-sqlite';
 
 import { APP_STATE_DATABASE_NAME } from '../constants';
+import { getThinnedRoute, type RoutePoint } from '../trips/route';
 import type { NewTrip, Trip, TripEdit } from '../trips/trip';
 
 const SCHEMA = `
@@ -35,6 +36,13 @@ const SCHEMA = `
     key TEXT PRIMARY KEY,
     value TEXT NOT NULL
   );
+  CREATE TABLE IF NOT EXISTS trip_points (
+    trip_started_at INTEGER NOT NULL,
+    recorded_at INTEGER NOT NULL,
+    latitude REAL NOT NULL,
+    longitude REAL NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS trip_points_trip ON trip_points (trip_started_at, recorded_at);
 `;
 
 const TRIP_COLUMNS = `id, started_at AS startedAt, ended_at AS endedAt, distance_km AS distanceKm, kind, source, purpose, comment,
@@ -148,6 +156,7 @@ export const setTripChanges = async (trip: Trip, changes: TripChanges): Promise<
 
 export const removeTrip = async (tripId: number): Promise<undefined> => {
   const database = await getDatabase();
+  await database.runAsync('DELETE FROM trip_points WHERE trip_started_at = (SELECT started_at FROM trips WHERE id = ?)', tripId);
   await database.runAsync('DELETE FROM trips WHERE id = ?', tripId);
   await database.runAsync('INSERT INTO trip_edits (trip_id, edited_at, field, old_value, new_value) VALUES (?, ?, ?, ?, ?)', tripId, Date.now(), 'deleted', '', '');
   return undefined;
@@ -159,4 +168,50 @@ export const getTripEdits = async (tripId: number): Promise<TripEdit[]> => {
     'SELECT id, trip_id AS tripId, edited_at AS editedAt, field, old_value AS oldValue, new_value AS newValue FROM trip_edits WHERE trip_id = ? ORDER BY edited_at',
     tripId,
   );
+};
+
+export const setTripPointAdded = async (tripStartedAt: number, point: RoutePoint): Promise<undefined> => {
+  const database = await getDatabase();
+  await database.runAsync(
+    'INSERT INTO trip_points (trip_started_at, recorded_at, latitude, longitude) VALUES (?, ?, ?, ?)',
+    tripStartedAt,
+    point.recordedAt,
+    point.latitude,
+    point.longitude,
+  );
+  return undefined;
+};
+
+export const getTripRoute = async (tripStartedAt: number): Promise<RoutePoint[]> => {
+  const database = await getDatabase();
+  return database.getAllAsync<RoutePoint>(
+    'SELECT recorded_at AS recordedAt, latitude, longitude FROM trip_points WHERE trip_started_at = ? ORDER BY recorded_at',
+    tripStartedAt,
+  );
+};
+
+export const removeTripPoints = async (tripStartedAt: number): Promise<undefined> => {
+  const database = await getDatabase();
+  await database.runAsync('DELETE FROM trip_points WHERE trip_started_at = ?', tripStartedAt);
+  return undefined;
+};
+
+export const setTripRouteThinned = async (tripStartedAt: number): Promise<undefined> => {
+  const thinnedRoute = getThinnedRoute(await getTripRoute(tripStartedAt));
+  const database = await getDatabase();
+  await database.withTransactionAsync(async () => {
+    await database.runAsync('DELETE FROM trip_points WHERE trip_started_at = ?', tripStartedAt);
+    await thinnedRoute.reduce<Promise<undefined>>(async (previous, point) => {
+      await previous;
+      await database.runAsync(
+        'INSERT INTO trip_points (trip_started_at, recorded_at, latitude, longitude) VALUES (?, ?, ?, ?)',
+        tripStartedAt,
+        point.recordedAt,
+        point.latitude,
+        point.longitude,
+      );
+      return undefined;
+    }, Promise.resolve(undefined));
+  });
+  return undefined;
 };
