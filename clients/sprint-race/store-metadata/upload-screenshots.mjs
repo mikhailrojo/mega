@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { callApi } from './asc.mjs';
 
 const APP_ID = '6852401177';
-const STORE_LOCALE_BY_LANGUAGE = { en: 'en-US' };
+const STORE_LOCALE_BY_LANGUAGE = { en: 'en-US', ru: 'ru' };
 const DISPLAY_TYPE_BY_DEVICE = { iphone: 'APP_IPHONE_67' };
 const EDITABLE_STATES = ['PREPARE_FOR_SUBMISSION', 'DEVELOPER_REJECTED', 'REJECTED', 'METADATA_REJECTED'];
 const screenshotsDirectory = join(import.meta.dirname, 'screenshots');
