@@ -1,0 +1,108 @@
+---
+import FaqList from '../components/FaqList.astro';
+import MileageCalculator from '../components/MileageCalculator.astro';
+import StoreButtons from '../components/StoreButtons.astro';
+import { APP_NAME, SITE_URL } from '../constants/site.ts';
+import { getGuideLocales, type Guide } from '../i18n/guides.ts';
+import { getLocalePath, LOCALE_SETTINGS, LOCALES, type Locale } from '../i18n/locales.ts';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getArticleData, getBreadcrumbData, getFaqData } from '../seo/structured-data.ts';
+
+type Props = { locale: Locale; guide: Guide };
+
+const { locale, guide } = Astro.props;
+const path = `/${guide.slug}`;
+const url = new URL(getLocalePath(locale, path), SITE_URL).href;
+const updatedText = new Date(guide.updated).toLocaleDateString(LOCALE_SETTINGS[locale].languageTag, { day: 'numeric', month: 'long', year: 'numeric' });
+const headingClass = 'text-2xl font-semibold tracking-tight';
+const structuredData = [
+  getArticleData({ title: guide.title, description: guide.meta.description, url, updated: guide.updated, language: LOCALE_SETTINGS[locale].languageTag }),
+  getBreadcrumbData([
+    { name: APP_NAME, url: new URL(getLocalePath(locale, '/'), SITE_URL).href },
+    { name: guide.title, url },
+  ]),
+  getFaqData(guide.faq),
+];
+---
+
+<BaseLayout
+  locale={locale}
+  path={path}
+  title={guide.meta.title}
+  description={guide.meta.description}
+  type="article"
+  alternateLocales={getGuideLocales(guide.slug, LOCALES)}
+  structuredData={structuredData}
+>
+  <article class="px-6 pt-16 pb-24">
+    <div class="mx-auto max-w-3xl">
+      <span class="text-[0.72rem] font-semibold tracking-[0.18em] text-accent uppercase">{guide.eyebrow}</span>
+      <h1 class="mt-5 text-[clamp(2.2rem,5.4vw,3.6rem)] leading-[1.04] font-semibold tracking-[-0.04em] text-balance">{guide.title}</h1>
+      <p class="mt-6 text-lg leading-relaxed text-muted">{guide.lead}</p>
+      <p class="mt-4 text-sm text-muted">{guide.updatedLabel}: <time datetime={guide.updated}>{updatedText}</time></p>
+
+      <MileageCalculator calculator={guide.calculator} languageTag={LOCALE_SETTINGS[locale].languageTag} />
+
+      {
+        guide.sections.map((section) => (
+          <section class="mt-14">
+            <h2 class={headingClass}>{section.title}</h2>
+            <p class="mt-3 leading-relaxed text-muted">{section.text}</p>
+            {section.points && (
+              <ul class="mt-4 list-disc space-y-2 pl-5 text-muted marker:text-accent">
+                {section.points.map((point) => (
+                  <li>{point}</li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ))
+      }
+
+      <section class="mt-14">
+        <h2 class={headingClass}>{guide.example.title}</h2>
+        <div class="mt-5 overflow-x-auto rounded-2xl border border-line bg-paper">
+          <table class="w-full min-w-[34rem] text-left text-sm">
+            <thead>
+              <tr>{guide.example.headers.map((header) => <th scope="col" class="px-4 py-3 font-semibold">{header}</th>)}</tr>
+            </thead>
+            <tbody>
+              {
+                guide.example.rows.map((row) => (
+                  <tr class="border-t border-line text-muted tabular-nums">
+                    {row.map((cell) => (
+                      <td class="px-4 py-3 whitespace-nowrap">{cell}</td>
+                    ))}
+                  </tr>
+                ))
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="mt-14">
+        <h2 class={headingClass}>{guide.faqTitle}</h2>
+        <FaqList items={guide.faq} />
+      </section>
+
+      <StoreButtons locale={locale} align="start" />
+
+      <section class="mt-14 text-sm text-muted">
+        <h2 class="font-semibold text-ink">{guide.sourcesTitle}</h2>
+        <ul class="mt-3 space-y-2">
+          {
+            guide.sources.map((source) => (
+              <li>
+                <a href={source.url} rel="noopener" class="underline underline-offset-4 hover:text-ink">
+                  {source.label}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-6">{guide.note}</p>
+      </section>
+    </div>
+  </article>
+</BaseLayout>

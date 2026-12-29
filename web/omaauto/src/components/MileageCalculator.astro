@@ -1,0 +1,58 @@
+---
+import type { Guide } from '../i18n/guides.ts';
+
+type Props = { calculator: Guide['calculator']; languageTag: string };
+
+const MAX_KM = 100_000;
+
+const { calculator, languageTag } = Astro.props;
+const { ratePerKm, monthlyLimitEur, defaultKm } = calculator;
+const defaultSum = Math.min(defaultKm * ratePerKm, monthlyLimitEur ?? Infinity);
+const defaultSumText = new Intl.NumberFormat(languageTag, { style: 'currency', currency: 'EUR' }).format(defaultSum);
+---
+
+<mileage-calculator
+  data-rate={ratePerKm}
+  data-limit={monthlyLimitEur ?? ''}
+  data-language={languageTag}
+  class="mt-10 block rounded-3xl bg-night p-7 text-white sm:p-9"
+>
+  <h2 class="text-xl font-semibold tracking-tight">{calculator.title}</h2>
+  <div class="mt-6 grid items-end gap-6 sm:grid-cols-2">
+    <label class="block">
+      <span class="text-sm text-white/70">{calculator.kmLabel}</span>
+      <input
+        type="number"
+        inputmode="numeric"
+        min="0"
+        max={MAX_KM}
+        value={defaultKm}
+        class="mt-2 w-full rounded-2xl border border-white/20 bg-white/10 px-4 py-3 text-2xl font-semibold tabular-nums outline-none focus:border-accent"
+      />
+    </label>
+    <div>
+      <span class="text-sm text-white/70">{calculator.sumLabel}</span>
+      <output class="mt-2 block text-4xl font-semibold tracking-[-0.03em] tabular-nums">{defaultSumText}</output>
+    </div>
+  </div>
+  <p class="mt-6 text-sm text-white/60">{calculator.limitNote}</p>
+</mileage-calculator>
+
+<script>
+  class MileageCalculator extends HTMLElement {
+    connectedCallback() {
+      const input = this.querySelector('input');
+      const output = this.querySelector('output');
+      const ratePerKm = Number(this.dataset['rate']);
+      const monthlyLimitEur = this.dataset['limit'] ? Number(this.dataset['limit']) : Infinity;
+      const formatter = new Intl.NumberFormat(this.dataset['language'], { style: 'currency', currency: 'EUR' });
+      input?.addEventListener('input', () => {
+        if (output) {
+          output.textContent = formatter.format(Math.min(Math.max(0, input.valueAsNumber || 0) * ratePerKm, monthlyLimitEur));
+        }
+      });
+    }
+  }
+
+  customElements.define('mileage-calculator', MileageCalculator);
+</script>

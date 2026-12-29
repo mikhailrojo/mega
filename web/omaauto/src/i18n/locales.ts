@@ -2,17 +2,18 @@ export type Locale = 'en' | 'et' | 'fi' | 'sv' | 'ru';
 
 type LocaleSettings = {
   languageTag: string;
+  openGraphLocale: string;
   name: string;
 };
 
 export const DEFAULT_LOCALE: Locale = 'en';
 
 export const LOCALE_SETTINGS: Record<Locale, LocaleSettings> = {
-  en: { languageTag: 'en', name: 'English' },
-  et: { languageTag: 'et', name: 'Eesti' },
-  fi: { languageTag: 'fi', name: 'Suomi' },
-  sv: { languageTag: 'sv', name: 'Svenska' },
-  ru: { languageTag: 'ru', name: 'Русский' },
+  en: { languageTag: 'en', openGraphLocale: 'en_GB', name: 'English' },
+  et: { languageTag: 'et', openGraphLocale: 'et_EE', name: 'Eesti' },
+  fi: { languageTag: 'fi', openGraphLocale: 'fi_FI', name: 'Suomi' },
+  sv: { languageTag: 'sv', openGraphLocale: 'sv_FI', name: 'Svenska' },
+  ru: { languageTag: 'ru', openGraphLocale: 'ru_RU', name: 'Русский' },
 };
 
 export const LOCALES: Locale[] = ['en', 'et', 'fi', 'sv', 'ru'];

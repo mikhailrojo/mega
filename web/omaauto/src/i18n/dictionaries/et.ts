@@ -40,9 +40,9 @@ export const et: typeof en = {
   },
   home: {
     meta: {
-      title: 'Oma Auto - sõidupäevik, mis peab end ise',
+      title: 'Sõidupäevik telefonis: kuni 550 € kuus | Oma Auto',
       description:
-        'Oma Auto loeb tööasjus sõitude kilomeetrid ja marsruudi GPS-iga kokku ja hoiab kuu- ja aastaaruanded käepärast PDF-ina ja Excelis. Ettevõte saab maksta kuni 0,50 €/km ja 550 € kuus maksuvabalt.',
+        'Sõidupäeviku rakendus isiklikule autole: loeb töösõitude kilomeetrid GPS-iga ja koostab kuu- ja aastaaruande PDF-ina või Excelis. 7 päeva tasuta.',
       socialTitle: 'Oma Auto - kuni 550 € kuus oma auto eest',
       socialDescription: 'Üks nupp sõidu alustamiseks. Kuu- ja aastaaruanne alati käepärast.',
     },

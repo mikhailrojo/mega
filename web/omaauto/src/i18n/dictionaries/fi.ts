@@ -40,9 +40,9 @@ export const fi: typeof en = {
   },
   home: {
     meta: {
-      title: 'Oma Auto - ajopäiväkirja, joka pitää itsensä',
+      title: 'Ajopäiväkirja ja kilometrikorvaus puhelimeen | Oma Auto',
       description:
-        'Oma Auto laskee työajojen kilometrit ja reitin GPS:llä ja pitää kuukausi- ja vuosiraportit käsillä PDF:nä ja Excelissä. Verovapaa kilometrikorvaus on 0,58 €/km vuonna 2027.',
+        'Ajopäiväkirjasovellus omalle autolle: laskee työajojen kilometrit GPS:llä ja tekee kuukausi- ja vuosiraportin PDF:nä tai Excelinä. 7 päivää ilmaiseksi.',
       socialTitle: 'Oma Auto - 0,58 € jokaisesta työkilometristä',
       socialDescription: 'Yksi painike ajon aloittamiseen. Kuukausi- ja vuosiraportti aina käsillä.',
     },

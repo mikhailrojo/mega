@@ -1,4 +1,4 @@
-export const SITE_URL = 'https://omaauto.netlify.app';
+export const SITE_URL = 'https://omaauto.eu';
 export const APP_NAME = 'Oma Auto';
 export const COMPANY_NAME = 'Firm and steady OÜ';
 export const APP_STORE_ID = '6852686028';
@@ -6,6 +6,6 @@ export const APP_STORE_URL = 'https://apps.apple.com/app/id6852686028';
 export const PLAY_STORE_URL = 'https://play.google.com/store/apps/details?id=com.firmandsteady.omaauto';
 export const SUPPORT_EMAIL = 'misha.stepanov@icloud.com';
 export const OG_IMAGE_PATH = '/og.png';
-export const OG_IMAGE_WIDTH = 1024;
-export const OG_IMAGE_HEIGHT = 500;
+export const OG_IMAGE_WIDTH = 1200;
+export const OG_IMAGE_HEIGHT = 630;
 export const LEGAL_UPDATED = '28 December 2026';

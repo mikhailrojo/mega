@@ -38,9 +38,9 @@ export const en = {
   },
   home: {
     meta: {
-      title: 'Oma Auto - the trip log that keeps itself',
+      title: 'Mileage log app for Estonia and Finland | Oma Auto',
       description:
-        'Oma Auto counts the kilometres and route of your work trips by GPS and keeps monthly and yearly reports ready as PDF or Excel. For Estonia (0.50 €/km, up to 550 € a month tax-free) and Finland (0.58 €/km in 2027).',
+        'Trip log app for your own car: counts work kilometres by GPS and exports monthly and yearly reports to PDF or Excel. For Estonia and Finland. 7 days free.',
       socialTitle: 'Oma Auto - every work kilometre, paid back',
       socialDescription: 'One button to start a trip. Monthly and yearly reports always at hand.',
     },

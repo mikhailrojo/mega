@@ -1,8 +1,10 @@
 ---
+import FaqList from '../components/FaqList.astro';
 import { SUPPORT_EMAIL } from '../constants/site.ts';
 import { getDictionary } from '../i18n/dictionary.ts';
 import type { Locale } from '../i18n/locales.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getFaqData } from '../seo/structured-data.ts';
 
 type Props = { locale: Locale };
 
@@ -10,7 +12,7 @@ const { locale } = Astro.props;
 const { support } = getDictionary(locale);
 ---
 
-<BaseLayout locale={locale} path="/support" title={support.meta.title} description={support.meta.description}>
+<BaseLayout locale={locale} path="/support" title={support.meta.title} description={support.meta.description} structuredData={[getFaqData(support.faq)]}>
   <section class="px-6 pt-16 pb-24">
     <div class="mx-auto max-w-3xl">
       <span class="text-[0.72rem] font-semibold tracking-[0.18em] text-accent uppercase">{support.eyebrow}</span>
@@ -23,21 +25,7 @@ const { support } = getDictionary(locale);
         {SUPPORT_EMAIL}
       </a>
 
-      <div class="mt-14 border-b border-line">
-        {
-          support.faq.map((item) => (
-            <details class="group border-t border-line py-5">
-              <summary class="flex cursor-pointer list-none items-center justify-between gap-6 text-lg font-semibold tracking-tight">
-                {item.question}
-                <span class="grid size-7 shrink-0 place-items-center rounded-full bg-accent-soft text-accent transition-transform group-open:rotate-45">
-                  +
-                </span>
-              </summary>
-              <p class="mt-3 pr-12 leading-relaxed text-muted">{item.answer}</p>
-            </details>
-          ))
-        }
-      </div>
+      <div class="mt-14"><FaqList items={support.faq} /></div>
 
       <div class="mt-14 rounded-3xl bg-accent-soft p-8">
         <h2 class="text-2xl font-semibold tracking-tight">{support.contactTitle}</h2>

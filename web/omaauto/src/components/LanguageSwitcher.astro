@@ -1,0 +1,59 @@
+---
+import { getDictionary } from '../i18n/dictionary.ts';
+import { getLocalePath, LOCALE_SETTINGS, LOCALES, type Locale } from '../i18n/locales.ts';
+
+type Props = { locale: Locale; path: string; alternateLocales: Locale[] };
+
+const HOME_PATH = '/';
+
+const { locale, path, alternateLocales } = Astro.props;
+const { footer } = getDictionary(locale);
+const getTargetPath = (targetLocale: Locale) => getLocalePath(targetLocale, alternateLocales.includes(targetLocale) ? path : HOME_PATH);
+---
+
+<details class="group relative" data-language-switcher>
+  <summary
+    aria-label={`${footer.languages}: ${LOCALE_SETTINGS[locale].name}`}
+    class="flex h-9 cursor-pointer list-none items-center gap-1.5 rounded-full px-3 font-semibold text-ink uppercase transition-colors hover:bg-line/60 [&::-webkit-details-marker]:hidden"
+  >
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" class="size-4" aria-hidden="true">
+      <circle cx="12" cy="12" r="9"></circle>
+      <path d="M3 12h18M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3z"></path>
+    </svg>
+    {locale}
+  </summary>
+  <ul class="absolute right-0 mt-2 min-w-40 rounded-2xl border border-line bg-paper p-1.5 shadow-[0_24px_50px_-24px_rgba(22,33,58,0.45)]">
+    {
+      LOCALES.map((targetLocale) => (
+        <li>
+          <a
+            href={getTargetPath(targetLocale)}
+            hreflang={LOCALE_SETTINGS[targetLocale].languageTag}
+            lang={LOCALE_SETTINGS[targetLocale].languageTag}
+            aria-current={targetLocale === locale ? 'true' : undefined}
+            class:list={[
+              'block rounded-xl px-3 py-2 transition-colors',
+              targetLocale === locale ? 'bg-accent-soft font-semibold text-ink' : 'text-muted hover:bg-cream hover:text-ink',
+            ]}
+          >
+            {LOCALE_SETTINGS[targetLocale].name}
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</details>
+
+<script>
+  const switcher = document.querySelector<HTMLDetailsElement>('[data-language-switcher]');
+  document.addEventListener('click', (event) => {
+    if (switcher && event.target instanceof Node && !switcher.contains(event.target)) {
+      switcher.open = false;
+    }
+  });
+  document.addEventListener('keydown', (event) => {
+    if (switcher && event.key === 'Escape') {
+      switcher.open = false;
+    }
+  });
+</script>

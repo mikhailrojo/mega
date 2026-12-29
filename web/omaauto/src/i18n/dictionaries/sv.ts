@@ -40,9 +40,9 @@ export const sv: typeof en = {
   },
   home: {
     meta: {
-      title: 'Oma Auto - körjournalen som för sig själv',
+      title: 'Körjournal för kilometerersättning | Oma Auto',
       description:
-        'Oma Auto räknar kilometer och rutt för dina tjänsteresor med GPS och håller månads- och årsrapporter till hands som PDF och Excel. Den skattefria kilometerersättningen är 0,58 €/km år 2027.',
+        'Körjournal för egen bil: räknar tjänsteresornas kilometer med GPS och gör månads- och årsrapporter i PDF eller Excel. 7 dagar gratis.',
       socialTitle: 'Oma Auto - 0,58 € för varje tjänstekilometer',
       socialDescription: 'En knapp för att starta en resa. Månads- och årsrapporten alltid till hands.',
     },
