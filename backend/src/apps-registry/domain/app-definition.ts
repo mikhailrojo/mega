@@ -4,4 +4,5 @@ export type AppDefinition = {
   appId: string;
   iosBundleId: string;
   features: AppFeature[];
+  liveEventsLabel?: string;
 };

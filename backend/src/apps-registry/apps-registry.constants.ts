@@ -41,6 +41,7 @@ export const APPS: Record<string, AppDefinition> = {
   },
   [SOIDUPAEVIK_APP_ID]: {
     appId: SOIDUPAEVIK_APP_ID,
+    liveEventsLabel: 'Oma Auto',
     iosBundleId: 'com.firmandsteady.omaauto',
     features: [],
   },
