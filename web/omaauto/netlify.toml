@@ -1,3 +1,9 @@
 [build]
   command = "yarn build"
   publish = "dist"
+
+[[redirects]]
+  from = "https://omaauto.netlify.app/*"
+  to = "https://omaauto.eu/:splat"
+  status = 301
+  force = true
