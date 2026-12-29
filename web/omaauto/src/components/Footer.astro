@@ -2,16 +2,17 @@
 import { COMPANY_NAME, SUPPORT_EMAIL } from '../constants/site.ts';
 import { getDictionary } from '../i18n/dictionary.ts';
 import { getGuidePath, GUIDES } from '../i18n/guides.ts';
-import { getLocalePath, LOCALE_SETTINGS, type Locale } from '../i18n/locales.ts';
+import { getLocalePath, LOCALE_SETTINGS, type Locale, type LocalePaths } from '../i18n/locales.ts';
 import BrandMark from './BrandMark.astro';
 
 type Props = {
   locale: Locale;
   path: string;
   alternateLocales: Locale[];
+  localePaths: LocalePaths;
 };
 
-const { locale, path, alternateLocales } = Astro.props;
+const { locale, path, alternateLocales, localePaths } = Astro.props;
 const { footer } = getDictionary(locale);
 const guidePath = getGuidePath(locale);
 const linkClass = 'text-white/65 transition-colors hover:text-white';
@@ -38,7 +39,7 @@ const linkClass = 'text-white/65 transition-colors hover:text-white';
           <nav class="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm">
             {alternateLocales.map((alternateLocale) => (
               <a
-                href={getLocalePath(alternateLocale, path)}
+                href={getLocalePath(alternateLocale, localePaths[alternateLocale] ?? path)}
                 hreflang={LOCALE_SETTINGS[alternateLocale].languageTag}
                 lang={LOCALE_SETTINGS[alternateLocale].languageTag}
                 class:list={[

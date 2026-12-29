@@ -1,6 +1,9 @@
-import type { Locale } from './locales.ts';
+import { LOCALES, type Locale } from './locales.ts';
+
+type GuideMarket = 'ee' | 'fi';
 
 export type Guide = {
+  market: GuideMarket;
   slug: string;
   linkLabel: string;
   updated: string;
@@ -28,6 +31,7 @@ const VERO_ALLOWANCE_URL = 'https://www.vero.fi/henkiloasiakkaat/vahennykset/kil
 
 export const GUIDES: Partial<Record<Locale, Guide>> = {
   et: {
+    market: 'ee',
     slug: 'soidupaevik',
     linkLabel: 'Sõidupäevik ja hüvitis',
     updated: GUIDE_UPDATED,
@@ -90,6 +94,7 @@ export const GUIDES: Partial<Record<Locale, Guide>> = {
     note: 'See juhend ei ole maksunõu. Küsi raamatupidajalt, kuidas reeglid sind puudutavad.',
   },
   ru: {
+    market: 'ee',
     slug: 'soidupaevik',
     linkLabel: 'Журнал и компенсация',
     updated: GUIDE_UPDATED,
@@ -152,6 +157,7 @@ export const GUIDES: Partial<Record<Locale, Guide>> = {
     note: 'Это не налоговая консультация. Уточни у бухгалтера, как правила применяются к тебе.',
   },
   fi: {
+    market: 'fi',
     slug: 'ajopaivakirja',
     linkLabel: 'Ajopäiväkirja ja korvaus',
     updated: GUIDE_UPDATED,
@@ -210,6 +216,66 @@ export const GUIDES: Partial<Record<Locale, Guide>> = {
     ],
     note: 'Opas ei ole veroneuvontaa. Kysy kirjanpitäjältäsi, miten säännöt koskevat sinua.',
   },
+  sv: {
+    market: 'fi',
+    slug: 'korjournal',
+    linkLabel: 'Körjournal och ersättning',
+    updated: GUIDE_UPDATED,
+    updatedLabel: 'Uppdaterad',
+    meta: {
+      title: 'Körjournal och kilometerersättning 2027 | Oma Auto',
+      description: 'Kilometerersättningen i Finland är 0,58 €/km år 2027. Räkna ut ersättningen och se vad körjournalen bör innehålla.',
+    },
+    eyebrow: 'Guide',
+    title: 'Körjournal och kilometerersättning i Finland 2027',
+    lead: 'När du kör egen bil i jobbet kan arbetsgivaren betala skattefri kilometerersättning på högst 0,58 € per kilometer år 2027. Det finns ingen månadsgräns, men resorna måste kunna visas på ett tillförlitligt sätt, till exempel med en körjournal.',
+    calculator: {
+      title: 'Räkna ut kilometerersättningen 2027',
+      kmLabel: 'Tjänsteresor per månad, km',
+      sumLabel: 'Skattefri ersättning per månad',
+      limitNote: 'Beräknas med ersättningen för 2027, 0,58 €/km. Det finns ingen månadsgräns.',
+      ratePerKm: 0.58,
+      monthlyLimitEur: null,
+      defaultKm: 600,
+    },
+    sections: [
+      {
+        title: 'Kilometerersättning 2025-2027',
+        text: 'Skatteförvaltningen fastställer maxbeloppet för varje år. Ersättningen beror på vilken dag du körde:',
+        points: ['2025: 0,59 €/km', '2026: 0,55 €/km', '2027: 0,58 €/km'],
+      },
+      {
+        title: 'Vad körjournalen bör innehålla',
+        text: 'Anteckna resorna direkt, uppskatta dem inte i efterhand:',
+        points: ['datum samt resans start- och sluttid', 'startplats, mål och rutt', 'resans syfte', 'mätarställning vid start och slut', 'körda kilometer'],
+      },
+      {
+        title: 'Vem kan få skattefri ersättning',
+        text: 'Arbetsgivaren betalar skattefri kilometerersättning till en anställd för tjänsteresor med egen bil. En företagare med firma kan inte betala ersättning till sig själv men kan göra ett avdrag i beskattningen.',
+      },
+    ],
+    example: {
+      title: 'Exempel på körjournal',
+      headers: ['Datum', 'Rutt', 'Syfte', 'Mätarställning', 'km'],
+      rows: [
+        ['4.1', 'Helsingfors → Tammerfors', 'Kund', '45 024 - 45 202', '178'],
+        ['7.1', 'Kampen → Vanda', 'Lager', '45 202 - 45 221', '19'],
+        ['11.1', 'Helsingfors → Esbo', 'Möte', '45 221 - 45 240', '19'],
+      ],
+    },
+    faqTitle: 'Vanliga frågor',
+    faq: [
+      { question: 'Hur stor är kilometerersättningen 2027?', answer: 'Högst 0,58 € per kilometer med egen bil. År 2026 är den 0,55 € per kilometer.' },
+      { question: 'Finns det en månadsgräns?', answer: 'Nej. Ersättningen räknas på tjänsteresornas kilometer.' },
+      { question: 'Kan man föra körjournal i telefonen?', answer: 'Det viktigaste är att uppgifterna är tillförlitliga. Oma Auto samlar resorna i en månads- eller årsrapport i PDF och Excel, på finska.' },
+    ],
+    sourcesTitle: 'Källor',
+    sources: [
+      { label: 'Skatteförvaltningens beslut om skattefria resekostnadsersättningar 2027 (på finska)', url: VERO_DECISION_URL },
+      { label: 'Vero: kilometerersättning och dagtraktamente (på finska)', url: VERO_ALLOWANCE_URL },
+    ],
+    note: 'Guiden är inte skatterådgivning. Fråga din bokförare hur reglerna gäller dig.',
+  },
 };
 
 export const getGuidePath = (locale: Locale): string | null => {
@@ -217,4 +283,5 @@ export const getGuidePath = (locale: Locale): string | null => {
   return guide === undefined ? null : `/${guide.slug}`;
 };
 
-export const getGuideLocales = (slug: string, locales: Locale[]): Locale[] => locales.filter((locale) => GUIDES[locale]?.slug === slug);
+export const getGuidePaths = (market: GuideMarket): Partial<Record<Locale, string>> =>
+  Object.fromEntries(LOCALES.flatMap((locale) => (GUIDES[locale]?.market === market ? [[locale, getGuidePath(locale)]] : [])));

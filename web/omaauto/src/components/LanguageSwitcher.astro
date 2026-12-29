@@ -1,14 +1,14 @@
 ---
 import { getDictionary } from '../i18n/dictionary.ts';
-import { getLocalePath, LOCALE_SETTINGS, LOCALES, type Locale } from '../i18n/locales.ts';
+import { getLocalePath, LOCALE_SETTINGS, LOCALES, type Locale, type LocalePaths } from '../i18n/locales.ts';
 
-type Props = { locale: Locale; path: string; alternateLocales: Locale[] };
+type Props = { locale: Locale; path: string; alternateLocales: Locale[]; localePaths: LocalePaths };
 
 const HOME_PATH = '/';
 
-const { locale, path, alternateLocales } = Astro.props;
+const { locale, path, alternateLocales, localePaths } = Astro.props;
 const { footer } = getDictionary(locale);
-const getTargetPath = (targetLocale: Locale) => getLocalePath(targetLocale, alternateLocales.includes(targetLocale) ? path : HOME_PATH);
+const getTargetPath = (targetLocale: Locale) => getLocalePath(targetLocale, alternateLocales.includes(targetLocale) ? (localePaths[targetLocale] ?? path) : HOME_PATH);
 ---
 
 <details class="group relative" data-language-switcher>

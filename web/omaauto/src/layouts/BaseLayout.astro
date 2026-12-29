@@ -3,7 +3,7 @@ import Footer from '../components/Footer.astro';
 import Nav from '../components/Nav.astro';
 import latinFontUrl from '@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url';
 import { APP_NAME, APP_STORE_ID, OG_IMAGE_HEIGHT, OG_IMAGE_PATH, OG_IMAGE_WIDTH, SITE_URL } from '../constants/site.ts';
-import { DEFAULT_LOCALE, getLocalePath, LOCALE_SETTINGS, LOCALES, type Locale } from '../i18n/locales.ts';
+import { DEFAULT_LOCALE, getLocalePath, LOCALE_SETTINGS, LOCALES, type Locale, type LocalePaths } from '../i18n/locales.ts';
 import '../index.css';
 
 type Props = {
@@ -14,6 +14,7 @@ type Props = {
   socialTitle?: string;
   socialDescription?: string;
   alternateLocales?: Locale[];
+  localePaths?: LocalePaths;
   type?: 'website' | 'article';
   isIndexed?: boolean;
   structuredData?: object[];
@@ -27,11 +28,12 @@ const {
   socialTitle = title,
   socialDescription = description,
   alternateLocales = LOCALES,
+  localePaths = {},
   type = 'website',
   isIndexed = true,
   structuredData = [],
 } = Astro.props;
-const getAbsoluteUrl = (targetLocale: Locale) => new URL(getLocalePath(targetLocale, path), SITE_URL).href;
+const getAbsoluteUrl = (targetLocale: Locale) => new URL(getLocalePath(targetLocale, localePaths[targetLocale] ?? path), SITE_URL).href;
 const canonicalUrl = getAbsoluteUrl(locale);
 const ogImageUrl = new URL(OG_IMAGE_PATH, SITE_URL).href;
 const hasAlternates = alternateLocales.length > 1;
@@ -44,6 +46,7 @@ const hasAlternates = alternateLocales.length > 1;
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    {isIndexed && <meta name="robots" content="index, follow, max-image-preview:large" />}
     <meta property="og:title" content={socialTitle} />
     <meta property="og:description" content={socialDescription} />
     <meta property="og:type" content={type} />
@@ -72,8 +75,10 @@ const hasAlternates = alternateLocales.length > 1;
         ))
     }
     {hasAlternates && alternateLocales.includes(DEFAULT_LOCALE) && <link rel="alternate" hreflang="x-default" href={getAbsoluteUrl(DEFAULT_LOCALE)} />}
-    <link rel="icon" type="image/png" sizes="64x64" href="/favicon-64.png" />
-    <link rel="icon" type="image/png" sizes="256x256" href="/favicon-256.png" />
+    <link rel="icon" sizes="48x48" href="/favicon.ico" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="96x96" href="/favicon-96.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
     <meta name="theme-color" content="#16213a" />
     <link rel="sitemap" href="/sitemap-index.xml" />
@@ -82,11 +87,11 @@ const hasAlternates = alternateLocales.length > 1;
   </head>
   <body>
     <div class="flex min-h-screen flex-col">
-      <Nav locale={locale} path={path} alternateLocales={alternateLocales} />
+      <Nav locale={locale} path={path} alternateLocales={alternateLocales} localePaths={localePaths} />
       <main class="flex-1">
         <slot />
       </main>
-      <Footer locale={locale} path={path} alternateLocales={alternateLocales} />
+      <Footer locale={locale} path={path} alternateLocales={alternateLocales} localePaths={localePaths} />
     </div>
   </body>
 </html>

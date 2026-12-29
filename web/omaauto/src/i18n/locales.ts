@@ -1,5 +1,7 @@
 export type Locale = 'en' | 'et' | 'fi' | 'sv' | 'ru';
 
+export type LocalePaths = Partial<Record<Locale, string>>;
+
 type LocaleSettings = {
   languageTag: string;
   openGraphLocale: string;

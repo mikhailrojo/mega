@@ -3,7 +3,7 @@ import FaqList from '../components/FaqList.astro';
 import MileageCalculator from '../components/MileageCalculator.astro';
 import StoreButtons from '../components/StoreButtons.astro';
 import { APP_NAME, SITE_URL } from '../constants/site.ts';
-import { getGuideLocales, type Guide } from '../i18n/guides.ts';
+import { getGuidePaths, type Guide } from '../i18n/guides.ts';
 import { getLocalePath, LOCALE_SETTINGS, LOCALES, type Locale } from '../i18n/locales.ts';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getArticleData, getBreadcrumbData, getFaqData } from '../seo/structured-data.ts';
@@ -12,6 +12,7 @@ type Props = { locale: Locale; guide: Guide };
 
 const { locale, guide } = Astro.props;
 const path = `/${guide.slug}`;
+const localePaths = getGuidePaths(guide.market);
 const url = new URL(getLocalePath(locale, path), SITE_URL).href;
 const updatedText = new Date(guide.updated).toLocaleDateString(LOCALE_SETTINGS[locale].languageTag, { day: 'numeric', month: 'long', year: 'numeric' });
 const headingClass = 'text-2xl font-semibold tracking-tight';
@@ -31,7 +32,8 @@ const structuredData = [
   title={guide.meta.title}
   description={guide.meta.description}
   type="article"
-  alternateLocales={getGuideLocales(guide.slug, LOCALES)}
+  alternateLocales={LOCALES.filter((alternateLocale) => localePaths[alternateLocale] !== undefined)}
+  localePaths={localePaths}
   structuredData={structuredData}
 >
   <article class="px-6 pt-16 pb-24">

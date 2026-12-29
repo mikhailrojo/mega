@@ -1,12 +1,12 @@
 ---
 import { getDictionary } from '../i18n/dictionary.ts';
-import { getLocalePath, type Locale } from '../i18n/locales.ts';
+import { getLocalePath, type Locale, type LocalePaths } from '../i18n/locales.ts';
 import BrandMark from './BrandMark.astro';
 import LanguageSwitcher from './LanguageSwitcher.astro';
 
-type Props = { locale: Locale; path: string; alternateLocales: Locale[] };
+type Props = { locale: Locale; path: string; alternateLocales: Locale[]; localePaths: LocalePaths };
 
-const { locale, path, alternateLocales } = Astro.props;
+const { locale, path, alternateLocales, localePaths } = Astro.props;
 const { nav } = getDictionary(locale);
 const homePath = getLocalePath(locale, '/');
 const linkClass = 'px-3 py-1.5 transition-colors hover:text-ink';
@@ -19,7 +19,7 @@ const linkClass = 'px-3 py-1.5 transition-colors hover:text-ink';
       <a href={`${homePath}#how`} class:list={[linkClass, 'hidden lg:block']}>{nav.how}</a>
       <a href={`${homePath}#pricing`} class:list={[linkClass, 'hidden lg:block']}>{nav.pricing}</a>
       <a href={getLocalePath(locale, '/support')} class:list={[linkClass, 'hidden sm:block']}>{nav.support}</a>
-      <LanguageSwitcher locale={locale} path={path} alternateLocales={alternateLocales} />
+      <LanguageSwitcher locale={locale} path={path} alternateLocales={alternateLocales} localePaths={localePaths} />
       <a href={`${homePath}#get`} class="ml-1 rounded-full bg-night px-4 py-2 font-semibold text-white transition-colors hover:bg-accent">
         {nav.getApp}
       </a>
