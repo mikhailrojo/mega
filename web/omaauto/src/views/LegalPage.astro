@@ -1,0 +1,23 @@
+---
+import type { Locale } from '../i18n/locales.ts';
+import LegalLayout from '../layouts/LegalLayout.astro';
+import { getLegalDocument, type LegalDocumentName } from '../legal/legal-documents.ts';
+
+type Props = { locale: Locale; name: LegalDocumentName };
+
+const { locale, name } = Astro.props;
+const { Content, frontmatter } = getLegalDocument(name, locale);
+---
+
+<LegalLayout
+  locale={locale}
+  path={`/${name}`}
+  title={frontmatter.title}
+  heading={frontmatter.heading}
+  description={frontmatter.description}
+  summary={frontmatter.summary}
+  eyebrow={frontmatter.eyebrow}
+  updatedLabel={frontmatter.updatedLabel}
+>
+  <Content />
+</LegalLayout>

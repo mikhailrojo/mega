@@ -27,8 +27,8 @@ const linkClass = 'text-white/65 transition-colors hover:text-white';
         <a href={getLocalePath(locale, '/')} class={linkClass}>{footer.home}</a>
         {guidePath !== null && <a href={getLocalePath(locale, guidePath)} class={linkClass}>{GUIDES[locale]?.linkLabel}</a>}
         <a href={getLocalePath(locale, '/support')} class={linkClass}>{footer.support}</a>
-        <a href="/privacy" class={linkClass}>{footer.privacy}</a>
-        <a href="/terms" class={linkClass}>{footer.terms}</a>
+        <a href={getLocalePath(locale, '/privacy')} class={linkClass}>{footer.privacy}</a>
+        <a href={getLocalePath(locale, '/terms')} class={linkClass}>{footer.terms}</a>
         <a href={`mailto:${SUPPORT_EMAIL}`} class={linkClass}>{footer.contact}</a>
       </nav>
     </div>

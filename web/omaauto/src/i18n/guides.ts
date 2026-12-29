@@ -29,7 +29,72 @@ const VERO_DECISION_URL =
   'https://www.vero.fi/syventavat-vero-ohjeet/paatokset/47405/verohallinnon-paatos-verovapaista-matkakustannusten-korvauksista-vuonna-2027/';
 const VERO_ALLOWANCE_URL = 'https://www.vero.fi/henkiloasiakkaat/vahennykset/kilometrikorvaus-ja-paivaraha/';
 
+export const EN_GUIDE: Guide = {
+  market: 'ee',
+  slug: 'mileage-log',
+  linkLabel: 'Mileage log guide',
+  updated: GUIDE_UPDATED,
+  updatedLabel: 'Updated',
+  meta: {
+    title: 'Mileage log and car compensation in Estonia 2027 | Oma Auto',
+    description: 'What a mileage log (sõidupäevik) must contain in Estonia and how much is tax-free: 0.50 €/km, up to 550 € a month. With a calculator.',
+  },
+  eyebrow: 'Guide',
+  title: 'Mileage log (sõidupäevik) and personal car compensation in Estonia',
+  lead: 'If you drive your own car for work, a company in Estonia can pay you up to 0.50 € per kilometre and up to 550 € a month tax-free. There is one condition: the trips must be recorded in a mileage log, a sõidupäevik.',
+  calculator: {
+    title: 'Compensation calculator',
+    kmLabel: 'Work trips per month, km',
+    sumLabel: 'Tax-free compensation per month',
+    limitNote: 'The monthly limit of 550 € is reached at 1100 kilometres.',
+    ratePerKm: 0.5,
+    monthlyLimitEur: 550,
+    defaultKm: 600,
+  },
+  sections: [
+    {
+      title: 'What the log must contain',
+      text: 'According to EMTA, the Estonian Tax and Customs Board, the compensation is tax-free only if work trips are recorded. The log needs:',
+      points: ['details of the person using the car', 'the registration number of the car', 'odometer readings at the start and end of every work trip', 'the date of the trip'],
+    },
+    {
+      title: 'Should you write down the purpose',
+      text: 'We recommend it. The purpose and destination, for example a client name, help to show later that the trip was for work.',
+    },
+    {
+      title: 'What the employer has to do',
+      text: 'Paying compensation needs a written decision by the employer with the name of the recipient, the amount and the date or period of the trips. The car must not be owned or held by the employer.',
+    },
+    {
+      title: 'What happens without a log',
+      text: 'Compensation paid without records is taxed as salary.',
+    },
+  ],
+  example: {
+    title: 'Example of a log',
+    headers: ['Date', 'Route', 'Purpose', 'Odometer', 'km'],
+    rows: [
+      ['4 Dec', 'Tallinn → Tartu', 'Client', '45 024 - 45 210', '186'],
+      ['7 Dec', 'Kesklinn → Ülemiste', 'Warehouse', '45 210 - 45 219', '9'],
+      ['11 Dec', 'Tallinn → Maardu', 'Meeting', '45 223 - 45 246', '23'],
+    ],
+  },
+  faqTitle: 'Common questions',
+  faq: [
+    { question: 'How much can be paid tax-free for a personal car?', answer: 'Up to 0.50 € per kilometre and no more than 550 € per calendar month from one employer.' },
+    { question: 'How many kilometres make 550 €?', answer: 'At 0.50 € per kilometre the monthly limit is reached at 1100 kilometres.' },
+    { question: 'Can the log be kept on a phone?', answer: 'What matters is that the log has all the required details. Oma Auto turns them into a monthly or yearly report in PDF and Excel, in Estonian.' },
+  ],
+  sourcesTitle: 'Sources',
+  sources: [
+    { label: 'EMTA: documents needed to pay compensation (in Estonian)', url: EMTA_DOCUMENTS_URL },
+    { label: 'EMTA: tax-free compensation limits (in Estonian)', url: EMTA_LIMITS_URL },
+  ],
+  note: 'This guide is not tax advice. Ask your accountant how the rules apply to you.',
+};
+
 export const GUIDES: Partial<Record<Locale, Guide>> = {
+  en: EN_GUIDE,
   et: {
     market: 'ee',
     slug: 'soidupaevik',

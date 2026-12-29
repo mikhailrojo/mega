@@ -25,6 +25,6 @@ export const PLAN_PRICES_EUR: Record<Plan, number> = {
   lifetime: 39.99,
 };
 
-export const TERMS_URL = 'https://omaauto.netlify.app/terms';
+export const TERMS_URL = 'https://omaauto.eu/terms';
 
-export const PRIVACY_URL = 'https://omaauto.netlify.app/privacy';
+export const PRIVACY_URL = 'https://omaauto.eu/privacy';

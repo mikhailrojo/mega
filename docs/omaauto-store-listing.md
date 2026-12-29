@@ -3,10 +3,10 @@
 Тексты живут в `clients/soidupaevik/store-metadata/ios/*.json` и `android/*.json`, этот файл собран из них. Проверка длины и того, что в fi/sv нет эстонских правил: `node clients/soidupaevik/store-metadata/check-lengths.mjs`. Загрузка: `node upload-ios.mjs` (тексты, URL, заметки для ревью из `review-notes.txt`), `node upload-android.mjs` (пробный прогон) и `node upload-android.mjs --commit`.
 
 Ссылки:
-- Политика конфиденциальности: https://omaauto.netlify.app/privacy
-- Поддержка (Support URL): https://omaauto.netlify.app/support
-- Сайт (Marketing URL): https://omaauto.netlify.app
-- Условия: https://omaauto.netlify.app/terms (в App Store - Apple Standard EULA, ссылка на наши условия в конце описания)
+- Политика конфиденциальности: https://omaauto.eu/privacy
+- Поддержка (Support URL): https://omaauto.eu/support
+- Сайт (Marketing URL): https://omaauto.eu
+- Условия: https://omaauto.eu/terms (в App Store - Apple Standard EULA, ссылка на наши условия в конце описания)
 
 Общее:
 - Bundle ID / package: com.firmandsteady.omaauto, Apple ID: 6852686028, Play app id: 4973948378574228683
@@ -89,8 +89,8 @@ The first week is free - just use the app. After that, pick a plan: 3.99 € a m
 
 Oma Auto helps you keep the log; it is not tax advice.
 
-Privacy Policy: https://omaauto.netlify.app/privacy
-Terms of Use: https://omaauto.netlify.app/terms
+Privacy Policy: https://omaauto.eu/privacy
+Terms of Use: https://omaauto.eu/terms
 
 **Google Play**
 **Title (21/30):** Oma Auto: Mileage Log
@@ -120,8 +120,8 @@ The first week is free - just use the app. After that, pick a plan: 3.99 € a m
 
 Oma Auto helps you keep the log; it is not tax advice.
 
-Privacy Policy: https://omaauto.netlify.app/privacy
-Terms of Use: https://omaauto.netlify.app/terms
+Privacy Policy: https://omaauto.eu/privacy
+Terms of Use: https://omaauto.eu/terms
 
 ## Русский (App Store ru, Google Play ru-RU) - Эстония
 
@@ -155,8 +155,8 @@ Oma Auto Pro
 
 Oma Auto помогает вести журнал и не является налоговой консультацией.
 
-Политика конфиденциальности: https://omaauto.netlify.app/privacy
-Условия использования: https://omaauto.netlify.app/terms
+Политика конфиденциальности: https://omaauto.eu/privacy
+Условия использования: https://omaauto.eu/terms
 
 **Google Play**
 **Title (24/30):** Oma Auto: журнал поездок
@@ -184,8 +184,8 @@ Oma Auto Pro
 
 Oma Auto помогает вести журнал и не является налоговой консультацией.
 
-Политика конфиденциальности: https://omaauto.netlify.app/privacy
-Условия использования: https://omaauto.netlify.app/terms
+Политика конфиденциальности: https://omaauto.eu/privacy
+Условия использования: https://omaauto.eu/terms
 
 ## Suomi (App Store fi, Google Play fi-FI) - только финские правила
 
@@ -217,8 +217,8 @@ Ensimmäinen viikko on ilmainen - käytä sovellusta vapaasti. Sen jälkeen vali
 
 Oma Auto auttaa pitämään ajopäiväkirjaa, se ei ole veroneuvontaa.
 
-Tietosuojakäytäntö: https://omaauto.netlify.app/privacy
-Käyttöehdot: https://omaauto.netlify.app/terms
+Tietosuojakäytäntö: https://omaauto.eu/privacy
+Käyttöehdot: https://omaauto.eu/terms
 
 **Google Play**
 **Title (23/30):** Oma Auto: ajopäiväkirja
@@ -244,8 +244,8 @@ Ensimmäinen viikko on ilmainen - käytä sovellusta vapaasti. Sen jälkeen vali
 
 Oma Auto auttaa pitämään ajopäiväkirjaa, se ei ole veroneuvontaa.
 
-Tietosuojakäytäntö: https://omaauto.netlify.app/privacy
-Käyttöehdot: https://omaauto.netlify.app/terms
+Tietosuojakäytäntö: https://omaauto.eu/privacy
+Käyttöehdot: https://omaauto.eu/terms
 
 ## Svenska (App Store sv, Google Play sv-SE) - для шведоязычных в Финляндии
 
@@ -277,8 +277,8 @@ Den första veckan är gratis - använd bara appen. Välj sedan ett abonnemang: 
 
 Oma Auto hjälper dig att föra körjournal, det är inte skatterådgivning.
 
-Integritetspolicy: https://omaauto.netlify.app/privacy
-Användarvillkor: https://omaauto.netlify.app/terms
+Integritetspolicy: https://omaauto.eu/privacy
+Användarvillkor: https://omaauto.eu/terms
 
 **Google Play**
 **Title (20/30):** Oma Auto: körjournal
@@ -304,8 +304,8 @@ Den första veckan är gratis - använd bara appen. Välj sedan ett abonnemang: 
 
 Oma Auto hjälper dig att föra körjournal, det är inte skatterådgivning.
 
-Integritetspolicy: https://omaauto.netlify.app/privacy
-Användarvillkor: https://omaauto.netlify.app/terms
+Integritetspolicy: https://omaauto.eu/privacy
+Användarvillkor: https://omaauto.eu/terms
 
 ## Eesti keel (только Google Play, в App Store эстонского нет)
 
@@ -335,8 +335,8 @@ Esimene nädal on tasuta - lihtsalt kasuta äppi. Seejärel vali pakett: 3,99 �
 
 Oma Auto aitab päevikut pidada, see ei ole maksunõu.
 
-Privaatsuspoliitika: https://omaauto.netlify.app/privacy
-Kasutustingimused: https://omaauto.netlify.app/terms
+Privaatsuspoliitika: https://omaauto.eu/privacy
+Kasutustingimused: https://omaauto.eu/terms
 
 ## App Review Information - Notes
 

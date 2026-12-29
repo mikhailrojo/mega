@@ -8,4 +8,4 @@ export const SUPPORT_EMAIL = 'misha.stepanov@icloud.com';
 export const OG_IMAGE_PATH = '/og.png';
 export const OG_IMAGE_WIDTH = 1200;
 export const OG_IMAGE_HEIGHT = 630;
-export const LEGAL_UPDATED = '28 December 2026';
+export const LEGAL_UPDATED = '2026-12-29';

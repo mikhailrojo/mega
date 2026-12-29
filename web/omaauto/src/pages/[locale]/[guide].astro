@@ -1,10 +1,10 @@
 ---
 import { GUIDES, type Guide } from '../../i18n/guides.ts';
-import { LOCALES, type Locale } from '../../i18n/locales.ts';
+import { NON_DEFAULT_LOCALES, type Locale } from '../../i18n/locales.ts';
 import GuidePage from '../../views/GuidePage.astro';
 
 export const getStaticPaths = () =>
-  LOCALES.flatMap((locale) => {
+  NON_DEFAULT_LOCALES.flatMap((locale) => {
     const guide = GUIDES[locale];
     return guide === undefined ? [] : [{ params: { locale, guide: guide.slug }, props: { locale, guide } }];
   });

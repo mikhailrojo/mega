@@ -1,25 +1,38 @@
 ---
 import { LEGAL_UPDATED } from '../constants/site.ts';
-import { DEFAULT_LOCALE } from '../i18n/locales.ts';
+import { DEFAULT_LOCALE, LOCALE_SETTINGS, type Locale } from '../i18n/locales.ts';
 import BaseLayout from './BaseLayout.astro';
 
 type Props = {
+  locale?: Locale;
   path: string;
   title: string;
   heading: string;
   description: string;
   summary: string;
+  eyebrow?: string;
+  updatedLabel?: string;
 };
 
-const { path, title, heading, description, summary } = Astro.props;
+const {
+  locale = DEFAULT_LOCALE,
+  path,
+  title,
+  heading,
+  description,
+  summary,
+  eyebrow = 'Legal',
+  updatedLabel = 'Last updated',
+} = Astro.props;
+const updatedText = new Date(LEGAL_UPDATED).toLocaleDateString(LOCALE_SETTINGS[locale].languageTag, { day: 'numeric', month: 'long', year: 'numeric' });
 ---
 
-<BaseLayout locale={DEFAULT_LOCALE} path={path} title={title} description={description} alternateLocales={[DEFAULT_LOCALE]}>
+<BaseLayout locale={locale} path={path} title={title} description={description}>
   <section class="px-6 pt-16 pb-24">
     <div class="mx-auto max-w-2xl">
-      <span class="text-[0.72rem] font-semibold tracking-[0.18em] text-accent uppercase">Legal</span>
+      <span class="text-[0.72rem] font-semibold tracking-[0.18em] text-accent uppercase">{eyebrow}</span>
       <h1 class="mt-5 text-[clamp(2.4rem,6vw,4rem)] leading-[1] font-semibold tracking-[-0.04em]">{heading}</h1>
-      <p class="mt-4 text-muted">Last updated: {LEGAL_UPDATED}</p>
+      <p class="mt-4 text-muted">{updatedLabel}: <time datetime={LEGAL_UPDATED}>{updatedText}</time></p>
       <div class="mt-10 border-l-2 border-accent bg-accent-soft px-6 py-5">
         <p class="font-medium">{summary}</p>
       </div>
