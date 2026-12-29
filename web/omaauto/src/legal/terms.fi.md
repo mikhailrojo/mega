@@ -27,7 +27,7 @@ Ajot ovat vain puhelimessasi. Jos poistat sovelluksen tai kadotat puhelimen, tie
 
 ## Hinta
 
-Ensimmäiset 7 päivää ovat ilmaisia. Sen jälkeen Oma Auto maksaa 3,99 € kuukaudessa, 29 € vuodessa tai 39,99 € kertamaksuna pysyvästä käytöstä. Hinnat voivat vaihdella maittain, ja ne näkyvät kaupassa ennen ostoa. Maksut, uusimiset ja hyvitykset hoitaa App Store tai Google Play omien ehtojensa mukaan. Tilaus uusiutuu automaattisesti, kunnes perut sen App Storen tai Google Playn tilauksissa. Sovelluksessa ei ole mainoksia.
+Ensimmäiset 14 päivää ovat ilmaisia. Sen jälkeen Oma Auto maksaa 3,99 € kuukaudessa, 29 € vuodessa tai 39,99 € kertamaksuna pysyvästä käytöstä. Hinnat voivat vaihdella maittain, ja ne näkyvät kaupassa ennen ostoa. Maksut, uusimiset ja hyvitykset hoitaa App Store tai Google Play omien ehtojensa mukaan. Tilaus uusiutuu automaattisesti, kunnes perut sen App Storen tai Google Playn tilauksissa. Sovelluksessa ei ole mainoksia.
 
 ## Tietosuoja
 

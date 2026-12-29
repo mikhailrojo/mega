@@ -3,13 +3,13 @@ Oma Auto has no accounts and no login, and no content visible to other users. A 
 1. Purpose: in Estonia and Finland a company may reimburse work trips made in a personal car tax-free, but only if a trip log is kept. Oma Auto keeps this log on the phone and makes monthly and yearly reports. Audience: owners of small companies and employees who drive their own car for work.
 
 2. How to test (no login needed):
-- A short introduction ends with the plans screen. Tap "Try free for a week" (or the x) to use the app free for 7 days, or buy a plan. Location is asked when the first trip starts and can be declined. The app does not ask for notifications.
+- A short introduction ends with the plans screen. Tap "Try free for 14 days" (or the x) to use the app free for 14 days, or buy a plan. Location is asked when the first trip starts and can be declined. The app does not ask for notifications.
 - The main screen shows this month's sum and "Start a trip". With no trips yet, "See reports" opens a clearly marked sample.
 - Start a trip: enter the odometer, tap "Let's go", then "Finish the trip". Without driving the distance is 0 km; the odometer can be corrected.
 - Reports: tap the month name to choose a month or a year. "+" adds a past trip by hand. The share icon exports PDF or CSV via the share sheet.
 - Settings: trip autostart, country, rate, language, subscription, feedback.
 
-3. In-App Purchases (StoreKit): Oma Auto Pro - subscriptions com.firmandsteady.omaauto.pro.monthly (3.99 EUR) and .pro.yearly (29 EUR), and a one-time non-consumable .pro.lifetime (39.99 EUR). There is no App Store free trial: the app itself is free for 7 days after the introduction. After that it opens with the plans screen (prices, renewal terms, Terms, Privacy, Restore purchases) and a plan is needed to continue. Plans are also in Settings > Subscription. A fresh install starts with the free week.
+3. In-App Purchases (StoreKit): Oma Auto Pro - subscriptions com.firmandsteady.omaauto.pro.monthly (3.99 EUR) and .pro.yearly (29 EUR), and a one-time non-consumable .pro.lifetime (39.99 EUR). There is no App Store free trial: the app itself is free for 14 days after the introduction. After that it opens with the plans screen (prices, renewal terms, Terms, Privacy, Restore purchases) and a plan is needed to continue. Plans are also in Settings > Subscription. A fresh install starts with the 14 free days.
 
 4. Background location: measures the distance and route of a running trip. Only if the user turns on "Detect trips on its own" in Settings and allows "Always", the app also detects car trips by itself. A trip ends when the user taps Finish, when CarPlay disconnects or after the car has stood still for some minutes. We never receive location or routes. The Live Activity is shown only for a trip.
 

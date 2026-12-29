@@ -2,7 +2,7 @@ import { getIsEntitled, type Entitlement } from './entitlement';
 
 export type AccessGate = 'entitled' | 'new' | 'trial' | 'locked';
 
-export const DEFAULT_TRIAL_DAYS = 7;
+export const DEFAULT_TRIAL_DAYS = 14;
 
 const MS_PER_DAY = 86_400_000;
 

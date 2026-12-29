@@ -42,7 +42,7 @@ export const fi: typeof en = {
     meta: {
       title: 'Ajopäiväkirja ja kilometrikorvaus puhelimeen | Oma Auto',
       description:
-        'Ajopäiväkirjasovellus omalle autolle: laskee työajojen kilometrit GPS:llä ja tekee kuukausi- ja vuosiraportin PDF:nä tai Excelinä. 7 päivää ilmaiseksi.',
+        'Ajopäiväkirjasovellus omalle autolle: laskee työajojen kilometrit GPS:llä ja tekee kuukausi- ja vuosiraportin PDF:nä tai Excelinä. 14 päivää ilmaiseksi.',
       socialTitle: 'Oma Auto - 0,58 € jokaisesta työkilometristä',
       socialDescription: 'Yksi painike ajon aloittamiseen. Kuukausi- ja vuosiraportti aina käsillä.',
     },
@@ -116,7 +116,7 @@ export const fi: typeof en = {
     },
     pricing: {
       eyebrow: 'Hinta',
-      title: '7 päivää ilmaiseksi. Sitten valitse.',
+      title: '14 päivää ilmaiseksi. Sitten valitse.',
       plans: [
         { name: 'Kuukausi', price: '3,99 €', detail: 'kuukaudessa' },
         { name: 'Vuosi', price: '29 €', detail: '2,42 € kuukaudessa' },
@@ -126,7 +126,7 @@ export const fi: typeof en = {
     },
     cta: {
       title: 'Aloita ajopäiväkirja tänään.',
-      text: '7 päivää ilmaiseksi. Sovellus on suomeksi, englanniksi, viroksi ja venäjäksi.',
+      text: '14 päivää ilmaiseksi. Sovellus on suomeksi, englanniksi, viroksi ja venäjäksi.',
     },
   },
   support: {
@@ -166,7 +166,7 @@ export const fi: typeof en = {
       },
       {
         question: 'Paljonko se maksaa?',
-        answer: '7 päivää ilmaiseksi, sitten 3,99 € kuukaudessa, 29 € vuodessa tai 39,99 € kertamaksuna. Peru milloin tahansa App Storen tai Google Playn tilauksista.',
+        answer: '14 päivää ilmaiseksi, sitten 3,99 € kuukaudessa, 29 € vuodessa tai 39,99 € kertamaksuna. Peru milloin tahansa App Storen tai Google Playn tilauksista.',
       },
       {
         question: 'Missä tietoni ovat?',

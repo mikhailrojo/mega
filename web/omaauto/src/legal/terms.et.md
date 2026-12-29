@@ -27,7 +27,7 @@ Sõidud on ainult sinu telefonis. Kui kustutad rakenduse või kaotad telefoni, o
 
 ## Hind
 
-Esimesed 7 päeva on tasuta. Seejärel maksab Oma Auto 3,99 € kuus, 29 € aastas või 39,99 € ühekordselt tähtajatu kasutuse eest. Hinnad võivad riigiti erineda ja neid näeb poes enne ostu. Makseid, pikendamisi ja tagasimakseid haldavad App Store või Google Play oma tingimuste järgi. Tellimus pikeneb automaatselt, kuni tühistad selle App Store’i või Google Play tellimustes. Reklaami rakenduses pole.
+Esimesed 14 päeva on tasuta. Seejärel maksab Oma Auto 3,99 € kuus, 29 € aastas või 39,99 € ühekordselt tähtajatu kasutuse eest. Hinnad võivad riigiti erineda ja neid näeb poes enne ostu. Makseid, pikendamisi ja tagasimakseid haldavad App Store või Google Play oma tingimuste järgi. Tellimus pikeneb automaatselt, kuni tühistad selle App Store’i või Google Play tellimustes. Reklaami rakenduses pole.
 
 ## Privaatsus
 

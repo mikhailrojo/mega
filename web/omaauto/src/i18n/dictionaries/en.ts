@@ -40,7 +40,7 @@ export const en = {
     meta: {
       title: 'Mileage log app for Estonia and Finland | Oma Auto',
       description:
-        'Trip log app for your own car: counts work kilometres by GPS and exports monthly and yearly reports to PDF or Excel. For Estonia and Finland. 7 days free.',
+        'Trip log app for your own car: counts work kilometres by GPS and exports monthly and yearly reports to PDF or Excel. For Estonia and Finland. 14 days free.',
       socialTitle: 'Oma Auto - every work kilometre, paid back',
       socialDescription: 'One button to start a trip. Monthly and yearly reports always at hand.',
     },
@@ -117,7 +117,7 @@ export const en = {
     },
     pricing: {
       eyebrow: 'Pricing',
-      title: '7 days free. Then pick a plan.',
+      title: '14 days free. Then pick a plan.',
       plans: [
         { name: 'Month', price: '3.99 €', detail: 'a month' },
         { name: 'Year', price: '29 €', detail: '2.42 € a month' },
@@ -127,7 +127,7 @@ export const en = {
     },
     cta: {
       title: 'Start your log today.',
-      text: '7 days free. In English, Estonian, Finnish and Russian.',
+      text: '14 days free. In English, Estonian, Finnish and Russian.',
     },
   },
   support: {
@@ -167,7 +167,7 @@ export const en = {
       },
       {
         question: 'How much does it cost?',
-        answer: '7 days free, then 3.99 € a month, 29 € a year or 39.99 € once. Cancel any time in your App Store or Google Play subscriptions.',
+        answer: '14 days free, then 3.99 € a month, 29 € a year or 39.99 € once. Cancel any time in your App Store or Google Play subscriptions.',
       },
       {
         question: 'Where is my data?',

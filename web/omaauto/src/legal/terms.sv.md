@@ -27,7 +27,7 @@ Resorna finns bara i din telefon. Om du raderar appen eller tappar bort telefone
 
 ## Pris
 
-De första 7 dagarna är gratis. Därefter kostar Oma Auto 3,99 € i månaden, 29 € om året eller 39,99 € som engångsbelopp för alltid. Priserna kan variera mellan länder och visas i butiken innan du köper. Betalningar, förnyelser och återbetalningar hanteras av App Store eller Google Play enligt deras villkor. Prenumerationen förnyas automatiskt tills du säger upp den bland dina prenumerationer i App Store eller Google Play. Appen har ingen reklam.
+De första 14 dagarna är gratis. Därefter kostar Oma Auto 3,99 € i månaden, 29 € om året eller 39,99 € som engångsbelopp för alltid. Priserna kan variera mellan länder och visas i butiken innan du köper. Betalningar, förnyelser och återbetalningar hanteras av App Store eller Google Play enligt deras villkor. Prenumerationen förnyas automatiskt tills du säger upp den bland dina prenumerationer i App Store eller Google Play. Appen har ingen reklam.
 
 ## Integritet
 

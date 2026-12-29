@@ -42,7 +42,7 @@ export const et: typeof en = {
     meta: {
       title: 'Sõidupäevik telefonis: kuni 550 € kuus | Oma Auto',
       description:
-        'Sõidupäeviku rakendus isiklikule autole: loeb töösõitude kilomeetrid GPS-iga ja koostab kuu- ja aastaaruande PDF-ina või Excelis. 7 päeva tasuta.',
+        'Sõidupäeviku rakendus isiklikule autole: loeb töösõitude kilomeetrid GPS-iga ja koostab kuu- ja aastaaruande PDF-ina või Excelis. 14 päeva tasuta.',
       socialTitle: 'Oma Auto - kuni 550 € kuus oma auto eest',
       socialDescription: 'Üks nupp sõidu alustamiseks. Kuu- ja aastaaruanne alati käepärast.',
     },
@@ -116,7 +116,7 @@ export const et: typeof en = {
     },
     pricing: {
       eyebrow: 'Hind',
-      title: '7 päeva tasuta. Siis vali pakett.',
+      title: '14 päeva tasuta. Siis vali pakett.',
       plans: [
         { name: 'Kuu', price: '3,99 €', detail: 'kuus' },
         { name: 'Aasta', price: '29 €', detail: '2,42 € kuus' },
@@ -126,7 +126,7 @@ export const et: typeof en = {
     },
     cta: {
       title: 'Alusta päevikut juba täna.',
-      text: '7 päeva tasuta. Eesti, soome, inglise ja vene keeles.',
+      text: '14 päeva tasuta. Eesti, soome, inglise ja vene keeles.',
     },
   },
   support: {
@@ -166,7 +166,7 @@ export const et: typeof en = {
       },
       {
         question: 'Kui palju see maksab?',
-        answer: '7 päeva tasuta, siis 3,99 € kuus, 29 € aastas või 39,99 € ühekordselt. Tühistada saab igal ajal App Store’i või Google Play tellimustes.',
+        answer: '14 päeva tasuta, siis 3,99 € kuus, 29 € aastas või 39,99 € ühekordselt. Tühistada saab igal ajal App Store’i või Google Play tellimustes.',
       },
       {
         question: 'Kus mu andmed on?',

@@ -42,7 +42,7 @@ export const sv: typeof en = {
     meta: {
       title: 'Körjournal för kilometerersättning | Oma Auto',
       description:
-        'Körjournal för egen bil: räknar tjänsteresornas kilometer med GPS och gör månads- och årsrapporter i PDF eller Excel. 7 dagar gratis.',
+        'Körjournal för egen bil: räknar tjänsteresornas kilometer med GPS och gör månads- och årsrapporter i PDF eller Excel. 14 dagar gratis.',
       socialTitle: 'Oma Auto - 0,58 € för varje tjänstekilometer',
       socialDescription: 'En knapp för att starta en resa. Månads- och årsrapporten alltid till hands.',
     },
@@ -116,7 +116,7 @@ export const sv: typeof en = {
     },
     pricing: {
       eyebrow: 'Pris',
-      title: '7 dagar gratis. Välj sedan en plan.',
+      title: '14 dagar gratis. Välj sedan en plan.',
       plans: [
         { name: 'Månad', price: '3,99 €', detail: 'i månaden' },
         { name: 'År', price: '29 €', detail: '2,42 € i månaden' },
@@ -126,7 +126,7 @@ export const sv: typeof en = {
     },
     cta: {
       title: 'Börja din körjournal i dag.',
-      text: '7 dagar gratis. Appen finns på finska, engelska, estniska och ryska.',
+      text: '14 dagar gratis. Appen finns på finska, engelska, estniska och ryska.',
     },
   },
   support: {
@@ -166,7 +166,7 @@ export const sv: typeof en = {
       },
       {
         question: 'Vad kostar det?',
-        answer: '7 dagar gratis, sedan 3,99 € i månaden, 29 € om året eller 39,99 € en gång. Avsluta när du vill i dina prenumerationer i App Store eller Google Play.',
+        answer: '14 dagar gratis, sedan 3,99 € i månaden, 29 € om året eller 39,99 € en gång. Avsluta när du vill i dina prenumerationer i App Store eller Google Play.',
       },
       {
         question: 'Var finns mina data?',
